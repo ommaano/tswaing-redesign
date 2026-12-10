@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documents &amp; notices | Tswaing Local Municipality</title>
+<meta name="claude:search" content="Redesign concept for a South African local municipality website, shown to the client for review. Visitors can browse services, search and filter public documents, see a daily status strip, report a fault and track it, and view council and contact pages. Earthy maroon, orange and green civic design that works on phones.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website, and forms here send nothing. Official site: tswaing.gov.za</div>
+<div class="utility"><div class="wrap">
+  <div class="emerg">
+    <a href="tel:0539480900"><span>Switchboard</span> 053 948 0900</a>
+    <a href="tel:0539481630"><span>Electricity faults</span> 053 948 1630</a>
+    <a href="tel:10177"><span>Ambulance</span> 10177</a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button aria-pressed="true" aria-label="English"><span class="lf">English</span><span class="ls" aria-hidden="true">EN</span></button><button aria-pressed="false" aria-label="Setswana"><span class="lf">Setswana</span><span class="ls" aria-hidden="true">TN</span></button><button aria-pressed="false" aria-label="Afrikaans"><span class="lf">Afrikaans</span><span class="ls" aria-hidden="true">AF</span></button></div>
+</div></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Mmasepala wa Tswaing · North West</small></span></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="main" id="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="documents.html" aria-current="page">Documents</a></li><li><a href="documents.html?cat=Tenders">Tenders</a></li><li><a href="documents.html?cat=Vacancies">Vacancies</a></li><li><a href="council.html">Council</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+</div></header>
+<main id="main">
+<section class="pagehead slim"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> / Documents &amp; notices</div><h1>Documents &amp; notices</h1><p>Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</p>
+</div></section>
+<section class="block tight"><div class="wrap lib">
+  <aside class="filters" aria-label="Filter documents">
+    <h3 class="hide-m">Category</h3><div id="cats" class="hide-m"></div>
+    <div class="mfilters"><label class="sr" for="catsel">Category</label><select id="catsel" class="show-m"></select>
+    <h3 class="hide-m" style="margin-top:14px">Year</h3><label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select></div>
+  </aside>
+  <div>
+    <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div id="results"></div>
+    <nav class="pager" id="pager" aria-label="Pages"></nav>
+  </div>
+</div></section>
+</main>
+<footer class="site slim"><div class="wrap">
+  <div class="row">
+    <div><b style="color:#fff">Tswaing Local Municipality</b><br>Cnr General Delarey &amp; Government St, Delareyville, 2770<br>Tel <a href="tel:0539480900">053 948 0900</a> · Fax 053 948 1500 · Mon–Fri 07:30–16:30</div>
+    <ul>
+      <li><a href="about.html">About Tswaing</a></li><li><a href="contact.html">Report a fault</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
+      <li><a href="documents.html?cat=IDP%20%26%20performance">IDP &amp; reports</a></li><li><a href="#">MFMA s75 documents</a></li><li><a href="#">PAIA manual</a></li>
+      <li><a href="http://www.nwpg.gov.za">NW Provincial Government</a></li><li><a href="http://www.salga.org.za/">SALGA</a></li>
+      <li><a href="https://www.facebook.com/tswainglocal.municipality">Facebook</a></li>
+    </ul>
+  </div>
+  <div class="legal"><span>© 2026 Tswaing Local Municipality</span><span><a href="#">Privacy</a> · <a href="#">POPIA</a> · <a href="#">Accessibility</a></span></div>
+</div></footer>
+<script>const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));</script>
+<script src="docs.js"></script><script>const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PER=matchMedia('(max-width:760px)').matches?5:8,params=new URLSearchParams(location.search);
+const state={q:params.get("q")||"",cat:params.get("cat")||"",year:"",page:1};
+const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>d.y))].sort((a,b)=>b-a);
+const catBox=document.getElementById("cats");
+catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<label><input type="radio" name="cat" value="${esc(v)}" ${v===state.cat?"checked":""}> ${esc(l)} <span class="n">${n}</span></label>`).join("");
+const cSel=document.getElementById("catsel");
+cSel.innerHTML=[["","All categories"],...cats.map(c=>[c,c])].map(([v,l])=>`<option value="${esc(v)}" ${v===state.cat?"selected":""}>${esc(l)}</option>`).join("");
+cSel.addEventListener("change",e=>{state.cat=e.target.value;state.page=1;render();});
+const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
+const q=document.getElementById("dq"); q.value=state.q;
+function render(){
+  const w=state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list=DOCS.filter(d=>(!state.cat||d.c===state.cat)&&(!state.year||d.y==state.year)&&w.every(x=>(d.t+" "+d.c).toLowerCase().includes(x))).sort((a,b)=>b.y-a.y);
+  const pages=Math.max(1,Math.ceil(list.length/PER)); state.page=Math.min(state.page,pages);
+  const from=(state.page-1)*PER, shown=list.slice(from,from+PER);
+  document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} documents`+(state.cat?` in ${state.cat}`:""):"";
+  document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<div class="doc"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><div class="t"><a href="${d.url}">${esc(d.t)}</a><div class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></div></div><a class="dl hide-m" href="${d.url}" target="_blank" rel="noopener">Open</a></div>`).join(""):`<div class="empty">No documents match. Try a different word, or <a href="contact.html">ask us</a>.</div>`;
+  const pg=document.getElementById("pager");
+  pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
+}
+document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
+catBox.addEventListener("change",e=>{state.cat=e.target.value;state.page=1;render();});
+ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});
+q.addEventListener("input",e=>{state.q=e.target.value;state.page=1;render();});
+render();
+</script>
+</body>
+</html>
