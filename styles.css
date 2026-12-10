@@ -779,7 +779,7 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 .pagehead p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 #dd-report{min-width:300px}
 #dd-report{min-width:340px}
-@media(min-width:1021px) and (max-width:1199px){
+@media(min-width:1021px) and (max-width:1439px){
   .brand small{display:none}.brand b{font-size:19px}
   nav.main a,.dd-btn{padding-left:9px;padding-right:9px}.dd-btn{padding-right:7px}
 }
@@ -835,3 +835,7 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 @media(max-width:900px){.vac{grid-template-columns:1fr}.apply{position:static}}
 .units-d>summary{display:none;cursor:pointer;font-weight:700;color:var(--green-2);font-size:14.5px;padding:6px 0}
 @media(max-width:640px){.units-d>summary{display:list-item}}
+/* v20: eight menu items */
+@media(min-width:1021px){.brand{flex:none}}
+@media(min-width:1021px) and (max-width:1199px){.brand b{font-size:18px;max-width:9.5em}}
+@media(min-width:1021px) and (max-width:1099px){nav.main a,.dd-btn{padding-left:7px;padding-right:7px;font-size:15px}.dd-btn{padding-right:5px}.dd-btn svg{width:14px}}
