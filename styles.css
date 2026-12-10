@@ -627,3 +627,9 @@ fieldset{min-width:0}
 .hero::after{background:none}
 @media (max-width:760px){.hero::before{background:linear-gradient(180deg,rgba(18,10,4,.55),rgba(18,10,4,.8) 60%,rgba(18,10,4,.7))}}
 @media (min-width:761px){.hero{background-position:0% 50%}}
+
+/* v8: Blender-rendered status icons (src/icons_blender.py) replace the plain dots */
+.status li{padding-left:60px;min-height:52px}
+.status li .sico{position:absolute;left:0;top:-4px;width:48px;height:48px;filter:drop-shadow(0 3px 4px rgba(60,25,10,.18))}
+.status li::before{left:36px;top:30px;width:12px;height:12px;border:2px solid #fff;z-index:1;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+@media (max-width:760px){.status li{padding-left:50px}.status li .sico{width:42px;height:42px}.status li::before{left:30px;top:26px;width:10px;height:10px}}

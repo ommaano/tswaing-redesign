@@ -169,10 +169,10 @@ home = f'''<section class="hero compact"><p class="photo-credit">Photo: Tswaing 
 <section class="today raised" aria-label="Today in Tswaing"><div class="wrap"><div class="today-card">
   <div class="today-date"><span>Today in Tswaing</span><b id="today-date"></b></div>
   <ul class="status">
-    <li class="warn"><span class="lbl">Electricity</span><b>Planned interruption</b><a href="{DOC}2026/Power_Interruption_Notice.pdf">See affected areas</a></li>
-    <li class="ok"><span class="lbl">Refuse collection</span><b>On schedule</b><a href="services.html#svc-collection">Collection days</a></li>
-    <li class="ok"><span class="lbl">Water supply</span><b>No notices</b><a href="services.html#svc-water">Report a leak</a></li>
-    <li id="office-status"><span class="lbl">Municipal offices</span><b>…</b><a href="contact.html#visit">Hours &amp; address</a></li>
+    <li class="warn"><img class="sico" src="assets/icons/electricity.webp" alt="" width="48" height="48"><span class="lbl">Electricity</span><b>Planned interruption</b><a href="{DOC}2026/Power_Interruption_Notice.pdf">See affected areas</a></li>
+    <li class="ok"><img class="sico" src="assets/icons/refuse.webp" alt="" width="48" height="48"><span class="lbl">Refuse collection</span><b>On schedule</b><a href="services.html#svc-collection">Collection days</a></li>
+    <li class="ok"><img class="sico" src="assets/icons/water.webp" alt="" width="48" height="48"><span class="lbl">Water supply</span><b>No notices</b><a href="services.html#svc-water">Report a leak</a></li>
+    <li id="office-status"><img class="sico" src="assets/icons/offices.webp" alt="" width="48" height="48"><span class="lbl">Municipal offices</span><b>…</b><a href="contact.html#visit">Hours &amp; address</a></li>
   </ul>
 </div></div></section>
 {HAPPENING}
