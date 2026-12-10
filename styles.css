@@ -783,3 +783,11 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
   .brand small{display:none}.brand b{font-size:19px}
   nav.main a,.dd-btn{padding-left:9px;padding-right:9px}.dd-btn{padding-right:7px}
 }
+/* v18: sections instead of tab bars */
+.sec-h{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--maroon);margin:0 0 18px;outline:none}
+.sec-pn{display:flex;justify-content:space-between;gap:16px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.sec-pn a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--maroon);font-weight:700;font-size:17px;padding:6px 0}
+.sec-pn a:hover{text-decoration:underline;text-underline-offset:4px}
+.sec-pn small{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sec-prev small::before{content:"\2190\00a0"}
+.sec-next{text-align:right;margin-left:auto}.sec-next small::after{content:"\00a0\2192"}
