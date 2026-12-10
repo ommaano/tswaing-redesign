@@ -7,21 +7,29 @@ NAV = [("index.html","Home"),("services.html","Services"),("documents.html","Doc
        ("documents.html?cat=Vacancies","Vacancies"),("council.html","Council"),("news.html","News"),
        ("contact.html","Contact")]
 
+# Flat solid glyphs (24x24, currentColor). Cut-outs use fill-rule evenodd so they work on any background.
+STROKE = '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{}</g>'
+PYLON = STROKE.format('<path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 11.5h13"/><path d="M8.3 13.5 17.1 20M15.7 13.5 6.9 20"/><path d="M4.5 7.5V10M19.5 7.5V10M6 11.5v2M18 11.5v2"/>')
+TAP = '<path d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/>'
+CIVIC = '<path d="M12 1.8 21.8 7.6a.6.6 0 0 1-.3 1.1h-19a.6.6 0 0 1-.3-1.1zM3 9.6h18v2H3zM4.4 12.6h2.2v6.2H4.4zM8.8 12.6H11v6.2H8.8zM13 12.6h2.2v6.2H13zM17.4 12.6h2.2v6.2h-2.2zM2.6 19.6h18.8v1.4H2.6zM1.6 21.6h20.8V23H1.6z"/>'
 ICON = {
- "bolt":'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
- "card":'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
- "heart":'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
- "home":'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
- "doc":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
- "case":'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
- "lamp":'<path d="M6 22V6a3 3 0 0 1 3-3h8"/><path d="M14 3h6l-1 4h-4z"/><path d="M4 22h4"/>',
- "road":'<path d="M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/>',
- "drop":'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',
- "bin":'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
- "chat":'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.1A8 8 0 1 1 21 12z"/>',
- "search":'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ "bolt": PYLON,
+ "card":'<path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM2 8.3h20v2.6H2zM5 14.6h5.5v1.8H5z"/>',
+ "heart":'<path d="M12 12.8S6.6 9.6 6.6 6.1A2.9 2.9 0 0 1 12 4.6a2.9 2.9 0 0 1 5.4 1.5c0 3.5-5.4 6.7-5.4 6.7z"/><path d="M1.5 15h3.3l3.5-1.3a2.6 2.6 0 0 1 1.9 0l3.9 1.6a1.3 1.3 0 0 1-.9 2.5L10 17l-.4 1.1 3.6 1.1a2 2 0 0 0 1.8-.3l5.1-3.6a1.4 1.4 0 0 1 1.8 2.1l-5.5 5a3 3 0 0 1-2.8.7l-8.2-2.2H1.5z"/>',
+ "home":'<path d="M12 2.3l10 8.1a.8.8 0 0 1-.5 1.4H20v9.2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.2H2.5a.8.8 0 0 1-.5-1.4zM10 14.5h4V22h-4z"/>',
+ "doc":'<path d="M6 2h8.5L20 7.5V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM14 2v6h6zM8 12h8v1.7H8zM8 16h5.5v1.7H8z"/>',
+ "case":'<path d="M9 2.8h6a1.6 1.6 0 0 1 1.6 1.6V6h-2.2V5H9.6v1H7.4V4.4A1.6 1.6 0 0 1 9 2.8z"/><path d="M3.6 6.6h16.8A1.6 1.6 0 0 1 22 8.2v10.9a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 19.1V8.2a1.6 1.6 0 0 1 1.6-1.6zM2 12.4h20v1.5H2z"/>',
+ "lamp": STROKE.format('<path d="M6.5 22V7a4 4 0 0 1 4-4h4"/><path d="M3.5 22h6"/>') + '<path d="M13.4 2h7.4a.7.7 0 0 1 .6 1l-2 4.4h-4.6l-2-4.4a.7.7 0 0 1 .6-1zM17.1 9l1.2 2.6h-2.4z"/>',
+ "road":'<path d="M8.6 2h6.8l6.1 20h-19zM11.3 4h1.4v3.2h-1.3zM11.1 10.2h1.8v3.6h-1.8zM10.9 16.8h2.2v3.6h-2.2z"/>',
+ "drop": TAP,
+ "bin":'<path d="M9 1.8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2zM4.3 4.6h15.4a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1zM5 9.2h14l-1.1 10.1a2.6 2.6 0 0 0-4 2.4H7.8a1.6 1.6 0 0 1-1.6-1.4zM8 11.6h8v1.7H8z"/><circle cx="16.6" cy="20.4" r="2"/>',
+ "chat":'<path d="M12 3c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4 20.4l1.4-4.3C4 14.7 3 12.8 3 10.6 3 6.4 7 3 12 3zM7.2 9.6h2.2v2.2H7.2zM10.9 9.6h2.2v2.2h-2.2zM14.6 9.6h2.2v2.2h-2.2z"/>',
+ "search": STROKE.format('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'),
+ "megaphone":'<path d="M17 3.5v15.8l-7-3.5H6.6L8 21h-3l-1.6-5.4A2.5 2.5 0 0 1 2 13.3V9.6a2.5 2.5 0 0 1 2.5-2.5H10z"/>' + STROKE.format('<path d="M20 8.3a4.2 4.2 0 0 1 0 6.2"/>'),
+ "people":'<path d="M9 3.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v1h-13zM17.2 5.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM16.7 13.4c2.7 0 4.8 2.3 4.8 5.2V21h-4.4v-1a8 8 0 0 0-2.3-5.8 4.6 4.6 0 0 1 1.9-.8z"/>',
+ "civic": CIVIC,
 }
-def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg></span>'
+def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
 def ic(n): return svg(n)
 
 # Landscape silhouette drawn from the crest: rolling hills, a koppie, acacia trees and a farm windmill.
@@ -336,8 +344,9 @@ services = head("Services","All services","Everything the municipality does, nam
   <div id="drawer-body"></div>
 </aside>'''
 svc_js = '<script src="services.js"></script><script src="docs.js"></script><script>{' + ESC_JS + '''
+const GICON='''+__import__("json").dumps({k:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">'+ICON[v]+"</svg>" for k,v in {'report': 'megaphone', 'pay': 'card', 'property': 'home', 'business': 'case', 'community': 'people', 'council-g': 'civic'}.items()})+''';
 const grid=document.getElementById("svc-grid");
-grid.innerHTML=SERVICE_GROUPS.map(([g,t])=>`<div class="svc" id="${g}"><h2>${esc(t)}</h2><ul>${SERVICES.filter(s=>s.g===g).map(s=>`<li><a href="#svc-${s.id}" data-id="${s.id}">${esc(s.t)}</a></li>`).join("")}</ul></div>`).join("");
+grid.innerHTML=SERVICE_GROUPS.map(([g,t])=>`<div class="svc" id="${g}"><h2><span class="gi">${GICON[g]||""}</span>${esc(t)}</h2><ul>${SERVICES.filter(s=>s.g===g).map(s=>`<li><a href="#svc-${s.id}" data-id="${s.id}">${esc(s.t)}</a></li>`).join("")}</ul></div>`).join("");
 const drawer=document.getElementById("drawer"),back=document.getElementById("drawer-back"),body=document.getElementById("drawer-body");
 let lastFocus=null;
 function open(id){const s=SERVICES.find(x=>x.id===id);if(!s)return;lastFocus=document.activeElement;

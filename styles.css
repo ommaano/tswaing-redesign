@@ -639,3 +639,16 @@ fieldset{min-width:0}
 .status li{padding-left:38px;min-height:0}
 .status li .sico{position:absolute;left:0;top:2px;width:26px;height:26px;color:var(--ink);filter:none}
 @media (max-width:760px){.status li{padding-left:34px}.status li .sico{width:24px;height:24px}}
+
+/* v10: flat solid service glyphs, like the status strip */
+.tile .ic,.tiles.mini .tile .ic{width:30px;height:30px;border-radius:0;background:none!important;color:var(--ink);transition:color .15s}
+.tile .ic svg{width:28px;height:28px}
+.tile:hover .ic{background:none;color:var(--maroon)}
+.svc h2{display:flex;align-items:center;gap:10px}
+.svc h2 .gi{flex:none;display:grid;color:var(--ink)}
+.svc h2 .gi svg{width:24px;height:24px}
+.kind .ic{background:none;color:var(--ink)}
+.kind:has(input:checked) .ic{background:var(--maroon);color:#fff}
+.kind .ic{margin:0 auto;width:36px;height:36px;border-radius:0}
+.kind .ic svg{width:28px;height:28px}
+.kind:has(input:checked) .ic{background:none;color:var(--maroon)}
