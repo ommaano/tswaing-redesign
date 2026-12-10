@@ -403,7 +403,6 @@ h3,.tile h3{font-weight:700}
 .pagehead.slim{padding:30px 0 92px}
 .pagehead .wrap{position:relative;z-index:2}
 .pagehead .skyline{height:72px}
-.skyline.foot{position:static;height:70px;color:#1c0f0a;margin-top:-8px;background:transparent}
 footer.site.slim{padding-top:10px}
 
 /* Raised status card overlapping the hero */
@@ -538,7 +537,7 @@ mark{background:#ffe2c6;color:inherit;border-radius:3px;padding:0 1px}
   .kinds{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:760px){
-  .skyline{height:56px}.pagehead .skyline{height:44px}.skyline.foot{height:44px}
+  .skyline{height:56px}.pagehead .skyline{height:44px}
   .hero.compact .wrap{padding-bottom:84px}
   .pagehead.slim{padding:22px 0 56px}
   .today.raised{margin-top:-46px}
@@ -557,8 +556,6 @@ mark{background:#ffe2c6;color:inherit;border-radius:3px;padding:0 1px}
 /* landscape layers: warm haze behind, solid ground in front */
 .skyline .l1{fill:#ffc49a;opacity:.28}
 .skyline .l2{fill:#f6e2d3;opacity:.55}
-.skyline.foot .l1{fill:#ecd9ca;opacity:1}
-.skyline.foot .l2{fill:#b5856c;opacity:1}
 .today.raised{margin-top:-90px}
 .hero.compact .wrap{padding-bottom:140px}
 fieldset{min-width:0}
@@ -905,7 +902,7 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 .ev-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--maroon);cursor:pointer;display:grid;place-items:center}
 .ev-btn:not(:disabled):hover{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 .ev-btn:disabled{opacity:.4;cursor:default}
-#ev-count,#nt-count,#nw-count{font-size:14.5px;font-weight:600;color:var(--muted);min-width:7ch;text-align:center}
+#ev-count,#nt-count,#nw-count,#fx-count{font-size:14.5px;font-weight:600;color:var(--muted);min-width:7ch;text-align:center}
 @media(max-width:1020px){.ev-track{grid-auto-columns:calc((100% - 16px) / 2.2)}}
 @media(max-width:640px){.ev-track{grid-auto-columns:82%}}
 .ev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -968,7 +965,6 @@ section.block.feature-row{background:#fbeee2;padding:56px 0}
 .feature-btn{border-radius:999px;padding:12px 24px;font-size:16.5px}
 .feature img{width:100%;height:100%;min-height:240px;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
 @media(max-width:760px){section.block.feature-row{padding:36px 0}.feature{grid-template-columns:1fr;gap:20px;padding:20px;border-radius:20px}.feature img{order:-1;min-height:0;height:auto;aspect-ratio:16/9}.feature h2{font-size:26px}.feature-a{margin-top:0}}
-body:has(.feature-row) .skyline.foot{background:#fbeee2}
 .hero-day .skyline{color:#e9f1ef}
 /* v30: Latest news slides after the feature card */
 section.block.news-row{background:#e9f1ef;padding:52px 0 44px}
@@ -1042,3 +1038,21 @@ section.weather-row{background:#fff;border-bottom:1px solid var(--line);padding:
 @media(min-width:761px) and (max-width:1279px){.wx-days li:nth-child(n+6){display:none}}
 @media(max-width:760px){.wx-bar{gap:6px 12px}.wx-days{margin-left:0;flex-basis:100%;order:3}.wx-src{order:4;text-align:left}}
 .wx-days li{position:relative}
+
+/* v34 footer veld: realistic Blender render (src/blender/veld.py) */
+.veld{position:relative;height:180px;margin-top:-6px;overflow:hidden;background:transparent}
+.veld img{display:block;width:100%;height:100%;object-fit:cover;object-position:45% 100%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.75) 9%,#000 18%);mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.75) 9%,#000 18%)}
+.veld::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(to bottom,rgba(28,15,10,0),#1c0f0a);pointer-events:none}
+body:has(.feature-row) .veld{background:#fbeee2}
+@media(max-width:1020px){.veld{height:140px}}
+@media(max-width:640px){.veld{height:96px}.veld img{object-position:24% 100%}}
+
+/* v35 phones: carousels show one whole card at a time, no peek of the next */
+.fx-nav{display:none}
+@media(max-width:760px){
+  .fx{margin:0;padding:4px 0 12px;gap:16px}
+  .fx-card{flex:0 0 100%;scroll-snap-align:start}
+  .fx-nav{display:flex}
+}
+@media(max-width:640px){.ev-track{grid-auto-columns:100%}}
