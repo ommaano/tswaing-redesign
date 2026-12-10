@@ -408,6 +408,7 @@ WEATHER_HOME = """<section class="block weather-row" aria-labelledby="wx-h"><div
       <ul class="wx-meta"><li><span>Feels like</span><b id="wx-f">–</b></li><li><span>Wind</span><b id="wx-w">–</b></li><li><span>Humidity</span><b id="wx-h2">–</b></li></ul></div>
     <ol class="wx-days" id="wx-days" aria-label="7-day forecast"></ol>
   </div>
+  <button type="button" class="wx-more" id="wx-more" aria-expanded="false" aria-controls="wx-days">Show all 7 days</button>
   <p class="wx-src"><span id="wx-status"></span> Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
 </div></section>"""
 WEATHER_JS = r"""<script>{
@@ -439,6 +440,7 @@ const load=t=>{cur=t;try{localStorage.setItem("wx-town",t)}catch(e){}
   fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FJohannesburg&forecast_days=7",{signal:ctl.signal})
    .then(x=>{if(!x.ok)throw 0;return x.json();}).then(d=>{if(cur===t)draw(d,true,t);}).catch(()=>{if(cur===t)draw(sample(t),false,t);}).finally(()=>clearTimeout(tm));};
 document.querySelectorAll(".wx-towns button").forEach(b=>b.addEventListener("click",()=>load(b.dataset.t)));
+const more=$("wx-more");more.addEventListener("click",()=>{const o=more.getAttribute("aria-expanded")!=="true";more.setAttribute("aria-expanded",o);$("wx-days").classList.toggle("open",o);more.textContent=o?"Show fewer days":"Show all 7 days";});
 let saved="delareyville";try{const v=localStorage.getItem("wx-town");if(v&&TOWNS[v])saved=v;}catch(e){}
 load(saved);
 }</script>"""
@@ -451,7 +453,8 @@ POPULAR_HOME = '''<section class="block tight popular-row textured" aria-labelle
   <div class="hd"><h2 id="pop-h">Popular services</h2><a href="services.html">View all services →</a></div>
   <ul class="pop">''' + "".join(f'<li><a href="{h}"><span>{t}</span>{svg("chev","chev")}</a></li>' for h,t in POPULAR) + '''</ul>
 </div></section>'''
-home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
+home = f'''{WEATHER_HOME}
+<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
     <p class="lead" id="hero-lead">Services, notices and council news for Delareyville, Ottosdal, Sanieshof and the villages around them.</p>
@@ -482,7 +485,6 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 </div>{SKYLINE}</section>
 {NEWS_HOME}
 {POPULAR_HOME}
-{WEATHER_HOME}
 {HAPPENING}
 {EVENTS_HOME}
 {EMERGENCY_HOME}
