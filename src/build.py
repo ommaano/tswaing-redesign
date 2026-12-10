@@ -194,7 +194,7 @@ def page(fname, title, current, body, scripts=""):
 <main id="main">
 {body}
 </main>
-{SKYLINE.replace('class="skyline"','class="skyline foot"')}
+<div class="veld" aria-hidden="true"><img src="assets/veld-1440.jpg" srcset="assets/veld-1440.jpg 1440w, assets/veld-2880.jpg 2880w" sizes="100vw" width="2880" height="360" alt="" loading="lazy" decoding="async"></div>
 <footer class="site slim"><div class="wrap">
   <div class="row">
     <div><b style="color:#fff">Tswaing Local Municipality</b><br>Cnr General Delarey &amp; Government St, Delareyville, 2770<br>Tel <a href="tel:0539480900">053 948 0900</a> · Fax 053 948 1500 · Mon–Fri 07:30–16:30</div>
@@ -245,7 +245,8 @@ def fx_card(k,c):
     <p class="fx-posted">{posted}</p></article>'''
 HAPPENING = '''<section class="block tight happening" aria-labelledby="fx-h"><div class="wrap">
   <div class="hd"><h2 id="fx-h">What's happening in Tswaing</h2><a href="news.html">All news →</a></div>
-  <div class="fx">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>
+  <div class="fx" id="fx-track">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>
+  <div class="ev-nav fx-nav"><button type="button" class="ev-btn" id="fx-prev" aria-label="Previous story">←</button><span id="fx-count" aria-live="polite"></span><button type="button" class="ev-btn" id="fx-next" aria-label="Next story">→</button></div>
 </div></section>'''
 FX_JS = '''<script>{
 const fx=document.querySelector(".fx"), cards=[...fx.querySelectorAll(".fx-card")];
@@ -293,7 +294,7 @@ const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLef
   cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):empty;pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
 pv.addEventListener("click",()=>tr.scrollBy({left:-page(),behavior:"smooth"}));nx.addEventListener("click",()=>tr.scrollBy({left:page(),behavior:"smooth"}));
 tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};'''
-EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");carousel("nw","No news");}</script>'''
+EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");carousel("nw","No news");carousel("fx","");}</script>'''
 
 # Latest notices: the same card row as Upcoming events, built from the featured documents in docs.js.
 from urllib.parse import quote as _q
