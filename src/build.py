@@ -14,7 +14,8 @@ _enc = lambda c: c.replace("&","%26").replace(" ","%20")
 DROPDOWNS = {
  "documents.html": ("dd-docs",
    [("documents.html","All documents",sum(_counts.values()),' data-cat=""',False)] +
-   [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
+   [("vacancies.html","Vacancies","→","",False) if c=="Vacancies" else
+    ("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
  "services.html": ("dd-services", [
    ("services.html#report","Report a problem","Power, streetlights, potholes, refuse, leaks",' data-anchor="report"',False,"megaphone"),
    ("services.html#pay","Accounts &amp; payments","Tariffs, billing, indigent support, clearance",' data-anchor="pay"',False,"card"),
@@ -26,9 +27,14 @@ DROPDOWNS = {
  "report.html": ("dd-report", [
    ("report.html#report","Report a problem","Power, streetlights, potholes, leaks, refuse",' data-hash="report"',False,"megaphone"),
    ("report.html#track","Track my report","Follow progress with your SMS reference",' data-hash="track"',False,"track")]),
+ "contact.html": ("dd-contact", [
+   ("contact.html#visit","Visit us","Head office address, phone and hours",' data-hash="visit"',False),
+   ("contact.html#questions","Common questions","Quick answers before you call",' data-hash="questions"',False),
+   ("contact.html#subscribe","Get notices","Outages and meetings by SMS or email",' data-hash="subscribe"',False),
+   ("directorates.html","Directorates","Heads of department and their units","",True)]),
  "council.html": ("dd-council", [
    ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
-   ("council.html#departments","Departments","How the administration is organised",' data-hash="departments"',False),
+   ("directorates.html","Directorates","Who runs each part of the administration","",False),
    ("council.html#wards","Wards","The 15 wards and their councillors",' data-hash="wards"',False),
    ("council.html#year","The year in Council","Budget, IDP and when to have your say",' data-hash="year"',False)]),
 }
@@ -57,6 +63,10 @@ ICON = {
  "track":'<path d="M9 2h6a1 1 0 0 1 1 1v2.5H8V3a1 1 0 0 1 1-1zM5.5 4H7v3h10V4h1.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4zM7.6 13.6l1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
+PORTRAIT_SVG = '<svg viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="39" r="17"/><path d="M8 100c0-22 14-35 32-35s32 13 32 35z"/></svg>'
+def portrait(name, cls="portrait"):
+    alt = f"Portrait of {name} to be added" if name else "Portrait to be added"
+    return f'<div class="{cls}" role="img" aria-label="{alt}" title="Photo to come">{PORTRAIT_SVG}</div>'
 def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
 def ic(n): return svg(n)
 
@@ -131,7 +141,7 @@ def page(fname, title, current, body, scripts=""):
             return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
         did, links = DROPDOWNS[h]
         def li(u, label, extra, attrs, sep, icon=None):
-            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
+            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'{label} <span class="go" aria-hidden="true">→</span>' if extra == "→" else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
             if icon: inner = svg(icon, "dd-ic") + inner
             return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}{" class=\"with-ic\"" if icon else ""}>{inner}</a></li>'
         lis = "".join(li(*x) for x in links)
@@ -298,7 +308,7 @@ render();
 # ---------- HOME ----------
 tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
          ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
-         ("services.html#svc-tenders","doc","Tenders"),("services.html#svc-vacancies","case","Jobs &amp; internships")]
+         ("services.html#svc-tenders","doc","Tenders"),("vacancies.html","case","Jobs &amp; internships")]
 home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
@@ -370,13 +380,13 @@ const state={q:"",cat:"",year:"",page:1,sort:"new"};
 const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>d.y))].sort((a,b)=>b-a);
 const TITLES={"":["Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need."],
   "Tenders":["Tenders","Open bids, tender adverts and results. Register on the Central Supplier Database before you bid."],
-  "Vacancies":["Vacancies","Jobs, internships and learnerships at Tswaing Local Municipality."]};
+  "Vacancies":["Vacancy adverts","Past and current job adverts as PDFs. For open posts and how to apply, see the <a href=\\"vacancies.html\\">Vacancies page</a>."]};
 const catBox=document.getElementById("cat");
 catBox.innerHTML=[["","All categories",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<option value="${esc(v)}">${esc(l)} (${n})</option>`).join("");
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
 const q=document.getElementById("dq");
 const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
-const ddLinks=[...document.querySelectorAll("#dd-docs a")];
+const ddLinks=[...document.querySelectorAll("#dd-docs a[data-cat]")];
 function setCat(v,push){
   state.cat=cats.includes(v)?v:""; state.page=1;
   catBox.value=state.cat;
@@ -436,15 +446,78 @@ YEAR = [("Jul","New financial year starts","The budget and the Service Delivery 
         ("Apr","Your say","Public participation meetings on the draft IDP and budget are held across the wards.",("IDP Executive Summary",DOC+"2026/Tswaing_IDP_Executive_Summary.pdf")),
         ("May","Final budget adopted","Council adopts the final IDP, budget and tariffs for the new year.",("Final Budget 2026/27",DOC+"2026/2026-27_Budget.pdf")),
         ("Jun","Plan for delivery","The Mayor approves the SDBIP, which sets quarterly delivery targets.",None)]
-leader = '<div class="council small lift">' + "".join(f'<div class="person"><div class="avatar" aria-hidden="true">{i}</div><b>{n}</b><span>{r}</span><p>{d}</p></div>' for i,n,r,d in people) + '</div><p class="fine">Names are from the current website. They need confirming after the 2026 local government election.</p>'
+leader = '<div class="council small lift">' + "".join(f'<div class="person">{portrait(n)}<b>{n}</b><span>{r}</span><p>{d}</p></div>' for i,n,r,d in people) + '</div><p class="fine">Names are from the current website. They need confirming after the 2026 local government election.</p>'
 deps = '<div class="deps">' + "".join(f'<details class="dep"{" open" if k==4 else ""}><summary><b>{n}</b><span>{s}</span></summary><ul>' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details>' for k,(n,s,units) in enumerate(depts)) + '</div>'
 wards = '<p class="fine" style="margin-top:0">Each ward elects a councillor, who chairs a ward committee of up to ten residents. Councillor details will be added once the 2026 election results are confirmed.</p><div class="wards">' + "".join(f'<div class="ward"><b>Ward {n}</b><span>Councillor to be confirmed</span></div>' for n in range(1,16)) + '</div>'
 year = '<p class="fine" style="margin-top:0">Every municipality follows the same yearly cycle. The financial year runs from July to June.</p><ol class="year">' + "".join(f'<li><span class="mo">{m}</span><b>{t}</b><p>{d}</p>{f"<a href=\"{l[1]}\">{l[0]} ↗</a>" if l else ""}</li>' for m,t,d,l in YEAR) + '</ol>'
-council = head("Council","Council &amp; administration","Who leads Tswaing, how the administration is organised, the 15 wards, and when you can have your say.") + f'''
+council = head("Council","Council &amp; administration","Who leads Tswaing, the 15 wards, and when you can have your say. For the administration, see <a href=\"directorates.html\">Directorates</a>.") + f'''
 <section class="block tight textured"><div class="wrap">
-  {sections([("leadership","Leadership",leader),("departments","Departments",deps),("wards","Wards",wards),("year","The year in Council",year)])}
+  {sections([("leadership","Leadership",leader),("wards","Wards",wards),("year","The year in Council",year)])}
 </div></section>'''
 page("council.html","Council | Tswaing Local Municipality","council.html",council,SECTIONS_JS)
+
+# ---------- DIRECTORATES ----------
+TBC = None
+DIRECTORATES = [
+ ("mm","Office of the Municipal Manager","Leads the administration. Planning, performance and economic development.",("Mr Borman Phutiyagae","Acting Municipal Manager"),
+  [("Integrated Development Planning","Mr Edward Maano, Manager"),("Local Economic Development","Mr Staff Mopalami, Manager"),("Performance management","Ms Agreenet Monnapula, M&amp;E Officer"),("Internal audit and risk","")]),
+ ("corporate","Corporate Services","Administration, people and support to Council.",(TBC,"Director: Corporate Services"),
+  [("Corporate administration","Ms Ouma Tlhale, Manager"),("Human resources","Mr Lebogang Letlakane, Manager"),("Council secretariat and records","")]),
+ ("community","Community Services","Refuse, parks, cemeteries, libraries and traffic.",(TBC,"Director: Community Services"),
+  [("Waste removal and landfill sites",""),("Parks, cemeteries and halls",""),("Libraries",""),("Traffic services","")]),
+ ("finance","Finance","Money in, money out, and accountability.",(TBC,"Chief Financial Officer"),
+  [("Billing, accounts and the indigent register",""),("Property rates and valuation",""),("Budget and reporting",""),("Supply chain management","")]),
+ ("technical","Technical Services","Roads, electricity, building control and infrastructure projects.",("Mr Kutlwano Dikgwatlhe","Acting Director"),
+  [("Roads &amp; stormwater",'Mr Thabang Mathabatha, Manager · <a href="tel:0539480074">053 948 0074</a>'),("Electricity &amp; mechanical",'<a href="tel:0539481630">053 948 1630</a>'),
+   ("Water &amp; sanitation","With Ngaka Modiri Molema District"),("Project Management Unit","Mr Kutlwano Dikgwatlhe, Manager")])]
+OFFICES = [("Office of the Mayor",["Mr Thabang Lehana, Manager","Ms Lerato Mosella, Secretary"]),
+           ("Office of the Speaker",["Mr Tumelo Skosana, Acting Manager","Ms Dikeledi Molete, Secretary"]),
+           ("MPAC",["Mr Mokao Letsoalo, Manager"])]
+def dcard(k,n,d,hd,units):
+    who, role = hd
+    return (f'<article class="dcard" id="{k}"><h2>{n}</h2><p class="dd-desc">{d}</p>'
+            f'<div class="dhead">{portrait(who,"portrait sm")}<div><b>{who or "To be confirmed"}</b><span>{role}</span></div></div>'
+            f'<details class="units-d" open><summary>{len(units)} units</summary><ul class="units">' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details></article>')
+offices = ('<article class="dcard offices" id="council-offices"><h2>Offices of Council</h2><p class="dd-desc">Support for the Mayor, the Speaker and oversight. For the councillors themselves, see <a href="council.html">Council</a>.</p><ul class="units">'
+           + "".join(f'<li><b>{n}</b>' + "".join(f"<span>{l}</span>" for l in ls) + '</li>' for n,ls in OFFICES) + '</ul></article>')
+direct = head('<a href="council.html">Council</a> / Directorates',"Directorates","Who runs each part of the administration, what their units do, and how to reach them. Every office is on the switchboard: <a href=\"tel:0539480900\">053 948 0900</a>.") + '''
+<section class="block tight textured"><div class="wrap">
+  <div class="dgrid">''' + "".join(dcard(*d) for d in DIRECTORATES) + offices + '''</div>
+  <p class="fine">Names are from the current website. Portraits and the posts marked “To be confirmed” will be added once the municipality supplies them.</p>
+</div></section>'''
+page("directorates.html","Directorates | Tswaing Local Municipality","council.html",direct,
+     '<script>if(matchMedia("(max-width:640px)").matches)document.querySelectorAll(".units-d").forEach(d=>{if(!(location.hash&&d.closest(location.hash)))d.open=false;});</script>')
+
+# ---------- VACANCIES ----------
+JOBS = [("Electrician","Technical Services · Electricity","Delareyville","Permanent","23 January 2027","TLM/TS/01/2027",
+         ["N3 and a trade test certificate as an electrician","Code EB driving licence","Two years' experience on low and medium voltage networks"]),
+        ("Finance interns (2 posts)","Finance","Delareyville","24-month internship","30 January 2027","TLM/FIN/INT/2027",
+         ["Degree or diploma in accounting or finance","Unemployed South African, aged 18 to 35","No previous finance internship"]),
+        ("General workers: parks (3 posts)","Community Services","Ottosdal","12-month contract","16 January 2027","TLM/CS/03/2027",
+         ["Able to read and write","Live in Ottosdal or nearby","Physically fit for outdoor work"])]
+jobcards = "".join(f'''<article class="job"><div class="job-top"><span class="tag-ex">Example</span><span class="closes">Closes <b>{c}</b></span></div>
+  <h3>{t}</h3><p class="job-meta">{dpt}</p><p class="chips-s"><span>{typ}</span><span>{town}</span><span>Ref {ref}</span></p>
+  <details><summary>Requirements</summary><ul>''' + "".join(f"<li>{r}</li>" for r in req) + '''</ul></details></article>''' for t,dpt,town,typ,c,ref,req in JOBS)
+vac = head("Vacancies","Work for Tswaing","Jobs, internships and learnerships at the municipality. It is free to apply: we never ask for money.") + f'''
+<section class="block tight textured"><div class="wrap vac">
+  <div>
+    <h2 class="sec-h">Open posts</h2>
+    <div class="jobs">{jobcards}</div>
+    <p class="fine">The three posts above are examples to show the layout. The live page lists the municipality's real adverts.</p>
+    <h3 class="past-h">Past adverts</h3>
+    <ul class="past"><li><a href="{DOC}CLO_Advert_-_Ward_14_Roads_Phase_1.pdf" target="_blank" rel="noopener">Community Liaison Officer: Ward 14 roads, phase 1 <span>2024 · PDF ↗</span></a></li>
+      <li><a href="documents.html?cat=Vacancies">All vacancy adverts in Documents →</a></li></ul>
+  </div>
+  <aside class="apply" id="apply"><h2>How to apply</h2>
+    <ol><li><b>Fill in the application form (Z83).</b> Get it from Human Resources at the head office.</li>
+      <li><b>Attach your CV</b> and certified copies of your ID and qualifications.</li>
+      <li><b>Quote the reference number</b> and hand it in at the head office before the closing date.</li></ol>
+    <p class="fine">If we have not contacted you within three months of the closing date, please take it that your application was not successful.</p>
+    <p class="warn">Nobody may ask you for money to apply or to get a job here. Report it to <a href="tel:0539480900">053 948 0900</a>.</p>
+    <a class="btn ghost" href="contact.html#subscribe">Get job alerts by SMS</a>
+  </aside>
+</div></section>'''
+page("vacancies.html","Vacancies | Tswaing Local Municipality","vacancies.html",vac)
 
 # ---------- NEWS ----------
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
@@ -575,10 +648,9 @@ reportpg = head("Report","Report it, track it","Power cuts, streetlights, pothol
   {sections([("report","Report a problem",report),("track","Track my report",track)])}
   <p class="urgent">Emergency? Call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</p>
 </div></section>'''
-contact = head("Contact","Contact the municipality","Find the right office, get answers to common questions, or visit us in Delareyville. To report a fault, use <a href=\"report.html\">Report</a>.") + f'''
+contact = head("Contact","Contact the municipality","Visit or call us, find a quick answer, or get notices on your phone. To report a fault, use <a href=\"report.html\">Report</a>. For a specific office, see <a href=\"directorates.html\">Directorates</a>.") + f'''
 <section class="block tight textured"><div class="wrap">
-  {tablist([("questions","Common questions"),("directory","Directory"),("visit","Visit us"),("subscribe","Get notices")])}
-  {panel("questions",faq_html,True)}{panel("directory",directory)}{panel("visit",visit)}{panel("subscribe",subscribe)}
+  {sections([("visit","Visit us",visit),("questions","Common questions",faq_html),("subscribe","Get notices",subscribe)])}
 </div></section>'''
 report_js = SECTIONS_JS + '''<script>{
 const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
@@ -593,18 +665,18 @@ document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefa
   document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
 }</script>'''
 page("report.html","Report a problem | Tswaing Local Municipality","report.html",reportpg,report_js)
-page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,TABS_JS)
+page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,SECTIONS_JS)
 
 # ---------- SEARCH ----------
 PAGES = [("Report a problem","report.html","report fault complaint outage power streetlight pothole leak sewer refuse"),
          ("Track my report","report.html#track","track reference number status follow up progress"),
          ("Council leadership","council.html","Mayor Speaker Chief Whip MPAC municipal manager council"),
-         ("Departments","council.html#departments","departments technical services finance corporate community roads electricity"),
+         ("Directorates","directorates.html","directorates departments technical services finance corporate community roads electricity director manager CFO"),
+         ("Vacancies","vacancies.html","jobs vacancies internships learnerships apply careers work Z83"),
          ("Wards","council.html#wards","ward councillor committee"),
          ("The year in Council: IDP and budget cycle","council.html#year","IDP budget public participation SDBIP annual report oversight"),
          ("About Tswaing","about.html","about history population towns Delareyville Ottosdal Sanieshof"),
          ("News","news.html","news updates"),
-         ("Directory of offices and managers","contact.html#directory","contacts directory managers phone"),
          ("Visit the head office","contact.html#visit","address hours map visit office"),
          ("Get notices by SMS or email","contact.html#subscribe","sms email alerts subscribe")]
 search = head("Search","Search the website","Services, documents, pages and answers to common questions, all in one place.") + '''

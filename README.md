@@ -9,11 +9,13 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices, open tenders, report-a-problem box |
 | `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents. The main menu's Services item drops down to the six groups |
 | `documents.html` | Every public document: search, a category filter (Tenders and Vacancies included), a year filter and pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories |
-| `council.html` | One section at a time (leadership, departments, the 15 wards, the yearly IDP and budget cycle), picked from the Council dropdown, with Previous / Next links. No tab bar |
+| `council.html` | One section at a time (leadership with portrait placeholders, the 15 wards, the yearly IDP and budget cycle), picked from the Council dropdown, with Previous / Next links |
+| `directorates.html` | Each directorate with its head (portrait placeholder), what it does and its units, plus the offices of the Mayor, Speaker and MPAC. Linked from the Council and Contact dropdowns |
 | `news.html` | Dated news stories |
 | `about.html` | About the municipality |
 | `report.html` | Report a problem (picture picker) and Track my report, picked from the Report dropdown, with Previous / Next links. No tab bar |
-| `contact.html` | Tabs: common questions, directory, visit us, get notices |
+| `contact.html` | One section at a time (visit us, common questions, get notices), picked from the Contact dropdown, with Previous / Next links |
+| `vacancies.html` | Open posts (three example listings), how to apply, a warning about job scams, and past adverts. Linked from the Documents dropdown, the home tiles and the Services page |
 | `search.html` | Searches services, documents, common questions and pages at once |
 
 ## How it's built
