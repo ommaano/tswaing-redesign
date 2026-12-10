@@ -9,8 +9,9 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices, open tenders, report-a-problem box |
 | `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents. The main menu's Services item drops down to the six groups |
 | `documents.html` | Every public document: search, a category filter (Tenders and Vacancies included), a year filter and pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories |
+| `supply-chain.html` | Supply Chain, in the main menu with a dropdown: open tenders (the real 2026 bids), tender results, open quotations, quotation results, supplier registration, procurement plan, SCM policies |
 | `council.html` | One section at a time (leadership with portrait placeholders, the 15 wards, the yearly IDP and budget cycle), picked from the Council dropdown, with Previous / Next links |
-| `directorates.html` | Each directorate with its head (portrait placeholder), what it does and its units, plus the offices of the Mayor, Speaker and MPAC. In the main menu, with a dropdown to each directorate |
+| `directorates.html` | One directorate at a time, picked from the Directorates dropdown: every person in their own box with a portrait placeholder, the head marked. Previous / Next links |
 | `news.html` | Dated news stories |
 | `about.html` | About the municipality |
 | `report.html` | Report a problem (picture picker) and Track my report, picked from the Report dropdown, with Previous / Next links. No tab bar |

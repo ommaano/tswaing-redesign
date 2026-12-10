@@ -3,7 +3,7 @@ import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),("directorates.html","Directorates"),("vacancies.html","Vacancies"),
+NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("supply-chain.html","Supply Chain"),("council.html","Council"),("directorates.html","Directorates"),("vacancies.html","Vacancies"),
        ("news.html","News"),("contact.html","Contact")]
 # The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
 _DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
@@ -31,12 +31,14 @@ DROPDOWNS = {
    ("contact.html#questions","Common questions","Quick answers before you call",' data-hash="questions"',False),
    ("contact.html#subscribe","Get notices","Outages and meetings by SMS or email",' data-hash="subscribe"',False)]),
  "directorates.html": ("dd-dirs", [
-   ("directorates.html#mm","Municipal Manager's office","Planning, performance, economic development","",False),
-   ("directorates.html#corporate","Corporate Services","Administration, human resources, records","",False),
-   ("directorates.html#community","Community Services","Refuse, parks, cemeteries, libraries, traffic","",False),
-   ("directorates.html#finance","Finance","Accounts, rates, budget, supply chain","",False),
-   ("directorates.html#technical","Technical Services","Roads, electricity, building control, projects","",False),
-   ("directorates.html#council-offices","Offices of Council","Mayor, Speaker and MPAC support staff","",True)]),
+   ("directorates.html#mm","Municipal Manager's office","Planning, performance, economic development",' data-hash="mm"',False),
+   ("directorates.html#corporate","Corporate Services","Administration, human resources, records",' data-hash="corporate"',False),
+   ("directorates.html#community","Community Services","Refuse, parks, cemeteries, libraries, traffic",' data-hash="community"',False),
+   ("directorates.html#finance","Finance","Accounts, rates, budget, supply chain",' data-hash="finance"',False),
+   ("directorates.html#technical","Technical Services","Roads, electricity, building control, projects",' data-hash="technical"',False),
+   ("directorates.html#council-offices","Offices of Council","Mayor, Speaker and MPAC support staff",' data-hash="council-offices"',True)]),
+ "supply-chain.html": ("dd-scm", [(f"supply-chain.html#{k}",l,"",f' data-hash="{k}"',k=="register") for k,l in
+   [("tenders","Open tenders"),("tender-results","Tender results"),("quotations","Open quotations"),("quotation-results","Quotation results"),("register","Supplier registration"),("plan","Procurement plan"),("policies","SCM policies")]]),
  "council.html": ("dd-council", [
    ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
    ("council.html#wards","Wards","The 15 wards and their councillors",' data-hash="wards"',False),
@@ -145,7 +147,7 @@ def page(fname, title, current, body, scripts=""):
             return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
         did, links = DROPDOWNS[h]
         def li(u, label, extra, attrs, sep, icon=None):
-            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'{label} <span class="go" aria-hidden="true">→</span>' if extra == "→" else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
+            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'{label} <span class="go" aria-hidden="true">→</span>' if extra == "→" else f'{label}' if extra == "" else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
             if icon: inner = svg(icon, "dd-ic") + inner
             return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}{" class=\"with-ic\"" if icon else ""}>{inner}</a></li>'
         lis = "".join(li(*x) for x in links)
@@ -313,7 +315,7 @@ render();
 # ---------- HOME ----------
 tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
          ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
-         ("services.html#svc-tenders","doc","Tenders"),("vacancies.html","case","Jobs &amp; internships")]
+         ("supply-chain.html","doc","Tenders"),("vacancies.html","case","Jobs &amp; internships")]
 home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
@@ -354,7 +356,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     <div class="card compact"><ul class="list mobile-limit" id="latest"></ul></div>
   </div>
   <div>
-    <div class="hd"><h2>Open tenders</h2><a href="documents.html?cat=Tenders">All →</a></div>
+    <div class="hd"><h2>Open tenders</h2><a href="supply-chain.html">All →</a></div>
     <div class="card compact"><ul class="list" id="tenderlist"></ul></div>
     <div class="report-box"><b>Report a problem</b><p>Outages, potholes, streetlights, missed refuse. Not for emergencies.</p>
       <div><a class="btn sun" href="report.html">Report</a> <a class="btn ghost light" href="report.html#track">Track my report</a></div></div>
@@ -462,36 +464,97 @@ council = head("Council","Council &amp; administration","Who leads Tswaing, the 
 page("council.html","Council | Tswaing Local Municipality","council.html",council,SECTIONS_JS)
 
 # ---------- DIRECTORATES ----------
-TBC = None
+# Everyone gets their own box. One directorate is shown at a time, picked from the menu.
+T = None   # name to be confirmed
+TEL = lambda n: f'<a href="tel:{n.replace(" ","")}">{n}</a>'
 DIRECTORATES = [
- ("mm","Office of the Municipal Manager","Leads the administration. Planning, performance and economic development.",("Mr Borman Phutiyagae","Acting Municipal Manager"),
-  [("Integrated Development Planning","Mr Edward Maano, Manager"),("Local Economic Development","Mr Staff Mopalami, Manager"),("Performance management","Ms Agreenet Monnapula, M&amp;E Officer"),("Internal audit and risk","")]),
- ("corporate","Corporate Services","Administration, people and support to Council.",(TBC,"Director: Corporate Services"),
-  [("Corporate administration","Ms Ouma Tlhale, Manager"),("Human resources","Mr Lebogang Letlakane, Manager"),("Council secretariat and records","")]),
- ("community","Community Services","Refuse, parks, cemeteries, libraries and traffic.",(TBC,"Director: Community Services"),
-  [("Waste removal and landfill sites",""),("Parks, cemeteries and halls",""),("Libraries",""),("Traffic services","")]),
- ("finance","Finance","Money in, money out, and accountability.",(TBC,"Chief Financial Officer"),
-  [("Billing, accounts and the indigent register",""),("Property rates and valuation",""),("Budget and reporting",""),("Supply chain management","")]),
- ("technical","Technical Services","Roads, electricity, building control and infrastructure projects.",("Mr Kutlwano Dikgwatlhe","Acting Director"),
-  [("Roads &amp; stormwater",'Mr Thabang Mathabatha, Manager · <a href="tel:0539480074">053 948 0074</a>'),("Electricity &amp; mechanical",'<a href="tel:0539481630">053 948 1630</a>'),
-   ("Water &amp; sanitation","With Ngaka Modiri Molema District"),("Project Management Unit","Mr Kutlwano Dikgwatlhe, Manager")])]
-OFFICES = [("Office of the Mayor",["Mr Thabang Lehana, Manager","Ms Lerato Mosella, Secretary"]),
-           ("Office of the Speaker",["Mr Tumelo Skosana, Acting Manager","Ms Dikeledi Molete, Secretary"]),
-           ("MPAC",["Mr Mokao Letsoalo, Manager"])]
-def dcard(k,n,d,hd,units):
-    who, role = hd
-    return (f'<article class="dcard" id="{k}"><h2>{n}</h2><p class="dd-desc">{d}</p>'
-            f'<div class="dhead">{portrait(who,"portrait sm")}<div><b>{who or "To be confirmed"}</b><span>{role}</span></div></div>'
-            f'<details class="units-d" open><summary>{len(units)} units</summary><ul class="units">' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details></article>')
-offices = ('<article class="dcard offices" id="council-offices"><h2>Offices of Council</h2><p class="dd-desc">Support for the Mayor, the Speaker and oversight. For the councillors themselves, see <a href="council.html">Council</a>.</p><ul class="units">'
-           + "".join(f'<li><b>{n}</b>' + "".join(f"<span>{l}</span>" for l in ls) + '</li>' for n,ls in OFFICES) + '</ul></article>')
-direct = head('Directorates',"Directorates","Who runs each part of the administration, what their units do, and how to reach them. Every office is on the switchboard: <a href=\"tel:0539480900\">053 948 0900</a>.") + '''
+ ("mm","Office of the Municipal Manager","Leads the administration. Planning, performance and economic development.",
+  [("Mr Borman Phutiyagae","Acting Municipal Manager","Head of the administration and accounting officer",None),
+   ("Mr Edward Maano","Manager","Integrated Development Planning",None),
+   ("Mr Staff Mopalami","Manager","Local Economic Development",None),
+   ("Ms Agreenet Monnapula","M&amp;E Officer","Performance management",None),
+   (T,"Manager","Internal audit and risk",None)]),
+ ("corporate","Corporate Services","Administration, people and support to Council.",
+  [(T,"Director","Corporate Services",None),
+   ("Ms Ouma Tlhale","Manager","Corporate administration",None),
+   ("Mr Lebogang Letlakane","Manager","Human resources",None),
+   (T,"Manager","Council secretariat and records",None)]),
+ ("community","Community Services","Refuse, parks, cemeteries, libraries and traffic.",
+  [(T,"Director","Community Services",None),
+   (T,"Manager","Waste removal and landfill sites",None),
+   (T,"Manager","Parks, cemeteries and halls",None),
+   (T,"Manager","Libraries",None),
+   (T,"Chief Traffic Officer","Traffic services",None)]),
+ ("finance","Finance","Money in, money out, and accountability.",
+  [(T,"Chief Financial Officer","Finance",None),
+   (T,"Manager","Billing, accounts and the indigent register",None),
+   (T,"Manager","Property rates and valuation",None),
+   (T,"Manager","Budget and reporting",None),
+   (T,"Manager","Supply chain management",None)]),
+ ("technical","Technical Services","Roads, electricity, building control and infrastructure projects.",
+  [("Mr Kutlwano Dikgwatlhe","Acting Director","Technical Services",None),
+   ("Mr Thabang Mathabatha","Manager","Roads &amp; stormwater","053 948 0074"),
+   (T,"Manager","Electricity &amp; mechanical","053 948 1630"),
+   ("Mr Kutlwano Dikgwatlhe","Manager","Project Management Unit",None),
+   (T,"Coordinator","Water &amp; sanitation, with Ngaka Modiri Molema District",None)]),
+ ("council-offices","Offices of Council","Staff who support the Mayor, the Speaker and oversight. For the councillors themselves, see <a href=\"council.html\">Council</a>.",
+  [("Mr Thabang Lehana","Manager","Office of the Mayor",None),
+   ("Ms Lerato Mosella","Secretary","Office of the Mayor",None),
+   ("Mr Tumelo Skosana","Acting Manager","Office of the Speaker",None),
+   ("Ms Dikeledi Molete","Secretary","Office of the Speaker",None),
+   ("Mr Mokao Letsoalo","Manager","MPAC",None)])]
+def pcard(who, role, unit, tel, lead=False):
+    return (f'<div class="pcard{" lead" if lead else ""}">{portrait(who)}'
+            f'{"<span class=\"lead-tag\">Head</span>" if lead else ""}<b>{who or "To be confirmed"}</b><span class="role">{role}</span><span class="unit">{unit}</span>'
+            f'{f"<span class=\"tel\">{TEL(tel)}</span>" if tel else ""}</div>')
+def dsection(k, n, d, ppl):
+    lead = k != "council-offices"
+    return (f'<p class="dd-desc">{d}</p><div class="pgrid">' + "".join(pcard(*x, lead=(lead and i==0)) for i,x in enumerate(ppl)) + '</div>')
+direct = head('Directorates',"Directorates","Who runs each part of the administration. Every office is on the switchboard: <a href=\"tel:0539480900\">053 948 0900</a>.") + f'''
 <section class="block tight textured"><div class="wrap">
-  <div class="dgrid">''' + "".join(dcard(*d) for d in DIRECTORATES) + offices + '''</div>
+  {sections([(k,n,dsection(k,n,d,ppl)) for k,n,d,ppl in DIRECTORATES])}
   <p class="fine">Names are from the current website. Portraits and the posts marked “To be confirmed” will be added once the municipality supplies them.</p>
 </div></section>'''
-page("directorates.html","Directorates | Tswaing Local Municipality","directorates.html",direct,
-     '<script>if(matchMedia("(max-width:640px)").matches)document.querySelectorAll(".units-d").forEach(d=>{if(!(location.hash&&d.closest(location.hash)))d.open=false;});</script>')
+page("directorates.html","Directorates | Tswaing Local Municipality","directorates.html",direct,SECTIONS_JS)
+
+# ---------- SUPPLY CHAIN ----------
+SCM_OPEN = [("Supply and delivery of meter seals and uPVC pipes",DOC+"INVITATION_TO_BID_1.pdf"),
+            ("Supply and delivery of water saddles",DOC+"Notices/INVITATION_TO_BID_2.pdf"),
+            ("Supply and delivery of water",DOC+"Notices/INVITATION_TO_BID_3.pdf")]
+def bidlist(items):
+    return '<ul class="bids">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><span class="ft pdf">PDF</span><span class="t"><b>{t}</b><small>{m}</small></span><span class="go">Open ↗</span></a></li>' for t,u,m in items) + '</ul>'
+def extable(head_, rows):
+    return ('<div class="tbl-wrap"><table class="tbl"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head_) + '</tr></thead><tbody>'
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + '</tbody></table></div>')
+EX = '<span class="tag-ex">Example</span> '
+scm_open = ('<p class="lead-s">Bids above R300 000. Read the bid document for the closing date, any compulsory briefing session and the documents you must include.</p>'
+            + bidlist([(t,u,"Invitation to bid · 2026") for t,u in SCM_OPEN])
+            + '<p class="fine">Older adverts are in <a href="documents.html?cat=Tenders">Documents → Tenders</a>.</p>')
+scm_results = ('<p class="lead-s">Who won each tender, for how much, and their B-BBEE level, published after the award.</p>'
+            + extable(["Bid","Awarded to","Amount","B-BBEE"],[[EX+"TLM/SCM/04/2026: Road marking paint","Example Trading (Pty) Ltd","R 412 300.00","Level 1"],[EX+"TLM/SCM/02/2026: Security services","Sample Security CC","R 1 284 000.00","Level 2"]]))
+scm_quotes = ('<p class="lead-s">Purchases from R30 000 to R300 000. Quotations are usually open for seven days.</p>'
+            + extable(["Request","Closes","Document"],[[EX+"Repair of borehole pump, Sanieshof","18 December 2026","RFQ (PDF)"],[EX+"Printing of IDP summary booklets","15 January 2027","RFQ (PDF)"]]))
+scm_qresults = ('<p class="lead-s">Quotations awarded each month.</p>'
+            + extable(["Request","Awarded to","Amount"],[[EX+"Catering for ward committee training","Example Catering","R 38 450.00"],[EX+"Supply of protective clothing","Sample Supplies","R 96 120.00"]]))
+scm_register = '''<p class="lead-s">You must be on the national Central Supplier Database (CSD) to sell to any municipality. Registration is free.</p>
+  <ol class="steps-n"><li><b>Register on the CSD</b> at <a href="https://secure.csd.gov.za" target="_blank" rel="noopener">csd.gov.za ↗</a>, with your company documents, tax number and bank details.</li>
+  <li><b>Keep your tax status compliant.</b> The CSD checks it with SARS.</li>
+  <li><b>Get a B-BBEE certificate or sworn affidavit</b> to claim preference points.</li>
+  <li><b>Quote your CSD supplier number</b> on every bid and quotation you send us.</li></ol>
+  <p class="warn">Nobody may charge you to register or to be put on a supplier list. Report it to <a href="tel:0539480900">053 948 0900</a>.</p>'''
+scm_plan = '''<p class="lead-s">What the municipality plans to buy this financial year, and roughly when. It helps suppliers prepare.</p>
+  <div class="placeholder-doc"><span class="ft pdf">PDF</span><div><b>Procurement plan 2026/27</b><small>To be published by the municipality</small></div></div>'''
+scm_policies = '''<p class="lead-s">The rules that every purchase must follow.</p>
+  <div class="placeholder-doc"><span class="ft pdf">PDF</span><div><b>Supply Chain Management Policy</b><small>To be uploaded</small></div></div>
+  <div class="placeholder-doc"><span class="ft pdf">PDF</span><div><b>Preferential Procurement Policy</b><small>To be uploaded</small></div></div>
+  <p class="fine">These follow the MFMA Supply Chain Management Regulations and the Preferential Procurement Policy Framework Act.</p>'''
+SCM = [("tenders","Open tenders",scm_open),("tender-results","Tender results",scm_results),("quotations","Open quotations",scm_quotes),
+       ("quotation-results","Quotation results",scm_qresults),("register","Supplier registration",scm_register),("plan","Procurement plan",scm_plan),("policies","SCM policies",scm_policies)]
+scm = head("Supply Chain","Supply Chain","Tenders, quotations and how to become a supplier to Tswaing Local Municipality.") + f'''
+<section class="block tight textured"><div class="wrap">
+  {sections(SCM)}
+</div></section>'''
+page("supply-chain.html","Supply Chain | Tswaing Local Municipality","supply-chain.html",scm,SECTIONS_JS)
 
 # ---------- VACANCIES ----------
 JOBS = [("Electrician","Technical Services · Electricity","Delareyville","Permanent","23 January 2027","TLM/TS/01/2027",
@@ -677,6 +740,7 @@ PAGES = [("Report a problem","report.html","report fault complaint outage power 
          ("Track my report","report.html#track","track reference number status follow up progress"),
          ("Council leadership","council.html","Mayor Speaker Chief Whip MPAC municipal manager council"),
          ("Directorates","directorates.html","directorates departments technical services finance corporate community roads electricity director manager CFO"),
+         ("Supply Chain: tenders and quotations","supply-chain.html","tenders bids quotations RFQ supplier CSD procurement SCM awards results"),
          ("Vacancies","vacancies.html","jobs vacancies internships learnerships apply careers work Z83"),
          ("Wards","council.html#wards","ward councillor committee"),
          ("The year in Council: IDP and budget cycle","council.html#year","IDP budget public participation SDBIP annual report oversight"),
