@@ -983,7 +983,7 @@ section.block.news-row{background:#e9f1ef;padding:52px 0 44px}
 @media(max-width:760px){.nw{grid-template-columns:1fr;gap:16px}.nw h3{font-size:22px}.nw-track{margin-bottom:16px}}
 .nw{position:relative}
 /* v31: emergency numbers after Upcoming events */
-section.block.emergency-row{background:repeating-linear-gradient(135deg,#f6f1ec 0 14px,#fbf8f5 14px 28px);padding:52px 0}
+section.block.emergency-row{background:var(--paper);padding:52px 0}
 .em-head{text-align:center;max-width:640px;margin:0 auto 26px}
 .em-head h2{margin:0 0 8px;font-family:var(--serif);font-weight:600;font-size:30px;color:var(--maroon)}
 .em-head h2::after{content:"";display:block;width:64px;height:3px;border-radius:2px;background:var(--sun);margin:12px auto 0}
