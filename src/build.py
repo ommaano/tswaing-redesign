@@ -424,9 +424,9 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
   </section>
 </div>{SKYLINE}</section>
 {NEWS_HOME}
+{POPULAR_HOME}
 {HAPPENING}
 {EVENTS_HOME}
-{POPULAR_HOME}
 {NOTICES_HOME}
 <section class="block feature-row" aria-labelledby="ft-h"><div class="wrap">
   <article class="feature">
