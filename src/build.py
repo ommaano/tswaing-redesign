@@ -215,50 +215,59 @@ document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>
 page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+FX_JS)
 
 # ---------- DOCUMENTS ----------
-docs = head("Documents &amp; notices","Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.") + '''
-<section class="block tight textured"><div class="wrap lib">
-  <aside class="filters" aria-label="Filter documents">
-    <h3 class="hide-m">Category</h3><div id="cats" class="hide-m"></div>
-    <div class="mfilters"><label class="sr" for="catsel">Category</label><select id="catsel" class="show-m"></select>
-    <h3 class="hide-m" style="margin-top:14px">Year</h3><label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select></div>
-  </aside>
-  <div>
-    <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form">
-      <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
-    <div class="count" id="count" aria-live="polite"></div>
-    <div id="results"></div>
-    <nav class="pager" id="pager" aria-label="Pages"></nav>
-  </div>
+docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices</span>','<span id="doc-lead">Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</span>') + '''
+<nav class="subnav" aria-label="Document categories"><div class="wrap"><ul id="cats"></ul></div></nav>
+<section class="block tight textured"><div class="wrap">
+  <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form">
+    <label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select>
+    <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div id="results"></div>
+  <nav class="pager" id="pager" aria-label="Pages"></nav>
 </div></section>'''
 docs_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
-const PER=matchMedia('(max-width:760px)').matches?5:8,params=new URLSearchParams(location.search);
-const state={q:params.get("q")||"",cat:params.get("cat")||"",year:"",page:1,sort:"new"};
+const PER=matchMedia('(max-width:760px)').matches?5:8;
+const state={q:"",cat:"",year:"",page:1,sort:"new"};
 const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>d.y))].sort((a,b)=>b-a);
+const TITLES={"":["Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need."],
+  "Tenders":["Tenders","Open bids, tender adverts and results. Register on the Central Supplier Database before you bid."],
+  "Vacancies":["Vacancies","Jobs, internships and learnerships at Tswaing Local Municipality."]};
 const catBox=document.getElementById("cats");
-catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<label><input type="radio" name="cat" value="${esc(v)}" ${v===state.cat?"checked":""}> ${esc(l)} <span class="n">${n}</span></label>`).join("");
-const cSel=document.getElementById("catsel");
-cSel.innerHTML=[["","All categories"],...cats.map(c=>[c,c])].map(([v,l])=>`<option value="${esc(v)}" ${v===state.cat?"selected":""}>${esc(l)}</option>`).join("");
+catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<li><a href="documents.html${v?"?cat="+encodeURIComponent(v):""}" data-cat="${esc(v)}">${esc(l)} <span class="n">${n}</span></a></li>`).join("");
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
-const q=document.getElementById("dq"); q.value=state.q;
+const q=document.getElementById("dq");
 const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
+const mainLinks=[...document.querySelectorAll("nav.main a")];
+function setCat(v,push){
+  state.cat=cats.includes(v)?v:""; state.page=1;
+  catBox.querySelectorAll("a").forEach(a=>{if(a.dataset.cat===state.cat){a.setAttribute("aria-current","page");const ul=catBox;ul.scrollLeft=a.parentNode.offsetLeft-(ul.clientWidth-a.parentNode.offsetWidth)/2;}else a.removeAttribute("aria-current");});
+  const [h,l]=TITLES[state.cat]||[esc(state.cat),"Documents in this category. Search or filter by year to narrow the list."];
+  document.getElementById("doc-h1").innerHTML=h; document.getElementById("doc-lead").innerHTML=l;
+  document.title=(state.cat||"Documents & notices")+" | Tswaing Local Municipality";
+  const navKey=state.cat==="Tenders"||state.cat==="Vacancies"?"documents.html?cat="+state.cat:"documents.html";
+  mainLinks.forEach(a=>a.getAttribute("href")===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(push) history.pushState(null,"","documents.html"+(state.cat?"?cat="+encodeURIComponent(state.cat):""));
+  render();
+}
 function render(){
   const w=state.q.toLowerCase().split(/\\s+/).filter(Boolean);
   const list=DOCS.filter(d=>(!state.cat||d.c===state.cat)&&(!state.year||d.y==state.year)&&w.every(x=>(d.t+" "+d.c).toLowerCase().includes(x))).sort(sorters[state.sort]);
   const pages=Math.max(1,Math.ceil(list.length/PER)); state.page=Math.min(state.page,pages);
   const from=(state.page-1)*PER, shown=list.slice(from,from+PER);
-  document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} documents`+(state.cat?` in ${state.cat}`:""):"";
+  document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} ${list.length===1?"document":"documents"}`+(state.cat?` in ${state.cat}`:""):"";
   document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<a class="doc" href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><span class="t"><b>${esc(d.t)}</b><span class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></span></span><span class="dl hide-m">Open ↗</span></a>`).join(""):`<div class="empty">No documents match. Try a different word, <a href="search.html?q=${encodeURIComponent(state.q)}">search the whole site</a>, or <a href="contact.html">ask us</a>.</div>`;
   const pg=document.getElementById("pager");
   pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
 }
+catBox.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);});
+mainLinks.forEach(a=>{const m=a.getAttribute("href").match(/^documents\\.html(?:\\?cat=(\\w+))?$/);if(m)a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(m[1]||"",true);document.getElementById("nav").classList.remove("open");});});
+addEventListener("popstate",()=>setCat(new URLSearchParams(location.search).get("cat")||"",false));
 document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
-const setCat=v=>{state.cat=v;state.page=1;cSel.value=v;catBox.querySelectorAll("input").forEach(i=>i.checked=i.value===v);render();};
-catBox.addEventListener("change",e=>setCat(e.target.value));
-cSel.addEventListener("change",e=>setCat(e.target.value));
 ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});
 document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render();});
 q.addEventListener("input",e=>{state.q=e.target.value;state.page=1;render();});
-render();
+const params=new URLSearchParams(location.search); state.q=params.get("q")||""; q.value=state.q;
+setCat(params.get("cat")||"",false);
 }</script>'''
 page("documents.html","Documents &amp; notices | Tswaing Local Municipality","documents.html",docs,docs_js)
 
