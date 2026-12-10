@@ -712,3 +712,62 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 .svc:target{outline:3px solid var(--sun-2);outline-offset:3px;animation:svcflash 1.6s ease}
 @keyframes svcflash{from{box-shadow:0 0 0 10px rgba(232,120,44,.25)}to{box-shadow:var(--sh-1)}}
 #dd-services{min-width:380px}
+
+/* ===== v15: hero with a "today" panel and date picker (idea from nyc.gov) ===== */
+.hero.hero-day .wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:48px;align-items:center;padding-top:56px;padding-bottom:120px}
+.hero.hero-day h1{max-width:18ch}
+.hero.festive h1{font-size:clamp(40px,5.6vw,72px);line-height:1.02;max-width:12ch}
+.hero.hero-day .photo-credit{top:auto;bottom:86px;right:auto;left:16px}
+.day{position:relative;z-index:2;background:#fff;color:var(--ink);border-radius:24px;padding:22px 24px 10px;box-shadow:var(--sh-3)}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.day h2{margin:0;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:.005em;color:var(--ink)}
+.day-pick{position:relative;flex:none}
+.btn-date{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--maroon);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:12px 20px;cursor:pointer;box-shadow:var(--sh-1)}
+.btn-date:hover,.btn-date[aria-expanded=true]{background:var(--maroon-2)}
+.btn-date .bi{display:grid}.btn-date .bi svg{width:20px;height:20px}
+.day-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--sun-soft);font-size:14.5px;color:#6b2f10}
+.day-note button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--green-2);text-decoration:underline;cursor:pointer}
+.day-list{list-style:none;margin:0;padding:0}
+.day-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.day-list li:last-child{border-bottom:0}
+.day-list .di{display:grid;color:var(--ink)}.day-list .di svg{width:24px;height:24px}
+.day-list li>a{font-weight:600;font-size:16.5px;color:var(--green-2)}
+.pill-s{font-size:13.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:#ece8e5;color:#4d4540;white-space:nowrap}
+.pill-s.ok{background:#e2f1e7;color:#0b6b3a}.pill-s.warn{background:var(--sun-soft);color:#9a4410}.pill-s.off{background:#ece8e5;color:#5f5752}
+.pill-s a{color:inherit}
+/* calendar popover */
+.cal{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:300px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-3);padding:14px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-size:15.5px}
+.cal-nav{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.cal-nav:hover{border-color:var(--sun-2)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-g .wd{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-g button{position:relative;height:36px;border:0;border-radius:9px;background:none;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}
+.cal-g button:hover{background:var(--sun-soft)}
+.cal-g button.is-today{font-weight:800;box-shadow:inset 0 0 0 2px var(--line)}
+.cal-g button.is-hol::after,.cal-f .dot{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sun)}
+.cal-g button[aria-pressed=true]{background:var(--maroon);color:#fff}
+.cal-g button[aria-pressed=true]::after{background:#fff}
+.cal-f{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.cal-f .dot{position:relative;display:inline-block;left:auto;bottom:auto;margin:0 4px 1px 0;vertical-align:middle}
+.cal-f button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:1020px){.hero.hero-day .wrap{grid-template-columns:1fr;gap:28px}.day{max-width:560px}}
+@media (max-width:760px){
+  .hero.hero-day .wrap{padding-top:28px;padding-bottom:84px}
+  .hero.hero-day .photo-credit{position:relative;bottom:auto;left:auto}
+  .day{padding:18px 16px 6px;border-radius:20px}
+  .day-head{flex-wrap:wrap}
+  .day h2{font-size:19px}
+  .btn-date{padding:10px 16px;font-size:15px}
+  .cal{right:auto;left:0}
+  .day-list li{grid-template-columns:24px minmax(0,1fr);row-gap:6px}
+  .day-list li .pill-s{grid-column:2;justify-self:start}
+}
+.hero.hero-day .wrap{z-index:3}
+@media (max-width:760px){
+  .day-list li{grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:12px 0}
+  .day-list li .pill-s{grid-column:auto;justify-self:end;font-size:12.5px;padding:4px 8px;white-space:normal;text-align:right;max-width:150px}
+  .day-list li>a{font-size:15.5px}
+  .day-head{gap:12px}
+}
