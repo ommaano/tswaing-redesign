@@ -1,6 +1,8 @@
 # Renders the footer landscape: North West grassland at golden hour, with
 # umbrella-thorn acacias, a farm windpump, a dam, a fence and rolling veld.
-# Run: blender -b -P src/blender/veld.py -- OUT.png WIDTH HEIGHT SAMPLES
+# Run: blender -b -P src/blender/veld.py -- OUT.png WIDTH HEIGHT SAMPLES [foot|head]
+# "foot" (default) is the footer view; "head" is a second view for page headers:
+# windpump nearer and on the left, acacias on the right, sun between them.
 import bpy, bmesh, math, random, sys
 from mathutils import Vector, noise, Matrix
 
@@ -9,7 +11,9 @@ OUT = argv[0] if len(argv) > 0 else "/tmp/veld.png"
 W = int(argv[1]) if len(argv) > 1 else 3200
 H = int(argv[2]) if len(argv) > 2 else 420
 SAMPLES = int(argv[3]) if len(argv) > 3 else 96
-random.seed(11)
+VIEW = argv[4] if len(argv) > 4 else "foot"
+HEAD = VIEW == "head"
+random.seed(23 if HEAD else 11)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -41,7 +45,7 @@ def link(o):
     bpy.context.collection.objects.link(o); return o
 
 # ---------- sky and sun (low, in front of the camera, slightly right) ----------
-SUN_EL, SUN_AZ = math.radians(2.6), math.radians(23)   # azimuth from +Y toward +X
+SUN_EL, SUN_AZ = (math.radians(3.2), math.radians(4)) if HEAD else (math.radians(2.6), math.radians(23))   # azimuth from +Y toward +X
 sun_dir = Vector((math.sin(SUN_AZ) * math.cos(SUN_EL), math.cos(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_EL)))
 w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
 nt = w.node_tree; bg = nt.nodes["Background"]
@@ -158,11 +162,12 @@ def acacia(loc, s=1.0, lean=0.0):
         b.data.materials.append(leaf); parts.append(b)
     return parts
 
-for o in acacia((-27, 62, height(-27, 62)), 1.25, 0.3): pass
-for o in acacia((-18.5, 70, height(-18.5, 70)), 0.8, -0.2): pass
+BIG = [((24, 72), 1.2, -0.3), ((-58, 118), 0.9, 0.2)] if HEAD else [((-27, 62), 1.25, 0.3), ((-18.5, 70), 0.8, -0.2)]
+for (bx, by), bs, bl in BIG: acacia((bx, by, height(bx, by)), bs, bl)
+WX, WY = (-30, 150) if HEAD else (30, 150)
 for i in range(18):
     y = random.uniform(220, 1100); x = random.uniform(-0.9, 0.9) * (y * 0.75)
-    if abs(x - 40) < 40 and y < 400: continue
+    if abs(x - WX) < 40 and y < 400: continue
     acacia((x, y, height(x, y) - 0.3), random.uniform(0.8, 1.4), random.uniform(-.4, .4))
 # low bush clumps along the middle distance
 for i in range(60):
@@ -178,7 +183,7 @@ def rod(p0, p1, r, m=steel):
     bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=r, depth=d.length, location=(p0 + p1) / 2)
     o = bpy.context.active_object; o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); o.data.materials.append(m); return o
 
-WX, WY = 30, 150; gz = height(WX, WY); TH = 10.5
+gz = height(WX, WY); TH = 10.5
 legs = []
 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
     b = Vector((WX + sx * 1.6, WY + sy * 1.6, gz)); t = Vector((WX + sx * 0.32, WY + sy * 0.32, gz + TH))
@@ -193,7 +198,7 @@ for i, f in enumerate(levels):
             rod(ring[k], nxt[(k + 1) % 4], 0.018); rod(ring[(k + 1) % 4], nxt[k], 0.018)
 hub = Vector((WX, WY, gz + TH + 0.35))
 bpy.ops.mesh.primitive_cube_add(size=1, location=hub); hb = bpy.context.active_object; hb.scale = (0.5, 0.9, 0.45); hb.data.materials.append(steel)
-face = Vector((-0.55, -1, 0)).normalized()          # wheel turned partly toward the camera
+face = Vector((0.45 if HEAD else -0.55, -1, 0)).normalized()          # wheel turned partly toward the camera
 wc = hub + face * 0.6; R = 1.7
 right = face.cross(Vector((0, 0, 1))).normalized(); upv = Vector((0, 0, 1))
 for i in range(18):
@@ -217,7 +222,7 @@ tv.scale = (1.4, 0.9, 1); tv.rotation_euler = Matrix((face, upv, right)).transpo
 tv.modifiers.new("s", "SOLIDIFY").thickness = 0.02
 rod((WX, WY, gz), hub, 0.035)
 concrete = mat("Concrete", (0.42, 0.38, 0.33), 0.9)
-bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=3.2, depth=1.3, location=(WX + 7.5, WY - 3, gz + 0.45))
+bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=3.2, depth=1.3, location=(WX + (-7.5 if HEAD else 7.5), WY - 3, gz + 0.45))
 tank = bpy.context.active_object; tank.data.materials.append(concrete)
 
 # ---------- fence line ----------
