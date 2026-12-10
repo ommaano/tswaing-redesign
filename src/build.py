@@ -284,15 +284,36 @@ EVENTS_HOME = '''<section class="block tight events-row" aria-labelledby="ev-h">
 </div></section>'''
 EV_HIDE_PAST = '''const evToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
 document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});'''
-EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + '''
-const tr=document.getElementById("ev-track"),cards=()=>[...tr.querySelectorAll(".ev")],cnt=document.getElementById("ev-count"),pv=document.getElementById("ev-prev"),nx=document.getElementById("ev-next");
-const step=()=>{const c=cards();return c.length>1?c[1].offsetLeft-c[0].offsetLeft:tr.clientWidth;};
+CAROUSEL_JS = '''const carousel=(p,empty)=>{const tr=document.getElementById(p+"-track");if(!tr)return;const cards=()=>[...tr.querySelectorAll(".ev")],cnt=document.getElementById(p+"-count"),pv=document.getElementById(p+"-prev"),nx=document.getElementById(p+"-next");
+const step=()=>{const c=cards();return c.length>1?c[1].offsetLeft-c[0].offsetLeft:tr.clientWidth;},page=()=>step()*Math.max(1,Math.floor((tr.clientWidth+16)/step()));
 const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLeft/s),vis=Math.max(1,Math.floor((tr.clientWidth+16)/s)),last=Math.min(n,first+vis);
-  cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):"No upcoming events";pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
-pv.addEventListener("click",()=>tr.scrollBy({left:-step()*Math.max(1,Math.floor((tr.clientWidth+16)/step())),behavior:"smooth"}));
-nx.addEventListener("click",()=>tr.scrollBy({left:step()*Math.max(1,Math.floor((tr.clientWidth+16)/step())),behavior:"smooth"}));
-tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();
-}</script>'''
+  cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):empty;pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
+pv.addEventListener("click",()=>tr.scrollBy({left:-page(),behavior:"smooth"}));nx.addEventListener("click",()=>tr.scrollBy({left:page(),behavior:"smooth"}));
+tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};'''
+EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");}</script>'''
+
+# Latest notices: the same card row as Upcoming events, built from the featured documents in docs.js.
+from urllib.parse import quote as _q
+NOTICE_BLURB = {
+ "Notice of the inaugural meeting of the newly elected Council":"When and where the new Council sits for the first time. The public may attend.",
+ "Supplementary Valuation Roll 2025–2030":"New and changed property values added to the 2025–2030 roll.",
+ "Public notice: Supplementary Valuation Roll open for inspection":"Check your property's value and lodge an objection before the closing date.",
+ "Power interruption notice":"Planned electricity outage: affected areas, date and times.",
+ "Final Annual Budget 2026/27":"The budget Council approved for the 2026/27 financial year.",
+ "Tariffs for the 2026/27 financial year":"Water, electricity, refuse, sewer and rates tariffs from 1 July."}
+NOTICES = [dict(t=m.group(1), c=m.group(2), y=m.group(3), f=m.group(4)) for m in re.finditer(r'\{t:"([^"]+)", c:"([^"]+)", y:(\d+), f:"([^"]+)", featured:true', _DOCS_JS)]
+def notice_card(n):
+    url = "https://tswaing.gov.za" + _q(n["f"])
+    ext = n["f"].rsplit(".",1)[-1].upper()
+    return (f'<article class="ev nt"><h3><a href="{url}" target="_blank" rel="noopener">{n["t"]}{svg("chev","chev")}</a></h3>'
+            f'<p class="ev-d">{NOTICE_BLURB.get(n["t"],"")}</p>'
+            f'<ul class="ev-m"><li>{svg("calendar","mi")}Published {n["y"]}</li><li>{svg("doc","mi")}{ext} document, opens in a new tab</li></ul>'
+            f'<span class="ev-tag">{n["c"].replace("&","&amp;")}</span></article>')
+NOTICES_HOME = '''<section class="block tight notices-row" aria-labelledby="nt-h"><div class="wrap">
+  <div class="hd"><h2 id="nt-h">Latest notices</h2><a href="documents.html">View all notices →</a></div>
+  <div class="ev-track" id="nt-track" tabindex="0" aria-label="Latest notices, scroll sideways">''' + "".join(notice_card(n) for n in NOTICES) + '''</div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="nt-prev" aria-label="Previous notices">←</button><span id="nt-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nt-next" aria-label="Next notices">→</button></div>
+</div></section>'''
 
 # "Today in Tswaing" panel: pick any date to see refuse, office and outage status (public holidays included).
 SA_HOLIDAYS = {
@@ -386,14 +407,11 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 </div>{SKYLINE}</section>
 {HAPPENING}
 {EVENTS_HOME}
+{NOTICES_HOME}
 <section class="block tight textured"><div class="wrap dash">
   <div>
     <div class="hd"><h2>Services</h2><a href="services.html">All services →</a></div>
     <div class="tiles mini">{"".join(f'<a class="tile" href="{h}">{ic(i)}<span><h3>{t}</h3></span></a>' for h,i,t in tiles)}</div>
-  </div>
-  <div>
-    <div class="hd"><h2>Latest notices</h2><a href="documents.html">All →</a></div>
-    <div class="card compact"><ul class="list mobile-limit" id="latest"></ul></div>
   </div>
   <div>
     <div class="hd"><h2>Open tenders</h2><a href="supply-chain.html">All →</a></div>
@@ -403,8 +421,6 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
   </div>
 </div></section>'''
 home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
-const item=d=>`<li><div class="date"><b>${d.y}</b><small>${d.ext}</small></div><div><a href="${d.url}">${esc(d.t)}</a></div></li>`;
-document.getElementById("latest").innerHTML=DOCS.filter(d=>d.featured).slice(0,5).map(item).join("");
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
 }</script>'''
