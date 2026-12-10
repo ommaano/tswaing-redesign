@@ -1004,33 +1004,28 @@ section.block.emergency-row{background:var(--paper);padding:52px 0}
 .em-call:hover{filter:brightness(1.12);color:#fff}.em .k-elec .em-call:hover{color:#2b1405}
 @media(max-width:1020px){.em{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.em{gap:12px}.em-top{height:72px}.em-i svg{width:36px;height:36px}.em-b{padding:14px 12px 16px}.em-b h3{font-size:16px}.em-b p{font-size:13.5px}.em-n{font-size:21px}.em-call{padding:9px 18px;font-size:14.5px}}
-/* v32: weather widget */
-section.block.weather-row{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:44px 0}
-.weather-row .hd{align-items:center;flex-wrap:wrap}
-.wx-towns{display:flex;gap:6px;flex-wrap:wrap}
-.wx-towns button{font:inherit;font-weight:700;font-size:14.5px;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.wx-towns button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-.wx-towns button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.wx{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.6fr);gap:20px;align-items:stretch}
-.wx-now{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
-.wx-ic{width:84px;height:84px;display:block}
-.wx-temp{display:flex;align-items:flex-start;line-height:1}.wx-temp b{font-family:var(--serif);font-weight:600;font-size:60px;color:var(--ink);font-variant-numeric:tabular-nums}.wx-temp span{font-size:20px;font-weight:700;margin-top:8px;color:var(--muted)}
-.wx-c{margin:6px 0 0;font-weight:700;font-size:16px}
-.wx-meta{grid-column:1/-1;list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.wx-meta li{display:flex;flex-direction:column;font-size:13.5px;color:var(--muted)}.wx-meta b{font-size:16px;color:var(--ink);white-space:nowrap}
-.wx-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.wx-days li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 4px;text-align:center}
-.wx-days li:first-child{background:var(--green-soft);border-color:#cfe0dc}
-.wx-dn{font-size:14.5px}
-.wx-di{width:38px;height:38px}
-.wx-hl{font-size:15px;white-space:nowrap}.wx-hl span{color:var(--muted)}
-.wx-p{font-size:13px;font-weight:700;color:#2f6f9f;min-height:1em}
-.wx.is-example .wx-now,.wx.is-example .wx-days li{border-style:dashed}
-.wx-src{margin:12px 0 0;font-size:13.5px;color:var(--muted)}.wx-src a{color:var(--green)}
+/* v33: weather is a slim strip above the banner */
+section.weather-row{background:#fff;border-bottom:1px solid var(--line);padding:8px 0}
+.wx-bar{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+#wx-town{font:inherit;font-weight:700;font-size:14.5px;color:var(--green);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 30px 6px 12px;min-height:36px;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--green) 50%),linear-gradient(135deg,var(--green) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#wx-town:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wx-now{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.wx-ic{width:34px;height:34px;display:block}
+.wx-temp{font-weight:700;font-size:15px;color:var(--muted)}.wx-temp b{font-family:var(--serif);font-weight:600;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:1px}
+.wx-txt{display:flex;flex-direction:column;line-height:1.2;font-size:14px}.wx-txt b{font-size:14.5px}
+.wx-meta{color:var(--muted);font-size:13px}
+.wx-days{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.wx-days::-webkit-scrollbar{display:none}
+.wx-days li{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:4px;align-items:center;justify-items:center;padding:3px 8px;border-radius:8px;font-size:13px;line-height:1.2}
+.wx-days li:first-child{background:var(--green-soft)}
+.wx-dn{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.wx-di{width:22px;height:22px}
+.wx-hl{white-space:nowrap;color:var(--muted)}.wx-hl b{color:var(--ink)}
+.wx-p{grid-column:1/-1;font-size:11.5px;font-weight:700;color:#2f6f9f;line-height:1}
+.wx-src{margin:0;font-size:12px;color:var(--muted);white-space:nowrap}.wx-src a{color:var(--green)}
 #wx-status{font-weight:700;color:var(--ink)}
-@media(max-width:1020px){.wx{grid-template-columns:1fr}}
-@media(max-width:640px){.wx-days{grid-template-columns:1fr;gap:6px}.wx-days li{display:grid;grid-template-columns:5.5em 34px 1fr auto;justify-items:start;gap:10px;padding:8px 12px;text-align:left}.wx-di{width:30px;height:30px}.wx-hl{justify-self:end}.wx-p{justify-self:end;min-width:3.2em;text-align:right}.wx-temp b{font-size:48px}.wx-ic{width:64px;height:64px}.weather-row .hd{gap:10px}}
-section.block.weather-row{border-top:0;padding:26px 0 24px}
-.weather-row .hd{margin-bottom:12px}
-.wx-more{display:none}
-@media(max-width:640px){.wx-days:not(.open) li:nth-child(n+4){display:none}.wx-more{display:block;width:100%;margin-top:8px;min-height:44px;font:inherit;font-weight:700;font-size:15px;color:var(--green);background:#fff;border:1px solid var(--line);border-radius:12px;cursor:pointer}.wx-more:focus-visible{outline:3px solid var(--sun);outline-offset:2px}.wx-now{padding:16px 18px}}
+@media(max-width:1279px){.wx-src{flex-basis:100%;text-align:right;margin-top:-4px}}
+@media(max-width:1279px){.wx-meta{display:none}}
+@media(min-width:761px) and (max-width:1279px){.wx-days li:nth-child(n+6){display:none}}
+@media(max-width:760px){.wx-bar{gap:6px 12px}.wx-days{margin-left:0;flex-basis:100%;order:3}.wx-src{order:4;text-align:left}}
+.wx-days li{position:relative}
