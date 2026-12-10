@@ -374,9 +374,15 @@ render();
 }</script>'''
 
 # ---------- HOME ----------
-tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
-         ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
-         ("supply-chain.html","doc","Tenders"),("vacancies.html","case","Jobs &amp; internships")]
+# Popular services: the eight things people come to the site for most, as big tap targets.
+POPULAR = [("report.html","Report an outage or fault"),("services.html#svc-collection","Refuse collection days"),
+           ("services.html#svc-account","Pay or query my account"),("services.html#svc-indigent","Apply for indigent support"),
+           ("services.html#svc-objection","Object to a property valuation"),("services.html#svc-clearance","Rates clearance certificate"),
+           ("services.html#svc-plans","Building plan approval"),("services.html#svc-ward","Find my ward councillor")]
+POPULAR_HOME = '''<section class="block tight popular-row textured" aria-labelledby="pop-h"><div class="wrap">
+  <div class="hd"><h2 id="pop-h">Popular services</h2><a href="services.html">View all services →</a></div>
+  <ul class="pop">''' + "".join(f'<li><a href="{h}"><span>{t}</span>{svg("chev","chev")}</a></li>' for h,t in POPULAR) + '''</ul>
+</div></section>'''
 home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
@@ -408,18 +414,15 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 </div>{SKYLINE}</section>
 {HAPPENING}
 {EVENTS_HOME}
+{POPULAR_HOME}
 {NOTICES_HOME}
-<section class="block tight textured"><div class="wrap dash">
-  <div>
-    <div class="hd"><h2>Services</h2><a href="services.html">All services →</a></div>
-    <div class="tiles mini">{"".join(f'<a class="tile" href="{h}">{ic(i)}<span><h3>{t}</h3></span></a>' for h,i,t in tiles)}</div>
-  </div>
+<section class="block tight"><div class="wrap dash">
   <div>
     <div class="hd"><h2>Open tenders</h2><a href="supply-chain.html">All →</a></div>
     <div class="card compact"><ul class="list" id="tenderlist"></ul></div>
-    <div class="report-box"><b>Report a problem</b><p>Outages, potholes, streetlights, missed refuse. Not for emergencies.</p>
-      <div><a class="btn sun" href="report.html">Report</a> <a class="btn ghost light" href="report.html#track">Track my report</a></div></div>
   </div>
+  <div class="report-box"><b>Report a problem</b><p>Outages, potholes, streetlights, missed refuse. Not for emergencies.</p>
+    <div><a class="btn sun" href="report.html">Report</a> <a class="btn ghost light" href="report.html#track">Track my report</a></div></div>
 </div></section>'''
 home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
 const cap=s=>s[0].toUpperCase()+s.slice(1);
