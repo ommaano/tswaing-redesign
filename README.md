@@ -1,0 +1,34 @@
+# Tswaing Local Municipality: website redesign concept
+
+A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of Tswaing Local Municipality (Ngaka Modiri Molema District, North West, South Africa). It is a design concept for client review, not the official website.
+
+## Pages
+
+| Page | What it does |
+|---|---|
+| `index.html` | Search, a "Today in Tswaing" status strip, service tiles, latest notices, open tenders, report-a-problem box |
+| `services.html` | All services named as tasks, with a filter box |
+| `documents.html` | Every public document with search, category and year filters, and pages of 8 (5 on phones) |
+| `council.html` | Council leadership and departments |
+| `news.html` | Dated news stories |
+| `about.html` | About the municipality |
+| `contact.html` | Tabs: report a fault, track my report, directory, visit us, get notices |
+
+## How it's built
+
+Plain HTML, CSS and a little JavaScript. No framework, no build tools, no web fonts, so it loads fast on phones and slow connections.
+
+- `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
+- `styles.css` holds all styling; the colours come from the municipal crest.
+- `docs.js` lists the documents. Each links to the file on the live site.
+- `assets/` holds the crest and photos, taken from the current site.
+
+To view it, open `index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+## Before this goes live
+
+See `NOTES-FOR-CLIENT.md` for what must be confirmed with the municipality: councillor names after the 2026 election, office hours, which services it offers, and who updates the daily status strip. The forms send nothing yet; they need a fault-logging system and SMS service behind them.

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Tswaing Local Municipality</title>
+<meta name="claude:search" content="Redesign concept for a South African local municipality website, shown to the client for review. Visitors can browse services, search and filter public documents, see a daily status strip, report a fault and track it, and view council and contact pages. Earthy maroon, orange and green civic design that works on phones.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website, and forms here send nothing. Official site: tswaing.gov.za</div>
+<div class="utility"><div class="wrap">
+  <div class="emerg">
+    <a href="tel:0539480900"><span>Switchboard</span> 053 948 0900</a>
+    <a href="tel:0539481630"><span>Electricity faults</span> 053 948 1630</a>
+    <a href="tel:10177"><span>Ambulance</span> 10177</a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button aria-pressed="true" aria-label="English"><span class="lf">English</span><span class="ls" aria-hidden="true">EN</span></button><button aria-pressed="false" aria-label="Setswana"><span class="lf">Setswana</span><span class="ls" aria-hidden="true">TN</span></button><button aria-pressed="false" aria-label="Afrikaans"><span class="lf">Afrikaans</span><span class="ls" aria-hidden="true">AF</span></button></div>
+</div></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Mmasepala wa Tswaing · North West</small></span></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="main" id="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="documents.html">Documents</a></li><li><a href="documents.html?cat=Tenders">Tenders</a></li><li><a href="documents.html?cat=Vacancies">Vacancies</a></li><li><a href="council.html">Council</a></li><li><a href="news.html">News</a></li><li><a href="contact.html" aria-current="page">Contact</a></li></ul></nav>
+</div></header>
+<main id="main">
+<section class="pagehead slim"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> / Contact</div><h1>Contact the municipality</h1><p>Report a fault, find the right office, or visit us in Delareyville.</p>
+</div></section>
+<section class="block tight"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-report" aria-controls="p-report" aria-selected="true">Report a fault</button>
+    <button role="tab" id="t-track" aria-controls="p-track" aria-selected="false">Track my report</button>
+    <button role="tab" id="t-dir" aria-controls="p-dir" aria-selected="false">Directory</button>
+    <button role="tab" id="t-visit" aria-controls="p-visit" aria-selected="false">Visit us</button>
+    <button role="tab" id="t-sub" aria-controls="p-sub" aria-selected="false">Get notices</button>
+  </div>
+  <div role="tabpanel" id="p-report" aria-labelledby="t-report">
+    <form class="f grid2" onsubmit="event.preventDefault();this.innerHTML='<div class=&quot;card full&quot; style=&quot;padding:22px&quot;><h3>Report logged: TSW-2026-01482</h3><p>We have sent this reference number to your cellphone. Use it under <a href=&quot;#track&quot;>Track my report</a> to follow progress. (Design concept: example only.)</p></div>'">
+      <div><label for="t">Type</label><select id="t"><option>Electricity outage or fault</option><option>Streetlight</option><option>Pothole or road</option><option>Water leak or burst pipe</option><option>Refuse not collected</option><option>Account or billing query</option><option>General enquiry</option></select></div>
+      <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
+      <div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+      <div><label for="ph">Cellphone (for your reference number)</label><input id="ph" type="tel" autocomplete="tel"></div>
+      <div class="full"><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address"></div>
+      <div class="full"><label for="msg">Details</label><textarea id="msg"></textarea></div>
+      <p class="full"><button class="btn" type="submit">Submit report</button></p>
+    </form>
+  </div>
+  <div role="tabpanel" id="p-track" aria-labelledby="t-track" hidden>
+    <form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required></div>
+      <button class="btn" type="submit">Check status</button></form>
+    <div id="trackresult" aria-live="polite"></div>
+  </div>
+  <div role="tabpanel" id="p-dir" aria-labelledby="t-dir" hidden>
+    <div class="dir three"><div class="card"><h3>Office of the Municipal Manager</h3><p>Mr Borman Phutiyagae, Acting Municipal Manager</p></div><div class="card"><h3>Office of the Mayor</h3><p>Cllr Norah Mahlangu, Mayor</p><p>Mr Thabang Lehana, Manager</p><p>Ms Lerato Mosella, Secretary</p></div><div class="card"><h3>Office of the Speaker</h3><p>Cllr Sam Letlakane, Speaker</p><p>Mr Tumelo Skosana, Acting Manager</p><p>Ms Dikeledi Molete, Secretary</p></div><div class="card"><h3>MPAC</h3><p>Cllr Papi Molatudi, Chairperson</p><p>Mr Mokao Letsoalo, Manager</p></div><div class="card"><h3>Local Economic Development</h3><p>Mr Staff Mopalami, Manager</p></div><div class="card"><h3>Integrated Development Planning</h3><p>Mr Edward Maano, Manager</p></div><div class="card"><h3>Performance Management</h3><p>Ms Agreenet Monnapula, M&amp;E Officer</p></div><div class="card"><h3>Corporate Services</h3><p>Ms Ouma Tlhale, Corporate Administration</p><p>Mr Lebogang Letlakane, Human Resources</p></div><div class="card"><h3>Technical Services</h3><p>Mr Kutlwano Dikgwatlhe, Acting Director</p><p>Roads: <a href="tel:0539480074">053 948 0074</a> · Electricity: <a href="tel:0539481630">053 948 1630</a></p></div></div>
+  </div>
+  <div role="tabpanel" id="p-visit" aria-labelledby="t-visit" hidden>
+    <div class="split"><div><h3 style="margin-top:0">Head office, Delareyville</h3><p>Corner of General Delarey and Government Street, Delareyville, 2770</p>
+      <p><strong>Switchboard:</strong> <a href="tel:0539480900">053 948 0900</a><br><strong>Fax:</strong> 053 948 1500<br><strong>Hours:</strong> Monday to Friday, 07:30–16:30</p>
+      <a class="btn" href="https://www.openstreetmap.org/search?query=Delareyville">Open in map</a></div>
+      <img src="assets/offices.jpg" alt="Tswaing municipal offices" loading="lazy"></div>
+  </div>
+  <div role="tabpanel" id="p-sub" aria-labelledby="t-sub" hidden>
+    <form class="f grid2" onsubmit="event.preventDefault();this.innerHTML='<div class=&quot;card full&quot; style=&quot;padding:22px&quot;><h3>You are signed up</h3><p>Design concept only.</p></div>'">
+      <div><label for="sn">Cellphone or email</label><input id="sn"></div>
+      <div><label for="st">Town</label><select id="st"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other</option></select></div>
+      <p class="full"><button class="btn" type="submit">Sign up for notices</button></p>
+    </form>
+  </div>
+</div></section>
+</main>
+<footer class="site slim"><div class="wrap">
+  <div class="row">
+    <div><b style="color:#fff">Tswaing Local Municipality</b><br>Cnr General Delarey &amp; Government St, Delareyville, 2770<br>Tel <a href="tel:0539480900">053 948 0900</a> · Fax 053 948 1500 · Mon–Fri 07:30–16:30</div>
+    <ul>
+      <li><a href="about.html">About Tswaing</a></li><li><a href="contact.html">Report a fault</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
+      <li><a href="documents.html?cat=IDP%20%26%20performance">IDP &amp; reports</a></li><li><a href="#">MFMA s75 documents</a></li><li><a href="#">PAIA manual</a></li>
+      <li><a href="http://www.nwpg.gov.za">NW Provincial Government</a></li><li><a href="http://www.salga.org.za/">SALGA</a></li>
+      <li><a href="https://www.facebook.com/tswainglocal.municipality">Facebook</a></li>
+    </ul>
+  </div>
+  <div class="legal"><span>© 2026 Tswaing Local Municipality</span><span><a href="#">Privacy</a> · <a href="#">POPIA</a> · <a href="#">Accessibility</a></span></div>
+</div></footer>
+<script>const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));</script>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(t=>t.addEventListener("click",()=>show(t)));
+document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefault();
+  const ref=document.getElementById("ref").value.trim().toUpperCase().replace(/[<>&"]/g,"");
+  const steps=[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
+  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
+const map={"#track":"t-track","#report":"t-report","#directory":"t-dir","#visit":"t-visit","#subscribe":"t-sub"};
+const fromHash=()=>{if(map[location.hash])show(document.getElementById(map[location.hash]));};fromHash();addEventListener("hashchange",fromHash);
+</script>
+</body>
+</html>
