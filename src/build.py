@@ -423,6 +423,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     </ul>
   </section>
 </div>{SKYLINE}</section>
+{NEWS_HOME}
 {HAPPENING}
 {EVENTS_HOME}
 {POPULAR_HOME}
@@ -436,8 +437,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     </div>
     <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
   </article>
-</div></section>
-{NEWS_HOME}'''
+</div></section>'''
 page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS)
 
 # ---------- EVENTS ----------
