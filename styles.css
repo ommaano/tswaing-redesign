@@ -791,3 +791,47 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 .sec-pn small{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .sec-prev small::before{content:"\2190\00a0"}
 .sec-next{text-align:right;margin-left:auto}.sec-next small::after{content:"\00a0\2192"}
+/* v19: portraits, directorates, vacancies */
+nav.main .dd a .go{color:var(--muted);font-weight:700}
+.portrait{position:relative;display:block;width:96px;aspect-ratio:4/5;margin:0 auto 12px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#f3e9e1,#e7d8cc);color:#cdb8a8}
+.portrait svg{position:absolute;inset:auto 0 0 0;width:100%;height:auto;fill:currentColor}
+.person:nth-child(even) .portrait{background:linear-gradient(180deg,#e4eeea,#d2e2dc);color:#b5cdc4}
+.council.small .portrait{width:84px;margin-bottom:10px}
+.portrait.sm{width:60px;margin:0;flex:none;border-radius:10px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--sh-1);scroll-margin-top:110px}
+.dcard:target{outline:3px solid var(--sun);outline-offset:2px}
+.dcard h2{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.15;color:var(--maroon);margin:0 0 4px}
+.dcard .dd-desc{margin:0 0 14px;font-size:14.5px;color:var(--muted);line-height:1.4}
+.dhead{display:flex;gap:14px;align-items:center;padding:10px;margin:0 -4px 6px;background:var(--paper);border-radius:12px}
+.dhead b{display:block;font-size:16px}.dhead span{display:block;font-size:14px;color:var(--muted)}
+.units{list-style:none;margin:0;padding:0}
+.units li{border-top:1px solid var(--line);padding:8px 0;font-size:14.5px;line-height:1.35}
+.units li b{display:block;font-weight:600}.units li span{display:block;color:var(--muted);font-size:13.5px}
+.dcard.offices{background:var(--paper)}
+@media(max-width:1020px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.dgrid{grid-template-columns:1fr}}
+.vac{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+.jobs{display:grid;gap:12px}
+.job{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--sh-1)}
+.job-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.tag-ex{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5a00;background:#fdf0c4;border-radius:6px;padding:2px 8px}
+.closes{color:var(--muted)}.closes b{color:var(--maroon)}
+.job h3{margin:8px 0 2px;font-size:19px}
+.job-meta{margin:0;color:var(--muted);font-size:14.5px}
+.chips-s{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips-s span{font-size:13px;font-weight:600;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.job details{margin-top:8px}.job summary{cursor:pointer;font-weight:700;color:var(--green-2,#0d5a4f);font-size:14.5px}
+.job details ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.past-h{margin:26px 0 8px;font-size:17px}
+.past{list-style:none;margin:0;padding:0}
+.past a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+.past a:hover{color:var(--maroon)}.past a span{color:var(--muted);font-weight:400;font-size:14px;white-space:nowrap}
+.apply{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--sh-1);position:sticky;top:100px}
+.apply h2{font-family:var(--serif);font-weight:600;font-size:22px;color:var(--maroon);margin:0 0 10px}
+.apply ol{margin:0 0 12px;padding-left:20px;font-size:15px}.apply li{margin-bottom:8px}
+.apply .warn{background:#fff1e6;border-left:4px solid var(--sun);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14.5px}
+.apply .warn a{font-weight:700;color:var(--maroon)}
+@media(max-width:900px){.vac{grid-template-columns:1fr}.apply{position:static}}
+.units-d>summary{display:none;cursor:pointer;font-weight:700;color:var(--green-2);font-size:14.5px;padding:6px 0}
+@media(max-width:640px){.units-d>summary{display:list-item}}
