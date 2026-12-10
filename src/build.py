@@ -51,6 +51,9 @@ PYLON = STROKE.format('<path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 1
 TAP = '<path d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/>'
 CIVIC = '<path d="M12 1.8 21.8 7.6a.6.6 0 0 1-.3 1.1h-19a.6.6 0 0 1-.3-1.1zM3 9.6h18v2H3zM4.4 12.6h2.2v6.2H4.4zM8.8 12.6H11v6.2H8.8zM13 12.6h2.2v6.2H13zM17.4 12.6h2.2v6.2h-2.2zM2.6 19.6h18.8v1.4H2.6zM1.6 21.6h20.8V23H1.6z"/>'
 ICON = {
+ "flame":'<path d="M12 2c1 4 6 6.5 6 12.5a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3.2 1.8 1 3 2.2 3.5C10.6 9 11 5 12 2zM12 13c.8 1.3 2.5 2.2 2.5 3.8a2.5 2.5 0 0 1-5 0c0-1.6 1.7-2.5 2.5-3.8z"/>',
+ "shield":'<path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zM12 4.2v15.6c3.4-1.5 6-5 6-8.8V6.4z"/>',
+ "ambulance":'<path d="M2 7a1 1 0 0 1 1-1h11v9H2zM15 9h3.5l3.5 4v2h-7zM7 7.5h2v2h2v2H9v2H7v-2H5v-2h2zM16.2 10h1.8l2 2.5h-3.8zM4 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM15 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"/>',
  "bolt": PYLON,
  "card":'<path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM2 8.3h20v2.6H2zM5 14.6h5.5v1.8H5z"/>',
  "heart":'<path d="M12 12.8S6.6 9.6 6.6 6.1A2.9 2.9 0 0 1 12 4.6a2.9 2.9 0 0 1 5.4 1.5c0 3.5-5.4 6.7-5.4 6.7z"/><path d="M1.5 15h3.3l3.5-1.3a2.6 2.6 0 0 1 1.9 0l3.9 1.6a1.3 1.3 0 0 1-.9 2.5L10 17l-.4 1.1 3.6 1.1a2 2 0 0 0 1.8-.3l5.1-3.6a1.4 1.4 0 0 1 1.8 2.1l-5.5 5a3 3 0 0 1-2.8.7l-8.2-2.2H1.5z"/>',
@@ -385,6 +388,17 @@ NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class
     for i,(im,alt,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
+# Emergency numbers: national lines plus the municipality's own electricity fault line.
+EMERGENCY = [("k-fire","flame","Fire, rescue or any emergency","Fires, accidents, rescues and anything life-threatening. Free from any cellphone, even without airtime.","112","112"),
+             ("k-police","shield","Police (SAPS)","Crimes in progress, break-ins, violence and suspicious activity.","10111","10111"),
+             ("k-amb","ambulance","Ambulance","Medical emergencies, injuries and anyone who needs urgent care.","10177","10177"),
+             ("k-elec","bolt","Electricity faults","Power outages, fallen lines and sparking cables. Tswaing's own fault line.","053 948 1630","0539481630")]
+EMERGENCY_HOME = '''<section class="block emergency-row" aria-labelledby="em-h"><div class="wrap">
+  <div class="em-head"><h2 id="em-h">Emergency numbers</h2><p>Save these in your phone. In a life-threatening emergency, call first and report online later.</p></div>
+  <ul class="em">''' + "".join(
+    f'<li class="{k}"><div class="em-top">{svg(i,"em-i")}</div><div class="em-b"><h3>{t}</h3><p>{d}</p><a class="em-n" href="tel:{tel}">{n}</a><a class="btn em-call" href="tel:{tel}" aria-label="Call {t}, {n}">Call now</a></div></li>'
+    for k,i,t,d,n,tel in EMERGENCY) + '''</ul>
+</div></section>'''
 # Popular services: the eight things people come to the site for most, as big tap targets.
 POPULAR = [("report.html","Report an outage or fault"),("services.html#svc-collection","Refuse collection days"),
            ("services.html#svc-account","Pay or query my account"),("services.html#svc-indigent","Apply for indigent support"),
@@ -427,6 +441,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 {POPULAR_HOME}
 {HAPPENING}
 {EVENTS_HOME}
+{EMERGENCY_HOME}
 {NOTICES_HOME}
 <section class="block feature-row" aria-labelledby="ft-h"><div class="wrap">
   <article class="feature">
