@@ -400,16 +400,13 @@ EMERGENCY_HOME = '''<section class="block emergency-row" aria-labelledby="em-h">
     for k,i,t,d,n,tel in EMERGENCY) + '''</ul>
 </div></section>'''
 # Weather: live forecast from Open-Meteo (free, no key) for the three towns. If it can't load, an example forecast is shown and labelled.
-WEATHER_HOME = """<section class="block weather-row" aria-labelledby="wx-h"><div class="wrap">
-  <div class="hd"><h2 id="wx-h">Weather in Tswaing</h2><div class="wx-towns" role="group" aria-label="Choose a town">
-    <button type="button" data-t="delareyville" aria-pressed="true">Delareyville</button><button type="button" data-t="ottosdal" aria-pressed="false">Ottosdal</button><button type="button" data-t="sanieshof" aria-pressed="false">Sanieshof</button></div></div>
-  <div class="wx" id="wx" aria-live="polite">
-    <div class="wx-now"><div class="wx-big" id="wx-icon"></div><div><div class="wx-temp"><b id="wx-t">–</b><span>°C</span></div><p class="wx-c" id="wx-c">Loading the forecast…</p></div>
-      <ul class="wx-meta"><li><span>Feels like</span><b id="wx-f">–</b></li><li><span>Wind</span><b id="wx-w">–</b></li><li><span>Humidity</span><b id="wx-h2">–</b></li></ul></div>
-    <ol class="wx-days" id="wx-days" aria-label="7-day forecast"></ol>
-  </div>
-  <button type="button" class="wx-more" id="wx-more" aria-expanded="false" aria-controls="wx-days">Show all 7 days</button>
-  <p class="wx-src"><span id="wx-status"></span> Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
+WEATHER_HOME = """<section class="weather-row" aria-labelledby="wx-h"><div class="wrap wx-bar">
+  <h2 id="wx-h" class="sr">Weather in Tswaing</h2>
+  <label class="sr" for="wx-town">Town</label><select id="wx-town"><option value="delareyville">Delareyville</option><option value="ottosdal">Ottosdal</option><option value="sanieshof">Sanieshof</option></select>
+  <div class="wx-now" id="wx" aria-live="polite"><span id="wx-icon"></span><span class="wx-temp"><b id="wx-t">–</b>°C</span>
+    <span class="wx-txt"><b id="wx-c">Loading…</b><span class="wx-meta">Feels <span id="wx-f">–</span> · Wind <span id="wx-w">–</span> · Humidity <span id="wx-h2">–</span></span></span></div>
+  <ol class="wx-days" id="wx-days" aria-label="7-day forecast" tabindex="0"></ol>
+  <p class="wx-src"><span id="wx-status"></span> Data: <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
 </div></section>"""
 WEATHER_JS = r"""<script>{
 const TOWNS={delareyville:["Delareyville",-26.687,25.460],ottosdal:["Ottosdal",-26.808,26.000],sanieshof:["Sanieshof",-26.535,25.836]};
@@ -427,20 +424,19 @@ const dayName=(s,i)=>i===0?"Today":parse(s).toLocaleDateString("en-ZA",{weekday:
 const sample=t=>{const o={delareyville:0,ottosdal:-1,sanieshof:1}[t],now=new Date(),days=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");});
   return {current:{temperature_2m:27+o,apparent_temperature:27+o,relative_humidity_2m:32,wind_speed_10m:14,weather_code:1},daily:{time:days,weather_code:[1,2,95,80,3,0,1],temperature_2m_max:[31,30,28,26,27,29,31].map(x=>x+o),temperature_2m_min:[16,17,17,15,14,15,16].map(x=>x+o),precipitation_probability_max:[5,20,60,45,15,0,5]}};};
 const draw=(d,live,t)=>{const c=d.current,[lab,ic]=W(c.weather_code);
-  $("wx-icon").innerHTML=svg(ic,"wx-ic");$("wx-t").textContent=r(c.temperature_2m);$("wx-c").textContent=lab+" in "+TOWNS[t][0];
+  $("wx-icon").innerHTML=svg(ic,"wx-ic");$("wx-t").textContent=r(c.temperature_2m);$("wx-c").textContent=lab;
   $("wx-f").textContent=r(c.apparent_temperature)+"°C";$("wx-w").textContent=r(c.wind_speed_10m)+" km/h";$("wx-h2").textContent=r(c.relative_humidity_2m)+"%";
   const D=d.daily;$("wx-days").innerHTML=D.time.slice(0,7).map((s,i)=>{const [l,k]=W(D.weather_code[i]),p=D.precipitation_probability_max?.[i];
-    return '<li><b class="wx-dn">'+dayName(s,i)+'</b>'+svg(k,"wx-di")+'<span class="sr">'+l+'.</span><span class="wx-hl"><b>'+r(D.temperature_2m_max[i])+'°</b> <span>'+r(D.temperature_2m_min[i])+'°</span></span><span class="wx-p" title="Chance of rain">'+(p==null?"":r(p)+"%")+'<span class="sr"> chance of rain</span></span></li>';}).join("");
-  $("wx-status").textContent=live?"Updated "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",hour12:false})+".":"Example forecast: the live site loads the real forecast.";
+    return '<li title="'+l+(p==null?"":", "+r(p)+"% chance of rain")+'"><b class="wx-dn">'+dayName(s,i)+'</b>'+svg(k,"wx-di")+'<span class="sr">'+l+'.</span><span class="wx-hl"><b>'+r(D.temperature_2m_max[i])+'°</b>/'+r(D.temperature_2m_min[i])+'°</span>'+(p==null||p<20?"":'<span class="wx-p">'+r(p)+'%<span class="sr"> chance of rain</span></span>')+'</li>';}).join("");
+  $("wx-status").textContent=live?"Updated "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",hour12:false})+".":"Example forecast.";
   $("wx").classList.toggle("is-example",!live);};
 let cur;
 const load=t=>{cur=t;try{localStorage.setItem("wx-town",t)}catch(e){}
-  document.querySelectorAll(".wx-towns button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+  $("wx-town").value=t;
   const [,lat,lon]=TOWNS[t],ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
   fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FJohannesburg&forecast_days=7",{signal:ctl.signal})
    .then(x=>{if(!x.ok)throw 0;return x.json();}).then(d=>{if(cur===t)draw(d,true,t);}).catch(()=>{if(cur===t)draw(sample(t),false,t);}).finally(()=>clearTimeout(tm));};
-document.querySelectorAll(".wx-towns button").forEach(b=>b.addEventListener("click",()=>load(b.dataset.t)));
-const more=$("wx-more");more.addEventListener("click",()=>{const o=more.getAttribute("aria-expanded")!=="true";more.setAttribute("aria-expanded",o);$("wx-days").classList.toggle("open",o);more.textContent=o?"Show fewer days":"Show all 7 days";});
+$("wx-town").addEventListener("change",e=>load(e.target.value));
 let saved="delareyville";try{const v=localStorage.getItem("wx-town");if(v&&TOWNS[v])saved=v;}catch(e){}
 load(saved);
 }</script>"""
