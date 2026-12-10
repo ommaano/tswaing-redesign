@@ -9,7 +9,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `index.html` | Search, a "Today in Tswaing" status strip, service tiles, latest notices, open tenders, report-a-problem box |
 | `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents |
 | `documents.html` | Every public document, with a category bar across the top (Tenders and Vacancies included), search, a year filter and pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories |
-| `council.html` | Tabs: leadership, departments, the 15 wards, and the yearly IDP and budget cycle |
+| `council.html` | Tabs: leadership, departments, the 15 wards, and the yearly IDP and budget cycle. The main menu's Council item drops down to these sections |
 | `news.html` | Dated news stories |
 | `about.html` | About the municipality |
 | `contact.html` | Tabs: report a fault (picture picker), track my report, common questions, directory, visit us, get notices |

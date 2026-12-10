@@ -697,3 +697,8 @@ nav.main .dd li.sep{margin-top:6px;padding-top:6px;border-top:1px solid var(--li
   nav.main .dd{position:static;min-width:0;box-shadow:none;border:0;border-left:3px solid var(--sun-soft);border-radius:0;margin:2px 0 6px 12px;padding:0 0 0 8px}
   nav.main .dd::before{display:none}
 }
+/* v13: Council dropdown items carry a short description */
+nav.main .dd a .dd-t{display:flex;flex-direction:column;gap:1px}
+nav.main .dd a .dd-t small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.35}
+nav.main .dd a[aria-current=page]{background:var(--sun-soft);color:var(--maroon)}
+#dd-council{min-width:310px}
