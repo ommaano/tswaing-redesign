@@ -107,6 +107,24 @@ def tablist(items):
 def panel(h, body, first=False):
     return f'<div role="tabpanel" id="p-{h}" aria-labelledby="t-{h}"{"" if first else " hidden"}>{body}</div>'
 
+# Sections: one section shown at a time, picked by #hash from the menu dropdown. No tab bar;
+# each section has its own heading and Previous / Next links.
+def sections(items):
+    out = []
+    for i,(h,l,body) in enumerate(items):
+        prev = items[i-1] if i else None; nxt = items[i+1] if i+1 < len(items) else None
+        pn = (f'<a class="sec-prev" href="#{prev[0]}"><small>Previous</small>{prev[1]}</a>' if prev else '<span></span>') + \
+             (f'<a class="sec-next" href="#{nxt[0]}"><small>Next</small>{nxt[1]}</a>' if nxt else '')
+        out.append(f'<section class="sec" id="p-{h}" data-sec="{h}" aria-labelledby="h-{h}"{"" if i==0 else " hidden"}><h2 class="sec-h" id="h-{h}" tabindex="-1">{l}</h2>{body}<nav class="sec-pn" aria-label="More in this section">{pn}</nav></section>')
+    return "".join(out)
+SECTIONS_JS = '''<script>{
+const secs=[...document.querySelectorAll(".sec[data-sec]")];
+const show=(focus)=>{const h=location.hash.slice(1);const t=secs.find(s=>s.dataset.sec===h)||secs[0];
+  secs.forEach(s=>s.hidden=s!==t);
+  if(focus&&secs.some(s=>s.dataset.sec===h)){const hd=t.querySelector(".sec-h");hd.focus({preventScroll:true});scrollTo({top:Math.max(0,t.closest(".block").getBoundingClientRect().top+scrollY-90)});}};
+show(false);addEventListener("hashchange",()=>show(true));
+}</script>'''
+
 def page(fname, title, current, body, scripts=""):
     def item(h,l):
         if h not in DROPDOWNS:
@@ -337,9 +355,9 @@ page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Saniesho
 
 # ---------- DOCUMENTS ----------
 docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices</span>','<span id="doc-lead">Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</span>') + '''
-<nav class="subnav" aria-label="Document categories"><div class="wrap"><ul id="cats"></ul></div></nav>
 <section class="block tight textured"><div class="wrap">
   <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form">
+    <label class="sr" for="cat">Category</label><select id="cat"></select>
     <label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select>
     <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
   <div class="count" id="count" aria-live="polite"></div>
@@ -353,15 +371,15 @@ const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>
 const TITLES={"":["Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need."],
   "Tenders":["Tenders","Open bids, tender adverts and results. Register on the Central Supplier Database before you bid."],
   "Vacancies":["Vacancies","Jobs, internships and learnerships at Tswaing Local Municipality."]};
-const catBox=document.getElementById("cats");
-catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<li><a href="documents.html${v?"?cat="+encodeURIComponent(v):""}" data-cat="${esc(v)}">${esc(l)} <span class="n">${n}</span></a></li>`).join("");
+const catBox=document.getElementById("cat");
+catBox.innerHTML=[["","All categories",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<option value="${esc(v)}">${esc(l)} (${n})</option>`).join("");
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
 const q=document.getElementById("dq");
 const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
 const ddLinks=[...document.querySelectorAll("#dd-docs a")];
 function setCat(v,push){
   state.cat=cats.includes(v)?v:""; state.page=1;
-  catBox.querySelectorAll("a").forEach(a=>{if(a.dataset.cat===state.cat){a.setAttribute("aria-current","page");const ul=catBox;ul.scrollLeft=a.parentNode.offsetLeft-(ul.clientWidth-a.parentNode.offsetWidth)/2;}else a.removeAttribute("aria-current");});
+  catBox.value=state.cat;
   const [h,l]=TITLES[state.cat]||[esc(state.cat),"Documents in this category. Search or filter by year to narrow the list."];
   document.getElementById("doc-h1").innerHTML=h; document.getElementById("doc-lead").innerHTML=l;
   document.title=(state.cat||"Documents & notices")+" | Tswaing Local Municipality";
@@ -379,7 +397,7 @@ function render(){
   const pg=document.getElementById("pager");
   pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
 }
-catBox.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);});
+catBox.addEventListener("change",e=>setCat(e.target.value,true));
 ddLinks.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);closeDD();document.getElementById("nav").classList.remove("open");document.querySelector(".menu-btn").setAttribute("aria-expanded","false");scrollTo({top:0});}));
 addEventListener("popstate",()=>setCat(new URLSearchParams(location.search).get("cat")||"",false));
 document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
@@ -424,10 +442,9 @@ wards = '<p class="fine" style="margin-top:0">Each ward elects a councillor, who
 year = '<p class="fine" style="margin-top:0">Every municipality follows the same yearly cycle. The financial year runs from July to June.</p><ol class="year">' + "".join(f'<li><span class="mo">{m}</span><b>{t}</b><p>{d}</p>{f"<a href=\"{l[1]}\">{l[0]} ↗</a>" if l else ""}</li>' for m,t,d,l in YEAR) + '</ol>'
 council = head("Council","Council &amp; administration","Who leads Tswaing, how the administration is organised, the 15 wards, and when you can have your say.") + f'''
 <section class="block tight textured"><div class="wrap">
-  {tablist([("leadership","Leadership"),("departments","Departments"),("wards","Wards"),("year","The year in Council")])}
-  {panel("leadership",leader,True)}{panel("departments",deps)}{panel("wards",wards)}{panel("year",year)}
+  {sections([("leadership","Leadership",leader),("departments","Departments",deps),("wards","Wards",wards),("year","The year in Council",year)])}
 </div></section>'''
-page("council.html","Council | Tswaing Local Municipality","council.html",council,TABS_JS)
+page("council.html","Council | Tswaing Local Municipality","council.html",council,SECTIONS_JS)
 
 # ---------- NEWS ----------
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
@@ -553,10 +570,9 @@ subscribe = '''<form class="f grid2" onsubmit="event.preventDefault();this.inner
       <div><label for="st">Town</label><select id="st"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other</option></select></div>
       <p class="full"><button class="btn" type="submit">Sign up for notices</button></p>
     </form>'''
-reportpg = head("Report","Report a problem","Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.") + f'''
+reportpg = head("Report","Report it, track it","Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.") + f'''
 <section class="block tight textured"><div class="wrap">
-  {tablist([("report","Report a problem"),("track","Track my report")])}
-  {panel("report",report,True)}{panel("track",track)}
+  {sections([("report","Report a problem",report),("track","Track my report",track)])}
   <p class="urgent">Emergency? Call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</p>
 </div></section>'''
 contact = head("Contact","Contact the municipality","Find the right office, get answers to common questions, or visit us in Delareyville. To report a fault, use <a href=\"report.html\">Report</a>.") + f'''
@@ -564,7 +580,7 @@ contact = head("Contact","Contact the municipality","Find the right office, get 
   {tablist([("questions","Common questions"),("directory","Directory"),("visit","Visit us"),("subscribe","Get notices")])}
   {panel("questions",faq_html,True)}{panel("directory",directory)}{panel("visit",visit)}{panel("subscribe",subscribe)}
 </div></section>'''
-report_js = TABS_JS + '''<script>{
+report_js = SECTIONS_JS + '''<script>{
 const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
 const kn=document.getElementById("kind-note");
 const setNote=()=>{const v=document.querySelector("[name=kind]:checked").value;kn.textContent=notes[v]||"";kn.hidden=!notes[v];};
