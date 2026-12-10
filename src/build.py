@@ -279,9 +279,8 @@ tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.ht
          ("services.html#svc-tenders","doc","Tenders"),("services.html#svc-vacancies","case","Jobs &amp; internships")]
 home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
-    <span class="hello">Dumelang · Welcome · Welkom</span>
-    <h1 id="hero-h1">Serving Delareyville, Ottosdal, Sanieshof and surrounding villages</h1>
-    <p class="lead" id="hero-lead">Find a service, report a fault, or download notices, the budget and tariffs.</p>
+    <h1 id="hero-h1">Dumelang, Tswaing</h1>
+    <p class="lead" id="hero-lead">Services, notices and council news for Delareyville, Ottosdal, Sanieshof and the villages around them.</p>
     <form class="search" action="search.html" role="search"><label class="sr" for="q">Search the website</label>
       <input id="q" name="q" type="search" placeholder="e.g. tariffs, pothole, indigent, supplier"><button type="submit">Search</button></form>
     <div class="chips"><a href="search.html?q=tariffs">2026/27 tariffs</a><a href="search.html?q=valuation">Valuation roll</a><a href="search.html?q=water">Water</a><a href="council.html#year">IDP &amp; budget</a></div>
