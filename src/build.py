@@ -399,6 +399,49 @@ EMERGENCY_HOME = '''<section class="block emergency-row" aria-labelledby="em-h">
     f'<li class="{k}"><div class="em-top">{svg(i,"em-i")}</div><div class="em-b"><h3>{t}</h3><p>{d}</p><a class="em-n" href="tel:{tel}">{n}</a><a class="btn em-call" href="tel:{tel}" aria-label="Call {t}, {n}">Call now</a></div></li>'
     for k,i,t,d,n,tel in EMERGENCY) + '''</ul>
 </div></section>'''
+# Weather: live forecast from Open-Meteo (free, no key) for the three towns. If it can't load, an example forecast is shown and labelled.
+WEATHER_HOME = """<section class="block weather-row" aria-labelledby="wx-h"><div class="wrap">
+  <div class="hd"><h2 id="wx-h">Weather in Tswaing</h2><div class="wx-towns" role="group" aria-label="Choose a town">
+    <button type="button" data-t="delareyville" aria-pressed="true">Delareyville</button><button type="button" data-t="ottosdal" aria-pressed="false">Ottosdal</button><button type="button" data-t="sanieshof" aria-pressed="false">Sanieshof</button></div></div>
+  <div class="wx" id="wx" aria-live="polite">
+    <div class="wx-now"><div class="wx-big" id="wx-icon"></div><div><div class="wx-temp"><b id="wx-t">–</b><span>°C</span></div><p class="wx-c" id="wx-c">Loading the forecast…</p></div>
+      <ul class="wx-meta"><li><span>Feels like</span><b id="wx-f">–</b></li><li><span>Wind</span><b id="wx-w">–</b></li><li><span>Humidity</span><b id="wx-h2">–</b></li></ul></div>
+    <ol class="wx-days" id="wx-days" aria-label="7-day forecast"></ol>
+  </div>
+  <p class="wx-src"><span id="wx-status"></span> Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
+</div></section>"""
+WEATHER_JS = r"""<script>{
+const TOWNS={delareyville:["Delareyville",-26.687,25.460],ottosdal:["Ottosdal",-26.808,26.000],sanieshof:["Sanieshof",-26.535,25.836]};
+const C='fill="#a9b2b7"',S='fill="#e8782c"',R='fill="#3b82b8"',Y='fill="#f2b233"';
+const CL='<path '+C+' d="M7 19a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.8 9.5 4.75 4.75 0 0 1 18 19z"/>',CU='<path '+C+' d="M7 16a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.8 6.5 4.75 4.75 0 0 1 18 16z"/>';
+const SUN='<g '+S+'><circle cx="12" cy="12" r="4.6"/><path d="M11 1h2v3.5h-2zM11 19.5h2V23h-2zM1 11h3.5v2H1zM19.5 11H23v2h-3.5zM4.2 4.2l1.4-1.4 2.5 2.5-1.4 1.4zM16.4 17.8l1.4-1.4 2.5 2.5-1.4 1.4zM16.4 6.2l2.5-2.5 1.4 1.4-2.5 2.5zM3.7 18.9l2.5-2.5 1.4 1.4-2.5 2.5z"/></g>';
+const IC={sun:SUN,part:'<g '+S+'><circle cx="8.5" cy="8" r="3.6"/><path d="M7.7 1h1.6v2.4H7.7zM1 7.2h2.4v1.6H1zM2.7 3.2l1.1-1.1 1.8 1.8-1.1 1.1zM12.2 3.9l1.8-1.8 1.1 1.1-1.8 1.8z"/></g><path '+C+' d="M8.5 21a4.3 4.3 0 0 1-.5-8.57A5.6 5.6 0 0 1 18.7 12a4.1 4.1 0 0 1-.7 9z"/>',
+ cloud:CL,fog:'<path '+C+' d="M3 8h18v2H3zM5 12h14v2H5zM3 16h18v2H3z"/>',rain:CU+'<path '+R+' d="M8 17.5l-1.2 3.5h1.8l1.2-3.5zM12 17.5l-1.2 3.5h1.8l1.2-3.5zM16 17.5l-1.2 3.5h1.8l1.2-3.5z"/>',
+ storm:CU+'<path '+Y+' d="M12.6 14.5h3.4l-2 3h2.6l-5.6 6 1.6-4.4H10z"/>',snow:CU+'<path '+R+' d="M7 18h2v2H7zM11 20h2v2h-2zM15 18h2v2h-2z"/>'};
+const W=c=>c===0?["Clear","sun"]:c<=2?["Partly cloudy","part"]:c===3?["Overcast","cloud"]:c<=48?["Fog","fog"]:c<=57?["Drizzle","rain"]:c<=67?["Rain","rain"]:c<=77?["Snow","snow"]:c<=82?["Showers","rain"]:["Thunderstorms","storm"];
+const svg=(k,cls)=>'<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[k]+'</svg>';
+const $=id=>document.getElementById(id),r=Math.round;
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const dayName=(s,i)=>i===0?"Today":parse(s).toLocaleDateString("en-ZA",{weekday:"short"});
+const sample=t=>{const o={delareyville:0,ottosdal:-1,sanieshof:1}[t],now=new Date(),days=[...Array(7)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");});
+  return {current:{temperature_2m:27+o,apparent_temperature:27+o,relative_humidity_2m:32,wind_speed_10m:14,weather_code:1},daily:{time:days,weather_code:[1,2,95,80,3,0,1],temperature_2m_max:[31,30,28,26,27,29,31].map(x=>x+o),temperature_2m_min:[16,17,17,15,14,15,16].map(x=>x+o),precipitation_probability_max:[5,20,60,45,15,0,5]}};};
+const draw=(d,live,t)=>{const c=d.current,[lab,ic]=W(c.weather_code);
+  $("wx-icon").innerHTML=svg(ic,"wx-ic");$("wx-t").textContent=r(c.temperature_2m);$("wx-c").textContent=lab+" in "+TOWNS[t][0];
+  $("wx-f").textContent=r(c.apparent_temperature)+"°C";$("wx-w").textContent=r(c.wind_speed_10m)+" km/h";$("wx-h2").textContent=r(c.relative_humidity_2m)+"%";
+  const D=d.daily;$("wx-days").innerHTML=D.time.slice(0,7).map((s,i)=>{const [l,k]=W(D.weather_code[i]),p=D.precipitation_probability_max?.[i];
+    return '<li><b class="wx-dn">'+dayName(s,i)+'</b>'+svg(k,"wx-di")+'<span class="sr">'+l+'.</span><span class="wx-hl"><b>'+r(D.temperature_2m_max[i])+'°</b> <span>'+r(D.temperature_2m_min[i])+'°</span></span><span class="wx-p" title="Chance of rain">'+(p==null?"":r(p)+"%")+'<span class="sr"> chance of rain</span></span></li>';}).join("");
+  $("wx-status").textContent=live?"Updated "+new Date().toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit",hour12:false})+".":"Example forecast: the live site loads the real forecast.";
+  $("wx").classList.toggle("is-example",!live);};
+let cur;
+const load=t=>{cur=t;try{localStorage.setItem("wx-town",t)}catch(e){}
+  document.querySelectorAll(".wx-towns button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+  const [,lat,lon]=TOWNS[t],ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FJohannesburg&forecast_days=7",{signal:ctl.signal})
+   .then(x=>{if(!x.ok)throw 0;return x.json();}).then(d=>{if(cur===t)draw(d,true,t);}).catch(()=>{if(cur===t)draw(sample(t),false,t);}).finally(()=>clearTimeout(tm));};
+document.querySelectorAll(".wx-towns button").forEach(b=>b.addEventListener("click",()=>load(b.dataset.t)));
+let saved="delareyville";try{const v=localStorage.getItem("wx-town");if(v&&TOWNS[v])saved=v;}catch(e){}
+load(saved);
+}</script>"""
 # Popular services: the eight things people come to the site for most, as big tap targets.
 POPULAR = [("report.html","Report an outage or fault"),("services.html#svc-collection","Refuse collection days"),
            ("services.html#svc-account","Pay or query my account"),("services.html#svc-indigent","Apply for indigent support"),
@@ -439,6 +482,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 </div>{SKYLINE}</section>
 {NEWS_HOME}
 {POPULAR_HOME}
+{WEATHER_HOME}
 {HAPPENING}
 {EVENTS_HOME}
 {EMERGENCY_HOME}
@@ -453,7 +497,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
   </article>
 </div></section>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS+WEATHER_JS)
 
 # ---------- EVENTS ----------
 events_pg = head("Events","Upcoming events","Community events, public meetings and Council sittings across Tswaing. Add any of them to your phone's calendar.") + '''
