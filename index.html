@@ -29,6 +29,17 @@
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="main">
+<section class="block weather-row" aria-labelledby="wx-h"><div class="wrap">
+  <div class="hd"><h2 id="wx-h">Weather in Tswaing</h2><div class="wx-towns" role="group" aria-label="Choose a town">
+    <button type="button" data-t="delareyville" aria-pressed="true">Delareyville</button><button type="button" data-t="ottosdal" aria-pressed="false">Ottosdal</button><button type="button" data-t="sanieshof" aria-pressed="false">Sanieshof</button></div></div>
+  <div class="wx" id="wx" aria-live="polite">
+    <div class="wx-now"><div class="wx-big" id="wx-icon"></div><div><div class="wx-temp"><b id="wx-t">–</b><span>°C</span></div><p class="wx-c" id="wx-c">Loading the forecast…</p></div>
+      <ul class="wx-meta"><li><span>Feels like</span><b id="wx-f">–</b></li><li><span>Wind</span><b id="wx-w">–</b></li><li><span>Humidity</span><b id="wx-h2">–</b></li></ul></div>
+    <ol class="wx-days" id="wx-days" aria-label="7-day forecast"></ol>
+  </div>
+  <button type="button" class="wx-more" id="wx-more" aria-expanded="false" aria-controls="wx-days">Show all 7 days</button>
+  <p class="wx-src"><span id="wx-status"></span> Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
+</div></section>
 <section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
@@ -75,16 +86,6 @@
 <section class="block tight popular-row textured" aria-labelledby="pop-h"><div class="wrap">
   <div class="hd"><h2 id="pop-h">Popular services</h2><a href="services.html">View all services →</a></div>
   <ul class="pop"><li><a href="report.html"><span>Report an outage or fault</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-collection"><span>Refuse collection days</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-account"><span>Pay or query my account</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-indigent"><span>Apply for indigent support</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-objection"><span>Object to a property valuation</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-clearance"><span>Rates clearance certificate</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-plans"><span>Building plan approval</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li><li><a href="services.html#svc-ward"><span>Find my ward councillor</span><span class="chev"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/></svg></span></a></li></ul>
-</div></section>
-<section class="block weather-row" aria-labelledby="wx-h"><div class="wrap">
-  <div class="hd"><h2 id="wx-h">Weather in Tswaing</h2><div class="wx-towns" role="group" aria-label="Choose a town">
-    <button type="button" data-t="delareyville" aria-pressed="true">Delareyville</button><button type="button" data-t="ottosdal" aria-pressed="false">Ottosdal</button><button type="button" data-t="sanieshof" aria-pressed="false">Sanieshof</button></div></div>
-  <div class="wx" id="wx" aria-live="polite">
-    <div class="wx-now"><div class="wx-big" id="wx-icon"></div><div><div class="wx-temp"><b id="wx-t">–</b><span>°C</span></div><p class="wx-c" id="wx-c">Loading the forecast…</p></div>
-      <ul class="wx-meta"><li><span>Feels like</span><b id="wx-f">–</b></li><li><span>Wind</span><b id="wx-w">–</b></li><li><span>Humidity</span><b id="wx-h2">–</b></li></ul></div>
-    <ol class="wx-days" id="wx-days" aria-label="7-day forecast"></ol>
-  </div>
-  <p class="wx-src"><span id="wx-status"></span> Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p>
 </div></section>
 <section class="block tight happening" aria-labelledby="fx-h"><div class="wrap">
   <div class="hd"><h2 id="fx-h">What's happening in Tswaing</h2><a href="news.html">All news →</a></div>
@@ -264,6 +265,7 @@ const load=t=>{cur=t;try{localStorage.setItem("wx-town",t)}catch(e){}
   fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FJohannesburg&forecast_days=7",{signal:ctl.signal})
    .then(x=>{if(!x.ok)throw 0;return x.json();}).then(d=>{if(cur===t)draw(d,true,t);}).catch(()=>{if(cur===t)draw(sample(t),false,t);}).finally(()=>clearTimeout(tm));};
 document.querySelectorAll(".wx-towns button").forEach(b=>b.addEventListener("click",()=>load(b.dataset.t)));
+const more=$("wx-more");more.addEventListener("click",()=>{const o=more.getAttribute("aria-expanded")!=="true";more.setAttribute("aria-expanded",o);$("wx-days").classList.toggle("open",o);more.textContent=o?"Show fewer days":"Show all 7 days";});
 let saved="delareyville";try{const v=localStorage.getItem("wx-town");if(v&&TOWNS[v])saved=v;}catch(e){}
 load(saved);
 }</script>

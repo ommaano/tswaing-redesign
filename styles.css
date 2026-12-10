@@ -1030,3 +1030,7 @@ section.block.weather-row{background:#fff;border-top:1px solid var(--line);borde
 #wx-status{font-weight:700;color:var(--ink)}
 @media(max-width:1020px){.wx{grid-template-columns:1fr}}
 @media(max-width:640px){.wx-days{grid-template-columns:1fr;gap:6px}.wx-days li{display:grid;grid-template-columns:5.5em 34px 1fr auto;justify-items:start;gap:10px;padding:8px 12px;text-align:left}.wx-di{width:30px;height:30px}.wx-hl{justify-self:end}.wx-p{justify-self:end;min-width:3.2em;text-align:right}.wx-temp b{font-size:48px}.wx-ic{width:64px;height:64px}.weather-row .hd{gap:10px}}
+section.block.weather-row{border-top:0;padding:26px 0 24px}
+.weather-row .hd{margin-bottom:12px}
+.wx-more{display:none}
+@media(max-width:640px){.wx-days:not(.open) li:nth-child(n+4){display:none}.wx-more{display:block;width:100%;margin-top:8px;min-height:44px;font:inherit;font-weight:700;font-size:15px;color:var(--green);background:#fff;border:1px solid var(--line);border-radius:12px;cursor:pointer}.wx-more:focus-visible{outline:3px solid var(--sun);outline-offset:2px}.wx-now{padding:16px 18px}}
