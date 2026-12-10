@@ -16,7 +16,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 
 ## How it's built
 
-Plain HTML, CSS and a little JavaScript. No framework, no build tools, no web fonts, so it loads fast on phones and slow connections.
+Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it loads fast on phones and slow connections.
 
 - `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
 - `styles.css` holds all styling; the colours come from the municipal crest.
@@ -28,6 +28,15 @@ To view it, open `index.html` in a browser, or serve the folder:
 ```bash
 python3 -m http.server 8000
 ```
+
+## Fonts
+
+- **Noto Sans** (body text) is included in `assets/fonts/` under the SIL Open Font License (`assets/fonts/NotoSans-OFL.txt`).
+- **Clash Display** (headings) is **not included**. Its licence (ITF Free Font License) is free for commercial use but doesn't allow the files to be passed on, so whoever hosts the site must download their own copy:
+  1. Download Clash Display free from https://www.fontshare.com/fonts/clash-display
+  2. Copy `Fonts/WEB/fonts/ClashDisplay-Semibold.woff2` from the download into `assets/fonts/`, unchanged.
+
+  Without it, headings fall back to Noto Sans and the site still works.
 
 ## Before this goes live
 
