@@ -773,3 +773,13 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 
 /* v16: no greeting pill */
 .hero-day .hero-text h1{margin-top:0}
+/* v17: Report page */
+.urgent{margin:22px 0 0;padding:12px 16px;border-left:4px solid var(--sun);background:#fff;border-radius:0 10px 10px 0;font-size:15px}
+.urgent a{font-weight:700;color:var(--maroon)}
+.pagehead p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#dd-report{min-width:300px}
+#dd-report{min-width:340px}
+@media(min-width:1021px) and (max-width:1199px){
+  .brand small{display:none}.brand b{font-size:19px}
+  nav.main a,.dd-btn{padding-left:9px;padding-right:9px}.dd-btn{padding-right:7px}
+}

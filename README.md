@@ -12,7 +12,8 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `council.html` | Tabs: leadership, departments, the 15 wards, and the yearly IDP and budget cycle. The main menu's Council item drops down to these sections |
 | `news.html` | Dated news stories |
 | `about.html` | About the municipality |
-| `contact.html` | Tabs: report a fault (picture picker), track my report, common questions, directory, visit us, get notices |
+| `report.html` | Main menu item with a dropdown. Tabs: report a problem (picture picker) and track my report |
+| `contact.html` | Tabs: common questions, directory, visit us, get notices |
 | `search.html` | Searches services, documents, common questions and pages at once |
 
 ## How it's built
