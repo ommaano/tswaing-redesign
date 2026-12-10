@@ -15,6 +15,14 @@ DROPDOWNS = {
  "documents.html": ("dd-docs",
    [("documents.html","All documents",sum(_counts.values()),' data-cat=""',False)] +
    [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
+ "services.html": ("dd-services", [
+   ("services.html#report","Report a problem","Power, streetlights, potholes, refuse, leaks",' data-anchor="report"',False,"megaphone"),
+   ("services.html#pay","Accounts &amp; payments","Tariffs, billing, indigent support, clearance",' data-anchor="pay"',False,"card"),
+   ("services.html#property","Property &amp; land","Valuation rolls, objections, building plans",' data-anchor="property"',False,"home"),
+   ("services.html#business","Business &amp; work","Tenders, suppliers, vacancies, SMME support",' data-anchor="business"',False,"case"),
+   ("services.html#community","Community","Refuse days, cemeteries, libraries, halls",' data-anchor="community"',False,"people"),
+   ("services.html#council-g","Council &amp; participation","Councillors, IDP, notices by SMS or email",' data-anchor="council-g"',False,"civic"),
+   ("services.html","All services","Search or browse every service",' data-anchor=""',True,"search")]),
  "council.html": ("dd-council", [
    ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
    ("council.html#departments","Departments","How the administration is organised",' data-hash="departments"',False),
@@ -70,7 +78,7 @@ dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
   dd.addEventListener("mouseleave",()=>{if(hov.matches)dd._t=setTimeout(()=>setDD(dd,false),180);});
   dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(dd,false);db.focus();}});
   dd.addEventListener("focusout",e=>{if(!dd.contains(e.relatedTarget))setDD(dd,false);});
-  dd.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{setDD(dd,false);closeNav();if(a.getAttribute("href").split("#")[0]===(location.pathname.split("/").pop()||"index.html"))scrollTo({top:0});}));});
+  dd.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{setDD(dd,false);closeNav();if(a.dataset.hash!==undefined&&a.getAttribute("href").split("#")[0]===(location.pathname.split("/").pop()||"index.html"))scrollTo({top:0});}));});
 document.addEventListener("click",e=>dds.forEach(dd=>{if(!dd.contains(e.target))setDD(dd,false);}));
 window.closeDD=()=>dds.forEach(dd=>setDD(dd,false));
 /* same-page section links (e.g. Council tabs): mark the one showing */
@@ -99,9 +107,10 @@ def page(fname, title, current, body, scripts=""):
         if h not in DROPDOWNS:
             return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
         did, links = DROPDOWNS[h]
-        def li(u, label, extra, attrs, sep):
+        def li(u, label, extra, attrs, sep, icon=None):
             inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
-            return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}>{inner}</a></li>'
+            if icon: inner = svg(icon, "dd-ic") + inner
+            return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}{" class=\"with-ic\"" if icon else ""}>{inner}</a></li>'
         lis = "".join(li(*x) for x in links)
         cur = ' data-current="true"' if h==current else ""
         return (f'<li class="has-dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="{did}"{cur}>{l}'

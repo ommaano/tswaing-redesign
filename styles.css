@@ -702,3 +702,13 @@ nav.main .dd a .dd-t{display:flex;flex-direction:column;gap:1px}
 nav.main .dd a .dd-t small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.35}
 nav.main .dd a[aria-current=page]{background:var(--sun-soft);color:var(--maroon)}
 #dd-council{min-width:310px}
+/* v14: Services dropdown with group icons */
+#dd-services{min-width:350px}
+nav.main .dd a.with-ic{justify-content:flex-start;gap:12px}
+nav.main .dd .dd-ic{flex:none;display:grid;width:24px;color:var(--ink)}
+nav.main .dd .dd-ic svg{width:22px;height:22px}
+nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
+
+.svc:target{outline:3px solid var(--sun-2);outline-offset:3px;animation:svcflash 1.6s ease}
+@keyframes svcflash{from{box-shadow:0 0 0 10px rgba(232,120,44,.25)}to{box-shadow:var(--sh-1)}}
+#dd-services{min-width:380px}
