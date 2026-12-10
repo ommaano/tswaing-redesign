@@ -13,6 +13,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `council.html` | One section at a time (leadership with portrait placeholders, the 15 wards, the yearly IDP and budget cycle), picked from the Council dropdown, with Previous / Next links |
 | `directorates.html` | One directorate at a time, picked from the Directorates dropdown: every person in their own box with a portrait placeholder, the head marked. Previous / Next links |
 | `news.html` | Dated news stories |
+| `events.html` | Upcoming events (examples), each with Add to calendar (.ics). Past events hide themselves. The home page has a row of event cards you page through |
 | `about.html` | About the municipality |
 | `report.html` | Report a problem (picture picker) and Track my report, picked from the Report dropdown, with Previous / Next links. No tab bar |
 | `contact.html` | One section at a time (visit us, common questions, get notices), picked from the Contact dropdown, with Previous / Next links |
