@@ -779,10 +779,6 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 .pagehead p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 #dd-report{min-width:300px}
 #dd-report{min-width:340px}
-@media(min-width:1021px) and (max-width:1439px){
-  .brand small{display:none}.brand b{font-size:19px}
-  nav.main a,.dd-btn{padding-left:9px;padding-right:9px}.dd-btn{padding-right:7px}
-}
 /* v18: sections instead of tab bars */
 .sec-h{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--maroon);margin:0 0 18px;outline:none}
 .sec-pn{display:flex;justify-content:space-between;gap:16px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
@@ -836,6 +832,21 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 .units-d>summary{display:none;cursor:pointer;font-weight:700;color:var(--green-2);font-size:14.5px;padding:6px 0}
 @media(max-width:640px){.units-d>summary{display:list-item}}
 /* v20: eight menu items */
-@media(min-width:1021px){.brand{flex:none}}
-@media(min-width:1021px) and (max-width:1199px){.brand b{font-size:18px;max-width:9.5em}}
-@media(min-width:1021px) and (max-width:1099px){nav.main a,.dd-btn{padding-left:7px;padding-right:7px;font-size:15px}.dd-btn{padding-right:5px}.dd-btn svg{width:14px}}
+/* v21: two-row header on laptops: name and search, then the menu */
+.hsearch{display:none}
+@media(min-width:1021px){
+  header.site .wrap{flex-wrap:wrap;gap:0 20px;min-height:0;padding-top:10px}
+  .brand{flex:none;order:1}
+  .hsearch{order:2;margin-left:auto;display:flex;width:min(360px,34%);border:1px solid var(--line);border-radius:999px;background:var(--paper);overflow:hidden}
+  .hsearch:focus-within{border-color:var(--maroon);box-shadow:0 0 0 3px var(--sun-soft)}
+  .hsearch input{flex:1;min-width:0;border:0;background:none;padding:10px 16px;font:inherit;font-size:15px}
+  .hsearch input:focus{outline:none}
+  .hsearch button{border:0;background:none;color:var(--maroon);padding:0 14px;cursor:pointer;display:grid;place-items:center}
+  .search-link{display:none}
+  nav.main{order:3;flex-basis:100%;margin:8px 0 0;border-top:1px solid var(--line)}
+  nav.main>ul{gap:4px;margin-left:-12px;padding:6px 0}
+}
+@media(min-width:1021px) and (max-width:1199px){nav.main a,.dd-btn{padding-left:10px;padding-right:10px}.dd-btn{padding-right:8px}}
+#dd-dirs{min-width:370px}
+@media(min-width:1021px){header.site .wrap{padding-top:8px}.brand img{height:50px}nav.main{margin-top:6px}nav.main>ul{padding:3px 0}}
+@media(min-width:1021px){.dcard,.svc,[id^=svc-]{scroll-margin-top:132px}}
