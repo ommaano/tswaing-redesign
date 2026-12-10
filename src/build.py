@@ -83,16 +83,8 @@ def ic(n): return svg(n)
 
 # Landscape silhouette drawn from the crest: rolling hills, a koppie, acacia trees and a farm windmill.
 blades = "".join(f'<line x1="1180" y1="50" x2="{1180+15*__import__("math").cos(a*0.5236):.1f}" y2="{50+15*__import__("math").sin(a*0.5236):.1f}"/>' for a in range(12))
-SKYLINE = f'''<svg class="skyline" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-<path class="l1" d="M0 72C180 42 320 62 480 52S760 30 900 56s300-16 540 6v58H0z"/>
-<path class="l2" d="M0 90c140-20 260-6 420-12 140-6 220-28 340-16s220 8 340 16c140 10 240-2 340 4v38H0z"/>
-<path class="l2" d="M1236 103c8-18 22-24 34-17 8-12 24-14 32-4 10-4 22 4 26 21z"/>
-<path d="M0 104c200-6 400 4 620-2 200-6 380 2 580-2 120-2 200 2 240 0v20H0z"/>
-<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1170 103 1180 52 1190 103M1173 88h14M1175 74h10"/>{blades}<circle cx="1180" cy="50" r="15" stroke-width="1.6"/></g>
-<path d="M1180 48h26l4-6v14l-4-6h-26z"/>
-<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M300 104v-17l-6-6M300 87l7-6M300 93l-9-5"/><path d="M386 104v-12l-4-4M386 92l5-4"/></g>
-<ellipse cx="300" cy="79" rx="27" ry="5.5"/><ellipse cx="316" cy="76" rx="14" ry="3.5"/><ellipse cx="386" cy="86" rx="16" ry="3.6"/>
-</svg>'''
+# Realistic landscape strip for page headers and the home hero (Blender render, src/blender/veld.py "head" view).
+VBAND = '<div class="vband" aria-hidden="true"><img src="assets/head-1440.jpg" srcset="assets/head-1440.jpg 1440w, assets/head-2880.jpg 2880w" sizes="100vw" width="2880" height="320" alt="" decoding="async"></div>'
 
 MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
@@ -217,7 +209,7 @@ def page(fname, title, current, body, scripts=""):
 def head(crumb, h1, lead):
     return f'''<section class="pagehead slim"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> / {crumb}</div><h1>{h1}</h1><p>{lead}</p>
-</div>{SKYLINE}</section>'''
+</div>{VBAND}</section>'''
 
 DOC = "https://tswaing.gov.za/images/documents/"
 
@@ -455,8 +447,6 @@ home = f'''{WEATHER_HOME}
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
     <p class="lead" id="hero-lead">Services, notices and council news for Delareyville, Ottosdal, Sanieshof and the villages around them.</p>
-    <form class="search" action="search.html" role="search"><label class="sr" for="q">Search the website</label>
-      <input id="q" name="q" type="search" placeholder="e.g. tariffs, pothole, indigent, supplier"><button type="submit">Search</button></form>
     <div class="chips"><a href="search.html?q=tariffs">2026/27 tariffs</a><a href="search.html?q=valuation">Valuation roll</a><a href="search.html?q=water">Water</a><a href="council.html#year">IDP &amp; budget</a></div>
   </div>
   <section class="day" aria-labelledby="day-date">
@@ -479,7 +469,7 @@ home = f'''{WEATHER_HOME}
       <li id="r-office">{svg("civic","di")}<a href="contact.html#visit">Municipal offices</a><span class="pill-s"></span></li>
     </ul>
   </section>
-</div>{SKYLINE}</section>
+</div>{VBAND}</section>
 {NEWS_HOME}
 {POPULAR_HOME}
 {HAPPENING}
