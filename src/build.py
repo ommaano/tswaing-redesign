@@ -3,7 +3,7 @@ import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),("vacancies.html","Vacancies"),
+NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),("directorates.html","Directorates"),("vacancies.html","Vacancies"),
        ("news.html","News"),("contact.html","Contact")]
 # The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
 _DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
@@ -29,11 +29,16 @@ DROPDOWNS = {
  "contact.html": ("dd-contact", [
    ("contact.html#visit","Visit us","Head office address, phone and hours",' data-hash="visit"',False),
    ("contact.html#questions","Common questions","Quick answers before you call",' data-hash="questions"',False),
-   ("contact.html#subscribe","Get notices","Outages and meetings by SMS or email",' data-hash="subscribe"',False),
-   ("directorates.html","Directorates","Heads of department and their units","",True)]),
+   ("contact.html#subscribe","Get notices","Outages and meetings by SMS or email",' data-hash="subscribe"',False)]),
+ "directorates.html": ("dd-dirs", [
+   ("directorates.html#mm","Municipal Manager's office","Planning, performance, economic development","",False),
+   ("directorates.html#corporate","Corporate Services","Administration, human resources, records","",False),
+   ("directorates.html#community","Community Services","Refuse, parks, cemeteries, libraries, traffic","",False),
+   ("directorates.html#finance","Finance","Accounts, rates, budget, supply chain","",False),
+   ("directorates.html#technical","Technical Services","Roads, electricity, building control, projects","",False),
+   ("directorates.html#council-offices","Offices of Council","Mayor, Speaker and MPAC support staff","",True)]),
  "council.html": ("dd-council", [
    ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
-   ("directorates.html","Directorates","Who runs each part of the administration","",False),
    ("council.html#wards","Wards","The 15 wards and their councillors",' data-hash="wards"',False),
    ("council.html#year","The year in Council","Budget, IDP and when to have your say",' data-hash="year"',False)]),
 }
@@ -175,6 +180,7 @@ def page(fname, title, current, body, scripts=""):
 <header class="site"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Mmasepala wa Tswaing · North West</small></span></a>
   <nav class="main" id="nav" aria-label="Main"><ul>{nav}</ul></nav>
+  <form class="hsearch" action="search.html" role="search"><label class="sr" for="hq">Search the website</label><input id="hq" name="q" type="search" placeholder="Search the website"><button type="submit" aria-label="Search">{svg("search","si")}</button></form>
   <a class="search-link{" on" if current=="search.html" else ""}" href="search.html" aria-label="Search the website">{svg("search","si")}</a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
@@ -479,12 +485,12 @@ def dcard(k,n,d,hd,units):
             f'<details class="units-d" open><summary>{len(units)} units</summary><ul class="units">' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details></article>')
 offices = ('<article class="dcard offices" id="council-offices"><h2>Offices of Council</h2><p class="dd-desc">Support for the Mayor, the Speaker and oversight. For the councillors themselves, see <a href="council.html">Council</a>.</p><ul class="units">'
            + "".join(f'<li><b>{n}</b>' + "".join(f"<span>{l}</span>" for l in ls) + '</li>' for n,ls in OFFICES) + '</ul></article>')
-direct = head('<a href="council.html">Council</a> / Directorates',"Directorates","Who runs each part of the administration, what their units do, and how to reach them. Every office is on the switchboard: <a href=\"tel:0539480900\">053 948 0900</a>.") + '''
+direct = head('Directorates',"Directorates","Who runs each part of the administration, what their units do, and how to reach them. Every office is on the switchboard: <a href=\"tel:0539480900\">053 948 0900</a>.") + '''
 <section class="block tight textured"><div class="wrap">
   <div class="dgrid">''' + "".join(dcard(*d) for d in DIRECTORATES) + offices + '''</div>
   <p class="fine">Names are from the current website. Portraits and the posts marked “To be confirmed” will be added once the municipality supplies them.</p>
 </div></section>'''
-page("directorates.html","Directorates | Tswaing Local Municipality","council.html",direct,
+page("directorates.html","Directorates | Tswaing Local Municipality","directorates.html",direct,
      '<script>if(matchMedia("(max-width:640px)").matches)document.querySelectorAll(".units-d").forEach(d=>{if(!(location.hash&&d.closest(location.hash)))d.open=false;});</script>')
 
 # ---------- VACANCIES ----------
