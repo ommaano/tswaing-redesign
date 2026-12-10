@@ -111,6 +111,11 @@
     <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
   </article>
 </div></section>
+<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
+  <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
+  <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time"><article class="nw" aria-roledescription="slide" aria-label="1 of 3"><img src="assets/news-igr.jpg" alt="Councillors seated in the Tswaing council chamber" loading="lazy"><div class="nw-t"><time class="nw-d">2026</time><h3>Newly elected Council holds its inaugural meeting</h3><a class="btn nw-btn" href="https://tswaing.gov.za/images/documents/Notice%20of%20Inaugural%20Council%20Meeting%20copy.pdf" target="_blank" rel="noopener">Read the notice<span class="sr">: Newly elected Council holds its inaugural meeting (PDF, opens in a new tab)</span></a></div></article><article class="nw" aria-roledescription="slide" aria-label="2 of 3"><img src="assets/offices.jpg" alt="Tswaing municipal offices in Delareyville" loading="lazy"><div class="nw-t"><time class="nw-d">2026</time><h3>2026/27 Budget and tariffs published</h3><a class="btn nw-btn" href="https://tswaing.gov.za/images/documents/2026/2026-27_Budget.pdf" target="_blank" rel="noopener">Read the budget<span class="sr">: 2026/27 Budget and tariffs published (PDF, opens in a new tab)</span></a></div></article><article class="nw" aria-roledescription="slide" aria-label="3 of 3"><img src="assets/school.jpg" alt="Phumelela School building" loading="lazy"><div class="nw-t"><time class="nw-d">2026</time><h3>Supplementary Valuation Roll open for inspection</h3><a class="btn nw-btn" href="https://tswaing.gov.za/images/documents/2026/Public%20Notice%20-%20Supplementary%20Valuation%20Roll.pdf" target="_blank" rel="noopener">Read the notice<span class="sr">: Supplementary Valuation Roll open for inspection (PDF, opens in a new tab)</span></a></div></article></div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
+</div></section>
 </main>
 <svg class="skyline foot" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
 <path class="l1" d="M0 72C180 42 320 62 480 52S760 30 900 56s300-16 540 6v58H0z"/>
@@ -211,11 +216,11 @@ cards.forEach(c=>{
 });
 wide.addEventListener("change",sync); sync();
 }</script><script>{const evToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
-document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});const carousel=(p,empty)=>{const tr=document.getElementById(p+"-track");if(!tr)return;const cards=()=>[...tr.querySelectorAll(".ev")],cnt=document.getElementById(p+"-count"),pv=document.getElementById(p+"-prev"),nx=document.getElementById(p+"-next");
+document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});const carousel=(p,empty)=>{const tr=document.getElementById(p+"-track");if(!tr)return;const cards=()=>[...tr.children],cnt=document.getElementById(p+"-count"),pv=document.getElementById(p+"-prev"),nx=document.getElementById(p+"-next");
 const step=()=>{const c=cards();return c.length>1?c[1].offsetLeft-c[0].offsetLeft:tr.clientWidth;},page=()=>step()*Math.max(1,Math.floor((tr.clientWidth+16)/step()));
 const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLeft/s),vis=Math.max(1,Math.floor((tr.clientWidth+16)/s)),last=Math.min(n,first+vis);
   cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):empty;pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
 pv.addEventListener("click",()=>tr.scrollBy({left:-page(),behavior:"smooth"}));nx.addEventListener("click",()=>tr.scrollBy({left:page(),behavior:"smooth"}));
-tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};carousel("ev","No upcoming events");carousel("nt","No notices");}</script>
+tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};carousel("ev","No upcoming events");carousel("nt","No notices");carousel("nw","No news");}</script>
 </body>
 </html>
