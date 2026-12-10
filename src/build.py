@@ -115,6 +115,45 @@ def head(crumb, h1, lead):
 
 DOC = "https://tswaing.gov.za/images/documents/"
 
+
+# "What's happening" expanding photo cards (idea from nyc.gov)
+FX = [("offices.jpg","2026/27 budget and new tariffs",
+       "Council adopted the final budget. New tariffs for electricity, refuse and rates apply from 1 July.",
+       "Everyone with a municipal account","See the tariffs",DOC+"2026/2026-27_Budget.pdf","Posted 2026"),
+      ("school.jpg","Supplementary valuation roll: object in time",
+       "The supplementary valuation roll is open for inspection. If you think your property's value is wrong, you can lodge an objection.",
+       "Property owners","How to object","services.html#svc-objection","Posted 2026"),
+      ("news-igr.jpg","Your new Council, 2026–2031",
+       "The newly elected Council has held its first meeting. Ward councillors will be listed as results are confirmed.",
+       "All residents of the 15 wards","Meet the Council","council.html","Posted 2026"),
+      ("sunflowers.jpg","Help with your municipal bill",
+       "Households with low or no income can register as indigent for free basic electricity, water and a lower bill.",
+       "Households that struggle to pay","Check if you qualify","services.html#svc-indigent","Open all year")]
+def fx_card(k,c):
+    img,t,what,who,cta,href,posted=c
+    ext=' target="_blank" rel="noopener"' if href.startswith("http") else ""
+    return f'''<article class="fx-card{" is-open" if k==0 else ""}" style="background-image:url(assets/{img})">
+    <h3><button type="button" aria-expanded="{"true" if k==0 else "false"}" aria-controls="fx-{k}">{t}</button></h3>
+    <div class="fx-body" id="fx-{k}"><dl><dt>What's happening?</dt><dd>{what}</dd><dt>Who's it for?</dt><dd>{who}</dd></dl>
+      <a class="btn sun" href="{href}"{ext}>{cta}</a></div>
+    <p class="fx-posted">{posted}</p></article>'''
+HAPPENING = '''<section class="block tight happening" aria-labelledby="fx-h"><div class="wrap">
+  <div class="hd"><h2 id="fx-h">What's happening in Tswaing</h2><a href="news.html">All news →</a></div>
+  <div class="fx">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>
+</div></section>'''
+FX_JS = '''<script>{
+const fx=document.querySelector(".fx"), cards=[...fx.querySelectorAll(".fx-card")];
+const wide=matchMedia("(min-width:761px)"), hover=matchMedia("(hover:hover)");
+const open=c=>cards.forEach(x=>{const on=x===c;x.classList.toggle("is-open",on);x.querySelector("button").setAttribute("aria-expanded",on);});
+const sync=()=>{ if(!wide.matches) cards.forEach(x=>x.querySelector("button").setAttribute("aria-expanded","true")); else open(fx.querySelector(".is-open")||cards[0]); };
+cards.forEach(c=>{
+  c.querySelector("button").addEventListener("click",()=>wide.matches&&open(c));
+  c.addEventListener("mouseenter",()=>wide.matches&&hover.matches&&open(c));
+  c.addEventListener("focusin",()=>wide.matches&&open(c));
+});
+wide.addEventListener("change",sync); sync();
+}</script>'''
+
 # ---------- HOME ----------
 tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
          ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
@@ -136,6 +175,7 @@ home = f'''<section class="hero compact"><div class="wrap">
     <li id="office-status"><span class="lbl">Municipal offices</span><b>…</b><a href="contact.html#visit">Hours &amp; address</a></li>
   </ul>
 </div></div></section>
+{HAPPENING}
 <section class="block tight textured"><div class="wrap dash">
   <div>
     <div class="hd"><h2>Services</h2><a href="services.html">All services →</a></div>
@@ -164,7 +204,7 @@ const d=sa.getDay(), nextDay=(d===5&&mins>=990)||d===6||d===0?"Monday":"tomorrow
 os.querySelector("b").textContent=open?"Open until 16:30":(wk&&mins<450?"Opens today at 07:30":`Closed, opens ${nextDay} 07:30`);
 document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
 }</script>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+FX_JS)
 
 # ---------- DOCUMENTS ----------
 docs = head("Documents &amp; notices","Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.") + '''

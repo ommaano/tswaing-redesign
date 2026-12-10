@@ -565,3 +565,53 @@ mark{background:#ffe2c6;color:inherit;border-radius:3px;padding:0 1px}
 fieldset{min-width:0}
 @media (max-width:760px){.today.raised{margin-top:-52px}.hero.compact .wrap{padding-bottom:90px}}
 .kind input{width:1px!important;height:1px;left:8px;top:8px;margin:0}
+
+/* ===== v6: "What's happening" expanding photo cards (idea from nyc.gov) ===== */
+.happening{padding-bottom:8px}
+.fx{display:flex;gap:16px;height:380px}
+.fx-card{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px 26px 24px;border-radius:24px;overflow:hidden;
+  background:#1d0f05 center/cover no-repeat;color:#fff;box-shadow:var(--sh-2);transition:flex-grow .45s cubic-bezier(.2,.7,.2,1)}
+.fx-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,15,5,.55),rgba(29,15,5,.35) 45%,rgba(29,15,5,.8));transition:background .45s}
+.fx-card.is-open{flex-grow:2.6}
+.fx-card.is-open::before{background:linear-gradient(100deg,rgba(20,8,2,.94) 35%,rgba(94,34,19,.72))}
+.fx-card>*{position:relative}
+.fx-card h3{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.1vw,30px);line-height:1.15;letter-spacing:.005em}
+.fx-card h3 button{all:unset;cursor:pointer;display:block}
+.fx-card h3 button::after{content:"";position:absolute;inset:0}           /* whole card is the target */
+.fx-card h3 button:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:6px}
+.fx-body{display:none;z-index:1;margin-top:18px;max-width:440px}
+.fx-card.is-open .fx-body{display:block;animation:fxin .4s ease both}
+.fx-body dl{margin:0 0 20px}
+.fx-body dt{font-weight:700;font-size:15px;opacity:.85;margin-top:14px}
+.fx-body dd{margin:4px 0 0;font-size:17px;font-weight:600;line-height:1.45}
+.fx-body .btn{border-radius:999px;padding:13px 24px}
+.fx-posted{margin:26px 0 0;font-size:16px;line-height:1.5}
+.fx-card.is-open .fx-posted{margin-top:auto}
+@keyframes fxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fx-card,.fx-card::before{transition:none}.fx-card.is-open .fx-body{animation:none}}
+@media (max-width:760px){
+  .fx{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:none}
+  .fx::-webkit-scrollbar{display:none}
+  .fx-card{flex:0 0 84%;min-height:400px;scroll-snap-align:center;padding:22px}
+  .fx-card::before{background:linear-gradient(180deg,rgba(20,8,2,.9) 40%,rgba(94,34,19,.7))}
+  .fx-card h3 button{cursor:default}
+  .fx-body{display:block}
+  .fx-card .fx-posted{margin-top:auto}
+}
+/* v6 fixes */
+.happening .hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.happening .hd h2{margin:0}
+.happening .hd a{font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.fx{height:400px}
+.fx-card{padding:24px 24px 22px}
+.fx-card h3{font-size:clamp(20px,1.7vw,25px);overflow-wrap:break-word;hyphens:auto}
+.fx-card.is-open h3{font-size:clamp(22px,2.1vw,30px)}
+.fx-body{margin-top:12px}
+.fx-body dl{margin-bottom:16px}
+.fx-body dt{margin-top:10px;font-size:14px}
+.fx-body dd{font-size:16px}
+.fx-body .btn{padding:11px 22px}
+.fx-card.is-open .fx-posted{margin-top:auto;padding-top:12px}
+@media (max-width:760px){.fx{height:auto}.fx-card{min-height:0}.fx-card h3{font-size:22px}}
+.happening h2{font-family:var(--serif);font-weight:600;color:var(--maroon);font-size:22px;letter-spacing:.01em}
+.fx-card h3{hyphens:manual}
