@@ -158,7 +158,7 @@ wide.addEventListener("change",sync); sync();
 tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
          ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
          ("services.html#svc-tenders","doc","Tenders"),("services.html#svc-vacancies","case","Jobs &amp; internships")]
-home = f'''<section class="hero compact"><div class="wrap">
+home = f'''<section class="hero compact"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
   <span class="hello">Dumelang · Welcome · Welkom</span>
   <h1>Serving Delareyville, Ottosdal, Sanieshof and surrounding villages</h1>
   <p class="lead">Find a service, report a fault, or download notices, the budget and tariffs.</p>

@@ -615,3 +615,9 @@ fieldset{min-width:0}
 @media (max-width:760px){.fx{height:auto}.fx-card{min-height:0}.fx-card h3{font-size:22px}}
 .happening h2{font-family:var(--serif);font-weight:600;color:var(--maroon);font-size:22px;letter-spacing:.01em}
 .fx-card h3{hyphens:manual}
+
+/* v7: crater back as the hero photo */
+.hero{background:#203a2f url(assets/crater.jpg) center 55%/cover}
+.photo-credit{position:absolute;top:12px;right:16px;z-index:2;margin:0;font-size:12.5px;color:rgba(255,255,255,.82);background:rgba(20,8,2,.45);padding:4px 10px;border-radius:999px}
+@media (max-width:760px){.photo-credit{top:auto;bottom:66px;right:12px;font-size:11.5px}}
+@media (max-width:760px){.photo-credit{position:relative;top:auto;bottom:auto;right:auto;display:block;width:fit-content;margin:10px 12px -6px auto;font-size:11px}}
