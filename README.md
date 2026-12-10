@@ -7,12 +7,13 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | Page | What it does |
 |---|---|
 | `index.html` | Search, a "Today in Tswaing" status strip, service tiles, latest notices, open tenders, report-a-problem box |
-| `services.html` | All services named as tasks, with a filter box |
+| `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents |
 | `documents.html` | Every public document with search, category and year filters, and pages of 8 (5 on phones) |
-| `council.html` | Council leadership and departments |
+| `council.html` | Tabs: leadership, departments, the 15 wards, and the yearly IDP and budget cycle |
 | `news.html` | Dated news stories |
 | `about.html` | About the municipality |
-| `contact.html` | Tabs: report a fault, track my report, directory, visit us, get notices |
+| `contact.html` | Tabs: report a fault (picture picker), track my report, common questions, directory, visit us, get notices |
+| `search.html` | Searches services, documents, common questions and pages at once |
 
 ## How it's built
 
@@ -21,6 +22,7 @@ Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it
 - `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
 - `styles.css` holds all styling; the colours come from the municipal crest.
 - `docs.js` lists the documents. Each links to the file on the live site.
+- `services.js` holds every service's summary, requirements, steps and contact point.
 - `assets/` holds the crest and photos, taken from the current site.
 
 To view it, open `index.html` in a browser, or serve the folder:
