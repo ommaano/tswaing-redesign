@@ -67,6 +67,8 @@ ICON = {
  "people":'<path d="M9 3.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v1h-13zM17.2 5.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM16.7 13.4c2.7 0 4.8 2.3 4.8 5.2V21h-4.4v-1a8 8 0 0 0-2.3-5.8 4.6 4.6 0 0 1 1.9-.8z"/>',
  "civic": CIVIC,
  "track":'<path d="M9 2h6a1 1 0 0 1 1 1v2.5H8V3a1 1 0 0 1 1-1zM5.5 4H7v3h10V4h1.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4zM7.6 13.6l1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z"/>',
+ "pin":'<path d="M12 1.8a7.3 7.3 0 0 1 7.3 7.3c0 5.4-7.3 13.1-7.3 13.1S4.7 14.5 4.7 9.1A7.3 7.3 0 0 1 12 1.8zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+ "chev":'<path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
 PORTRAIT_SVG = '<svg viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="39" r="17"/><path d="M8 100c0-22 14-35 32-35s32 13 32 35z"/></svg>'
@@ -194,7 +196,7 @@ def page(fname, title, current, body, scripts=""):
   <div class="row">
     <div><b style="color:#fff">Tswaing Local Municipality</b><br>Cnr General Delarey &amp; Government St, Delareyville, 2770<br>Tel <a href="tel:0539480900">053 948 0900</a> · Fax 053 948 1500 · Mon–Fri 07:30–16:30</div>
     <ul>
-      <li><a href="about.html">About Tswaing</a></li><li><a href="contact.html#questions">Common questions</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
+      <li><a href="about.html">About Tswaing</a></li><li><a href="events.html">Events</a></li><li><a href="contact.html#questions">Common questions</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
       <li><a href="documents.html?cat=IDP%20%26%20performance">IDP &amp; reports</a></li><li><a href="#">MFMA s75 documents</a></li><li><a href="#">PAIA manual</a></li>
       <li><a href="http://www.nwpg.gov.za">NW Provincial Government</a></li><li><a href="http://www.salga.org.za/">SALGA</a></li>
       <li><a href="https://www.facebook.com/tswainglocal.municipality">Facebook</a></li>
@@ -253,6 +255,43 @@ cards.forEach(c=>{
   c.addEventListener("focusin",()=>wide.matches&&open(c));
 });
 wide.addEventListener("change",sync); sync();
+}</script>'''
+
+# Upcoming events: a row of cards you page through (home), and the full list (events.html).
+# Example events for the concept; past ones hide themselves.
+EVENTS = [
+ ("clean-up","Day of Reconciliation clean&#8209;up","Join your neighbours to clean up the taxi rank and main street. Gloves and bags are provided.","2026-12-16","08:00","12:00","Ottosdal taxi rank","Free"),
+ ("reading-club","Holiday reading club","Stories, crafts and a reading challenge for children aged 6 to 12 during the school holidays.","2026-12-17","10:00","12:00","Delareyville Public Library","Free"),
+ ("road-safety","Festive season road safety stop","Traffic officers check tyres, lights and licences before the holiday trips home. Free eye tests for drivers.","2026-12-19","09:00","13:00","N14 entrance, Delareyville","Free"),
+ ("indigent","Indigent register drive","Apply for free basic services on the spot. Bring your ID, proof of income and your municipal account.","2027-01-14","09:00","15:00","Sanieshof Community Hall","Bring your ID"),
+ ("smme","Supplier day: register on the CSD","Supply Chain and LED help small businesses register on the Central Supplier Database and read a bid.","2027-01-20","10:00","14:00","Ottosdal Community Hall","Free"),
+ ("council","Ordinary Council meeting","Council considers the mid-year budget and performance assessment. Members of the public may watch from the gallery.","2027-01-28","10:00","13:00","Council Chamber, Delareyville","Open to the public")]
+import datetime as _dt
+def _when(d,a,b):
+    x=_dt.date.fromisoformat(d); return f'{x.strftime("%A")} {x.day} {x.strftime("%B")}, {a} to {b}'
+def ev_card(e, page=False):
+    k,t,d,date,a,b,place,tag=e
+    href = f'events.html#ev-{k}'
+    title = f'<h3>{t}</h3>' if page else f'<h3><a href="{href}">{t}{svg("chev","chev")}</a></h3>'
+    extra = (f'<button type="button" class="btn ghost ics" data-k="{k}">{svg("calendar","bi")} Add to calendar</button>') if page else ''
+    return (f'<article class="ev" id="ev-{k}" data-date="{date}">{title}<p class="ev-d">{d}</p>'
+            f'<ul class="ev-m"><li>{svg("calendar","mi")}{_when(date,a,b)}</li><li>{svg("pin","mi")}{place}</li></ul>'
+            f'<span class="ev-tag">{tag}</span>{extra}</article>')
+EVENTS_HOME = '''<section class="block tight events-row" aria-labelledby="ev-h"><div class="wrap">
+  <div class="hd"><h2 id="ev-h">Upcoming events</h2><a href="events.html">View all events →</a></div>
+  <div class="ev-track" id="ev-track" tabindex="0" aria-label="Upcoming events, scroll sideways">''' + "".join(ev_card(e) for e in EVENTS) + '''</div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="ev-prev" aria-label="Previous events">←</button><span id="ev-count" aria-live="polite"></span><button type="button" class="ev-btn" id="ev-next" aria-label="Next events">→</button></div>
+</div></section>'''
+EV_HIDE_PAST = '''const evToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
+document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});'''
+EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + '''
+const tr=document.getElementById("ev-track"),cards=()=>[...tr.querySelectorAll(".ev")],cnt=document.getElementById("ev-count"),pv=document.getElementById("ev-prev"),nx=document.getElementById("ev-next");
+const step=()=>{const c=cards();return c.length>1?c[1].offsetLeft-c[0].offsetLeft:tr.clientWidth;};
+const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLeft/s),vis=Math.max(1,Math.floor((tr.clientWidth+16)/s)),last=Math.min(n,first+vis);
+  cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):"No upcoming events";pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
+pv.addEventListener("click",()=>tr.scrollBy({left:-step()*Math.max(1,Math.floor((tr.clientWidth+16)/step())),behavior:"smooth"}));
+nx.addEventListener("click",()=>tr.scrollBy({left:step()*Math.max(1,Math.floor((tr.clientWidth+16)/step())),behavior:"smooth"}));
+tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();
 }</script>'''
 
 # "Today in Tswaing" panel: pick any date to see refuse, office and outage status (public holidays included).
@@ -346,6 +385,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
   </section>
 </div>{SKYLINE}</section>
 {HAPPENING}
+{EVENTS_HOME}
 <section class="block tight textured"><div class="wrap dash">
   <div>
     <div class="hd"><h2>Services</h2><a href="services.html">All services →</a></div>
@@ -368,7 +408,24 @@ document.getElementById("latest").innerHTML=DOCS.filter(d=>d.featured).slice(0,5
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
 }</script>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+DAY_JS+FX_JS)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+DAY_JS+FX_JS+EVENTS_JS)
+
+# ---------- EVENTS ----------
+events_pg = head("Events","Upcoming events","Community events, public meetings and Council sittings across Tswaing. Add any of them to your phone's calendar.") + '''
+<section class="block tight textured"><div class="wrap">
+  <div class="ev-grid">''' + "".join(ev_card(e, True) for e in EVENTS) + '''</div>
+  <p class="fine">These events are examples to show the layout. The live page lists the municipality's real events.</p>
+</div></section>'''
+EV_DATA = json.dumps({k:{"t":t,"d":d,"date":date,"a":a,"b":b,"p":place} for k,t,d,date,a,b,place,tag in EVENTS})
+events_js = '''<script>{''' + EV_HIDE_PAST + '''
+const EV=''' + EV_DATA + ''';
+const z=(d,t)=>{const [h,m]=t.split(":").map(Number);const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),h-2,m));return x.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";};
+document.querySelectorAll(".ics").forEach(b=>b.addEventListener("click",()=>{const e=EV[b.dataset.k];
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tswaing LM//Events//EN","BEGIN:VEVENT","UID:"+b.dataset.k+"@tswaing.gov.za","DTSTAMP:"+z(e.date,e.a),"DTSTART:"+z(e.date,e.a),"DTEND:"+z(e.date,e.b),"SUMMARY:"+e.t,"LOCATION:"+e.p,"DESCRIPTION:"+e.d,"END:VEVENT","END:VCALENDAR"].join("\\r\\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=b.dataset.k+".ics";a.click();}));
+if(!document.querySelector(".ev"))document.querySelector(".ev-grid").outerHTML='<p class="empty">No upcoming events. Check back soon.</p>';
+}</script>'''
+page("events.html","Events | Tswaing Local Municipality","events.html",events_pg,events_js)
 
 # ---------- DOCUMENTS ----------
 docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices</span>','<span id="doc-lead">Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</span>') + '''
@@ -746,6 +803,7 @@ PAGES = [("Report a problem","report.html","report fault complaint outage power 
          ("The year in Council: IDP and budget cycle","council.html#year","IDP budget public participation SDBIP annual report oversight"),
          ("About Tswaing","about.html","about history population towns Delareyville Ottosdal Sanieshof"),
          ("News","news.html","news updates"),
+         ("Upcoming events","events.html","events calendar meeting clean-up library council sitting workshop"),
          ("Visit the head office","contact.html#visit","address hours map visit office"),
          ("Get notices by SMS or email","contact.html#subscribe","sms email alerts subscribe")]
 search = head("Search","Search the website","Services, documents, pages and answers to common questions, all in one place.") + '''
