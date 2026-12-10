@@ -10,6 +10,17 @@ _DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
 _counts = {}
 for _c in re.findall(r'c:"([^"]+)"', _DOCS_JS): _counts[_c] = _counts.get(_c, 0) + 1
 DOC_CATS = sorted(_counts)
+_enc = lambda c: c.replace("&","%26").replace(" ","%20")
+DROPDOWNS = {
+ "documents.html": ("dd-docs",
+   [("documents.html","All documents",sum(_counts.values()),' data-cat=""',False)] +
+   [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
+ "council.html": ("dd-council", [
+   ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
+   ("council.html#departments","Departments","How the administration is organised",' data-hash="departments"',False),
+   ("council.html#wards","Wards","The 15 wards and their councillors",' data-hash="wards"',False),
+   ("council.html#year","The year in Council","Budget, IDP and when to have your say",' data-hash="year"',False)]),
+}
 
 # Flat solid glyphs (24x24, currentColor). Cut-outs use fill-rule evenodd so they work on any background.
 STROKE = '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{}</g>'
@@ -50,15 +61,22 @@ SKYLINE = f'''<svg class="skyline" viewBox="0 0 1440 120" preserveAspectRatio="x
 </svg>'''
 
 MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
-const dd=document.querySelector(".has-dd"),db=dd.querySelector(".dd-btn"),hov=matchMedia("(hover:hover) and (min-width:1021px)");let t;
-const setDD=o=>{clearTimeout(t);dd.classList.toggle("open",o);db.setAttribute("aria-expanded",o);};
-let hT=0;db.addEventListener("click",()=>setDD(Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true"));
-dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(true);}});
-dd.addEventListener("mouseleave",()=>{if(hov.matches)t=setTimeout(()=>setDD(false),180);});
-document.addEventListener("click",e=>{if(!dd.contains(e.target))setDD(false);});
-dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(false);db.focus();}});
-dd.addEventListener("focusout",e=>{if(!dd.contains(e.relatedTarget))setDD(false);});
-window.closeDD=()=>setDD(false);
+const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
+const closeNav=()=>{nv.classList.remove("open");mb.setAttribute("aria-expanded","false");};
+const setDD=(dd,o)=>{clearTimeout(dd._t);dd.classList.toggle("open",o);dd.querySelector(".dd-btn").setAttribute("aria-expanded",o);if(o)dds.forEach(x=>x!==dd&&setDD(x,false));};
+dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
+  db.addEventListener("click",()=>setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true"));
+  dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(dd,true);}});
+  dd.addEventListener("mouseleave",()=>{if(hov.matches)dd._t=setTimeout(()=>setDD(dd,false),180);});
+  dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(dd,false);db.focus();}});
+  dd.addEventListener("focusout",e=>{if(!dd.contains(e.relatedTarget))setDD(dd,false);});
+  dd.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{setDD(dd,false);closeNav();if(a.getAttribute("href").split("#")[0]===(location.pathname.split("/").pop()||"index.html"))scrollTo({top:0});}));});
+document.addEventListener("click",e=>dds.forEach(dd=>{if(!dd.contains(e.target))setDD(dd,false);}));
+window.closeDD=()=>dds.forEach(dd=>setDD(dd,false));
+/* same-page section links (e.g. Council tabs): mark the one showing */
+const here=location.pathname.split("/").pop()||"index.html",secLinks=[...document.querySelectorAll(".dd a[data-hash]")].filter(a=>a.getAttribute("href").split("#")[0]===here);
+const syncSec=()=>{const h=location.hash.slice(1)||(secLinks[0]&&secLinks[0].dataset.hash);secLinks.forEach(a=>a.dataset.hash===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));};
+if(secLinks.length){syncSec();addEventListener("hashchange",syncSec);document.addEventListener("click",e=>{if(e.target.closest("[role=tab]"))setTimeout(syncSec);});}
 }</script>'''
 ESC_JS = 'const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]));'
 # Tabs: each tab button carries data-hash; the matching #hash opens it.
@@ -78,14 +96,17 @@ def panel(h, body, first=False):
 
 def page(fname, title, current, body, scripts=""):
     def item(h,l):
-        if h != "documents.html":
+        if h not in DROPDOWNS:
             return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
-        links = [("documents.html","All documents",sum(_counts.values()))] + [("documents.html?cat="+c.replace("&","%26").replace(" ","%20"),c.replace("&","&amp;"),_counts[c]) for c in DOC_CATS]
-        lis = "".join(f'<li{" class=\"sep\"" if l=="Tenders" else ""}><a href="{u}" data-cat="{"" if k==0 else DOC_CATS[k-1].replace("&","&amp;")}">{l} <span class="n">{n}</span></a></li>' for k,(u,l,n) in enumerate(links))
+        did, links = DROPDOWNS[h]
+        def li(u, label, extra, attrs, sep):
+            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
+            return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}>{inner}</a></li>'
+        lis = "".join(li(*x) for x in links)
         cur = ' data-current="true"' if h==current else ""
-        return (f'<li class="has-dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-docs"{cur}>{l}'
+        return (f'<li class="has-dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="{did}"{cur}>{l}'
                 f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-                f'<ul class="dd" id="dd-docs">{lis}</ul></li>')
+                f'<ul class="dd" id="{did}">{lis}</ul></li>')
     nav = "".join(item(h,l) for h,l in NAV)
     html = f'''<!DOCTYPE html>
 <html lang="en">
