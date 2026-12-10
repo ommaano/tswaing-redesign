@@ -671,7 +671,7 @@ about = head("About","About Tswaing","A Category B municipality in the Ngaka Mod
     <div class="towns"><span class="pill">Delareyville (head office)</span><span class="pill">Ottosdal</span><span class="pill">Sanieshof</span><span class="pill g">Agisanang</span><span class="pill g">Letsopa</span><span class="pill g">Geysdorp</span></div>
     <p class="fine">Population figures will be updated from Census 2022.</p>
   </div>
-  <figure class="photo-stack"><img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy"><img class="back" src="assets/offices.jpg" alt="" loading="lazy"></figure>
+  <figure class="photo-stack"><img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy"><img class="back" src="assets/offices.jpg" alt="Tswaing municipal offices in Delareyville" loading="lazy"></figure>
 </div></section>'''
 page("about.html","About | Tswaing Local Municipality","about.html",about)
 
