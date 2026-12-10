@@ -15,7 +15,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | `about.html` | About the municipality |
 | `report.html` | Report a problem (picture picker) and Track my report, picked from the Report dropdown, with Previous / Next links. No tab bar |
 | `contact.html` | One section at a time (visit us, common questions, get notices), picked from the Contact dropdown, with Previous / Next links |
-| `vacancies.html` | Open posts (three example listings), how to apply, a warning about job scams, and past adverts. Linked from the Documents dropdown, the home tiles and the Services page |
+| `vacancies.html` | Open posts (three example listings), how to apply, a warning about job scams, and past adverts. In the main menu, and linked from the home tiles and the Services page |
 | `search.html` | Searches services, documents, common questions and pages at once |
 
 ## How it's built

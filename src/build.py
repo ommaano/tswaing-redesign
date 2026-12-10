@@ -3,7 +3,7 @@ import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),
+NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),("vacancies.html","Vacancies"),
        ("news.html","News"),("contact.html","Contact")]
 # The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
 _DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
@@ -14,8 +14,7 @@ _enc = lambda c: c.replace("&","%26").replace(" ","%20")
 DROPDOWNS = {
  "documents.html": ("dd-docs",
    [("documents.html","All documents",sum(_counts.values()),' data-cat=""',False)] +
-   [("vacancies.html","Vacancies","→","",False) if c=="Vacancies" else
-    ("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
+   [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
  "services.html": ("dd-services", [
    ("services.html#report","Report a problem","Power, streetlights, potholes, refuse, leaks",' data-anchor="report"',False,"megaphone"),
    ("services.html#pay","Accounts &amp; payments","Tariffs, billing, indigent support, clearance",' data-anchor="pay"',False,"card"),
