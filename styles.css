@@ -884,9 +884,9 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 .bids .ft,.placeholder-doc .ft{flex:none;width:38px;height:44px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#b23b2a}
 @media(min-width:1021px) and (max-width:1279px){nav.main a,.dd-btn{padding-left:8px;padding-right:8px;font-size:15px}.dd-btn{padding-right:6px;gap:2px}.dd-btn svg{width:14px}nav.main>ul{gap:0;margin-left:-8px}}
 /* v23: upcoming events */
-.events-row .hd,.notices-row .hd,.popular-row .hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
-.events-row .hd h2,.notices-row .hd h2,.popular-row .hd h2{margin:0;font-family:var(--serif);font-weight:600;color:var(--maroon);font-size:22px;letter-spacing:.01em}
-.events-row .hd a,.notices-row .hd a,.popular-row .hd a{font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.events-row .hd,.notices-row .hd,.popular-row .hd,.news-row .hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.events-row .hd h2,.notices-row .hd h2,.popular-row .hd h2,.news-row .hd h2{margin:0;font-family:var(--serif);font-weight:600;color:var(--maroon);font-size:22px;letter-spacing:.01em}
+.events-row .hd a,.notices-row .hd a,.popular-row .hd a,.news-row .hd a{font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
 .ev-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px) / 3.25);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px;margin:0 -2px}
 .ev-track::-webkit-scrollbar{display:none}
 .ev-track:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:12px}
@@ -905,7 +905,7 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 .ev-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--maroon);cursor:pointer;display:grid;place-items:center}
 .ev-btn:not(:disabled):hover{background:var(--maroon);color:#fff;border-color:var(--maroon)}
 .ev-btn:disabled{opacity:.4;cursor:default}
-#ev-count,#nt-count{font-size:14.5px;font-weight:600;color:var(--muted);min-width:7ch;text-align:center}
+#ev-count,#nt-count,#nw-count{font-size:14.5px;font-weight:600;color:var(--muted);min-width:7ch;text-align:center}
 @media(max-width:1020px){.ev-track{grid-auto-columns:calc((100% - 16px) / 2.2)}}
 @media(max-width:640px){.ev-track{grid-auto-columns:82%}}
 .ev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -968,4 +968,16 @@ section.block.feature-row{background:#fbeee2;padding:56px 0}
 .feature-btn{border-radius:999px;padding:12px 24px;font-size:16.5px}
 .feature img{width:100%;height:100%;min-height:240px;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
 @media(max-width:760px){section.block.feature-row{padding:36px 0}.feature{grid-template-columns:1fr;gap:20px;padding:20px;border-radius:20px}.feature img{order:-1;min-height:0;height:auto;aspect-ratio:16/9}.feature h2{font-size:26px}.feature-a{margin-top:0}}
-body:has(.feature-row) .skyline.foot{background:#fbeee2}
+body:has(.news-row) .skyline.foot{background:#e9f1ef}
+/* v30: Latest news slides after the feature card */
+section.block.news-row{background:#e9f1ef;padding:52px 0 44px}
+.nw-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-bottom:8px}
+.nw-track::-webkit-scrollbar{display:none}
+.nw-track:focus-visible{outline:3px solid var(--sun);outline-offset:4px;border-radius:14px}
+.nw{scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+.nw img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;box-shadow:var(--sh-1)}
+.nw-d{display:block;font-size:14.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.nw h3{margin:0 0 20px;font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.2;color:var(--ink);letter-spacing:.005em}
+.nw-btn{border-radius:999px;padding:12px 24px;font-size:16.5px}
+@media(max-width:760px){.nw{grid-template-columns:1fr;gap:16px}.nw h3{font-size:22px}.nw-track{margin-bottom:16px}}
+.nw{position:relative}

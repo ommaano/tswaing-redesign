@@ -284,13 +284,13 @@ EVENTS_HOME = '''<section class="block tight events-row" aria-labelledby="ev-h">
 </div></section>'''
 EV_HIDE_PAST = '''const evToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
 document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});'''
-CAROUSEL_JS = '''const carousel=(p,empty)=>{const tr=document.getElementById(p+"-track");if(!tr)return;const cards=()=>[...tr.querySelectorAll(".ev")],cnt=document.getElementById(p+"-count"),pv=document.getElementById(p+"-prev"),nx=document.getElementById(p+"-next");
+CAROUSEL_JS = '''const carousel=(p,empty)=>{const tr=document.getElementById(p+"-track");if(!tr)return;const cards=()=>[...tr.children],cnt=document.getElementById(p+"-count"),pv=document.getElementById(p+"-prev"),nx=document.getElementById(p+"-next");
 const step=()=>{const c=cards();return c.length>1?c[1].offsetLeft-c[0].offsetLeft:tr.clientWidth;},page=()=>step()*Math.max(1,Math.floor((tr.clientWidth+16)/step()));
 const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLeft/s),vis=Math.max(1,Math.floor((tr.clientWidth+16)/s)),last=Math.min(n,first+vis);
   cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):empty;pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
 pv.addEventListener("click",()=>tr.scrollBy({left:-page(),behavior:"smooth"}));nx.addEventListener("click",()=>tr.scrollBy({left:page(),behavior:"smooth"}));
 tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};'''
-EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");}</script>'''
+EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");carousel("nw","No news");}</script>'''
 
 # Latest notices: the same card row as Upcoming events, built from the featured documents in docs.js.
 from urllib.parse import quote as _q
@@ -374,6 +374,17 @@ render();
 }</script>'''
 
 # ---------- HOME ----------
+# Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News).
+NEWS_SLIDES = [("news-igr.jpg","Councillors seated in the Tswaing council chamber","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
+               ("offices.jpg","Tswaing municipal offices in Delareyville","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
+               ("school.jpg","Phumelela School building","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
+NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
+  <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
+  <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
+    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}"><img src="assets/{im}" alt="{alt}" loading="lazy"><div class="nw-t"><time class="nw-d">{d}</time><h3>{t}</h3><a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a></div></article>'
+    for i,(im,alt,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
+</div></section>'''
 # Popular services: the eight things people come to the site for most, as big tap targets.
 POPULAR = [("report.html","Report an outage or fault"),("services.html#svc-collection","Refuse collection days"),
            ("services.html#svc-account","Pay or query my account"),("services.html#svc-indigent","Apply for indigent support"),
@@ -425,7 +436,8 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     </div>
     <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
   </article>
-</div></section>'''
+</div></section>
+{NEWS_HOME}'''
 page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS)
 
 # ---------- EVENTS ----------
