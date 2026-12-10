@@ -305,10 +305,11 @@ NOTICES = [dict(t=m.group(1), c=m.group(2), y=m.group(3), f=m.group(4)) for m in
 def notice_card(n):
     url = "https://tswaing.gov.za" + _q(n["f"])
     ext = n["f"].rsplit(".",1)[-1].upper()
-    return (f'<article class="ev nt"><h3><a href="{url}" target="_blank" rel="noopener">{n["t"]}{svg("chev","chev")}</a></h3>'
+    kind = {"Council & notices":"k-council","Property rates & valuation":"k-rates","Budget & finance":"k-budget"}.get(n["c"],"k-other")
+    return (f'<article class="ev nt {kind}"><div class="nt-top"><span class="nt-cat">{n["c"].replace("&","&amp;")}</span><span class="nt-yr">{n["y"]}</span></div>'
+            f'<h3><a href="{url}" target="_blank" rel="noopener">{n["t"]}<span class="sr"> ({ext}, opens in a new tab)</span></a></h3>'
             f'<p class="ev-d">{NOTICE_BLURB.get(n["t"],"")}</p>'
-            f'<ul class="ev-m"><li>{svg("calendar","mi")}Published {n["y"]}</li><li>{svg("doc","mi")}{ext} document, opens in a new tab</li></ul>'
-            f'<span class="ev-tag">{n["c"].replace("&","&amp;")}</span></article>')
+            f'<span class="nt-open" aria-hidden="true">{svg("doc","mi")}Open {ext} ↗</span></article>')
 NOTICES_HOME = '''<section class="block tight notices-row" aria-labelledby="nt-h"><div class="wrap">
   <div class="hd"><h2 id="nt-h">Latest notices</h2><a href="documents.html">View all notices →</a></div>
   <div class="ev-track" id="nt-track" tabindex="0" aria-label="Latest notices, scroll sideways">''' + "".join(notice_card(n) for n in NOTICES) + '''</div>
