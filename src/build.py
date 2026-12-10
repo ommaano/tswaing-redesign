@@ -1,11 +1,15 @@
 # Builds every page from one shared header and footer. Run: python3 src/build.py
-import json
+import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html","Home"),("services.html","Services"),("documents.html","Documents"),("documents.html?cat=Tenders","Tenders"),
-       ("documents.html?cat=Vacancies","Vacancies"),("council.html","Council"),("news.html","News"),
-       ("contact.html","Contact")]
+NAV = [("index.html","Home"),("services.html","Services"),("documents.html","Documents"),("council.html","Council"),
+       ("news.html","News"),("contact.html","Contact")]
+# The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
+_DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
+_counts = {}
+for _c in re.findall(r'c:"([^"]+)"', _DOCS_JS): _counts[_c] = _counts.get(_c, 0) + 1
+DOC_CATS = sorted(_counts)
 
 # Flat solid glyphs (24x24, currentColor). Cut-outs use fill-rule evenodd so they work on any background.
 STROKE = '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{}</g>'
@@ -45,7 +49,17 @@ SKYLINE = f'''<svg class="skyline" viewBox="0 0 1440 120" preserveAspectRatio="x
 <ellipse cx="300" cy="79" rx="27" ry="5.5"/><ellipse cx="316" cy="76" rx="14" ry="3.5"/><ellipse cx="386" cy="86" rx="16" ry="3.6"/>
 </svg>'''
 
-MENU_JS = '<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));}</script>'
+MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
+const dd=document.querySelector(".has-dd"),db=dd.querySelector(".dd-btn"),hov=matchMedia("(hover:hover) and (min-width:1021px)");let t;
+const setDD=o=>{clearTimeout(t);dd.classList.toggle("open",o);db.setAttribute("aria-expanded",o);};
+let hT=0;db.addEventListener("click",()=>setDD(Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true"));
+dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(true);}});
+dd.addEventListener("mouseleave",()=>{if(hov.matches)t=setTimeout(()=>setDD(false),180);});
+document.addEventListener("click",e=>{if(!dd.contains(e.target))setDD(false);});
+dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(false);db.focus();}});
+dd.addEventListener("focusout",e=>{if(!dd.contains(e.relatedTarget))setDD(false);});
+window.closeDD=()=>setDD(false);
+}</script>'''
 ESC_JS = 'const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]));'
 # Tabs: each tab button carries data-hash; the matching #hash opens it.
 TABS_JS = '''<script>{
@@ -63,7 +77,16 @@ def panel(h, body, first=False):
     return f'<div role="tabpanel" id="p-{h}" aria-labelledby="t-{h}"{"" if first else " hidden"}>{body}</div>'
 
 def page(fname, title, current, body, scripts=""):
-    nav = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>' for h,l in NAV)
+    def item(h,l):
+        if h != "documents.html":
+            return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
+        links = [("documents.html","All documents",sum(_counts.values()))] + [("documents.html?cat="+c.replace("&","%26").replace(" ","%20"),c.replace("&","&amp;"),_counts[c]) for c in DOC_CATS]
+        lis = "".join(f'<li{" class=\"sep\"" if l=="Tenders" else ""}><a href="{u}" data-cat="{"" if k==0 else DOC_CATS[k-1].replace("&","&amp;")}">{l} <span class="n">{n}</span></a></li>' for k,(u,l,n) in enumerate(links))
+        cur = ' data-current="true"' if h==current else ""
+        return (f'<li class="has-dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-docs"{cur}>{l}'
+                f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+                f'<ul class="dd" id="dd-docs">{lis}</ul></li>')
+    nav = "".join(item(h,l) for h,l in NAV)
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -237,15 +260,14 @@ catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filt
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
 const q=document.getElementById("dq");
 const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
-const mainLinks=[...document.querySelectorAll("nav.main a")];
+const ddLinks=[...document.querySelectorAll("#dd-docs a")];
 function setCat(v,push){
   state.cat=cats.includes(v)?v:""; state.page=1;
   catBox.querySelectorAll("a").forEach(a=>{if(a.dataset.cat===state.cat){a.setAttribute("aria-current","page");const ul=catBox;ul.scrollLeft=a.parentNode.offsetLeft-(ul.clientWidth-a.parentNode.offsetWidth)/2;}else a.removeAttribute("aria-current");});
   const [h,l]=TITLES[state.cat]||[esc(state.cat),"Documents in this category. Search or filter by year to narrow the list."];
   document.getElementById("doc-h1").innerHTML=h; document.getElementById("doc-lead").innerHTML=l;
   document.title=(state.cat||"Documents & notices")+" | Tswaing Local Municipality";
-  const navKey=state.cat==="Tenders"||state.cat==="Vacancies"?"documents.html?cat="+state.cat:"documents.html";
-  mainLinks.forEach(a=>a.getAttribute("href")===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  ddLinks.forEach(a=>a.dataset.cat===state.cat?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   if(push) history.pushState(null,"","documents.html"+(state.cat?"?cat="+encodeURIComponent(state.cat):""));
   render();
 }
@@ -260,7 +282,7 @@ function render(){
   pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
 }
 catBox.addEventListener("click",e=>{const a=e.target.closest("a");if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);});
-mainLinks.forEach(a=>{const m=a.getAttribute("href").match(/^documents\\.html(?:\\?cat=(\\w+))?$/);if(m)a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(m[1]||"",true);document.getElementById("nav").classList.remove("open");});});
+ddLinks.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);closeDD();document.getElementById("nav").classList.remove("open");document.querySelector(".menu-btn").setAttribute("aria-expanded","false");scrollTo({top:0});}));
 addEventListener("popstate",()=>setCat(new URLSearchParams(location.search).get("cat")||"",false));
 document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
 ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});

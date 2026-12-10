@@ -678,3 +678,22 @@ fieldset{min-width:0}
 }
 @media (max-width:760px){.subnav .wrap{padding:0}.subnav ul{padding:0 12px}}
 @media (min-width:761px){.subnav a{padding-left:9px;padding-right:9px}}
+
+/* v12: Documents dropdown in the main menu */
+.has-dd{position:relative}
+.dd-btn{display:flex;align-items:center;gap:4px;padding:10px 10px 10px 12px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;font-size:15.5px;color:var(--ink);cursor:pointer}
+.dd-btn svg{width:16px;height:16px;transition:transform .2s}
+.dd-btn:hover,.dd-btn[data-current],.has-dd.open .dd-btn{background:var(--sun-soft);color:var(--maroon)}
+.has-dd.open .dd-btn svg{transform:rotate(180deg)}
+nav.main .dd{display:none;position:absolute;top:calc(100% + 8px);left:-8px;z-index:50;min-width:290px;flex-direction:column;gap:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-3)}
+nav.main .dd::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}   /* keeps hover alive across the gap */
+.has-dd.open .dd{display:flex}
+nav.main .dd a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 12px;border-radius:8px;font-size:15px;font-weight:600}
+nav.main .dd a .n{font-size:12px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+nav.main .dd a:hover .n,nav.main .dd a[aria-current=page] .n{background:var(--maroon);border-color:var(--maroon);color:#fff}
+nav.main .dd li.sep{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+@media (max-width:1020px){
+  .dd-btn{width:100%;justify-content:space-between;padding:10px 12px}
+  nav.main .dd{position:static;min-width:0;box-shadow:none;border:0;border-left:3px solid var(--sun-soft);border-radius:0;margin:2px 0 6px 12px;padding:0 0 0 8px}
+  nav.main .dd::before{display:none}
+}
