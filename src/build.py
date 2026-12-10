@@ -416,19 +416,17 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
 {EVENTS_HOME}
 {POPULAR_HOME}
 {NOTICES_HOME}
-<section class="block tight"><div class="wrap dash">
-  <div>
-    <div class="hd"><h2>Open tenders</h2><a href="supply-chain.html">All →</a></div>
-    <div class="card compact"><ul class="list" id="tenderlist"></ul></div>
-  </div>
-  <div class="report-box"><b>Report a problem</b><p>Outages, potholes, streetlights, missed refuse. Not for emergencies.</p>
-    <div><a class="btn sun" href="report.html">Report</a> <a class="btn ghost light" href="report.html#track">Track my report</a></div></div>
+<section class="block feature-row" aria-labelledby="ft-h"><div class="wrap">
+  <article class="feature">
+    <div class="feature-t">
+      <h2 id="ft-h">Opportunities for you</h2>
+      <p>Jobs, EPWP work and internships, plus help for small businesses to register as suppliers and bid for municipal work.</p>
+      <div class="feature-a"><a class="btn sun feature-btn" href="vacancies.html">See jobs</a><a class="feature-l" href="supply-chain.html#register">Register as a supplier →</a></div>
+    </div>
+    <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
+  </article>
 </div></section>'''
-home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
-const cap=s=>s[0].toUpperCase()+s.slice(1);
-document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
-}</script>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+DAY_JS+FX_JS+EVENTS_JS)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS)
 
 # ---------- EVENTS ----------
 events_pg = head("Events","Upcoming events","Community events, public meetings and Council sittings across Tswaing. Add any of them to your phone's calendar.") + '''
