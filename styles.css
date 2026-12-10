@@ -652,3 +652,29 @@ fieldset{min-width:0}
 .kind .ic{margin:0 auto;width:36px;height:36px;border-radius:0}
 .kind .ic svg{width:28px;height:28px}
 .kind:has(input:checked) .ic{background:none;color:var(--maroon)}
+
+/* v11: documents sub-navigation (replaces the category sidebar) */
+.subnav{background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--sh-1);position:relative;z-index:2}
+.subnav ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+.subnav ul::-webkit-scrollbar{display:none}
+.subnav li{flex:none}
+.subnav li:nth-last-child(2){margin-left:auto;padding-left:14px;border-left:1px solid var(--line)}  /* Tenders + Vacancies sit apart */
+.subnav a{display:flex;align-items:center;gap:7px;padding:15px 12px 13px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.subnav a:hover{color:var(--maroon);border-bottom-color:var(--sun-2)}
+.subnav a[aria-current=page]{color:var(--maroon);border-bottom-color:var(--maroon)}
+.subnav .n{font-size:12px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:1px 7px;line-height:1.4}
+.subnav a[aria-current=page] .n{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.libsearch select{min-width:130px}
+@media (max-width:760px){
+  .subnav li:nth-last-child(2){margin-left:0}
+  .subnav a{padding:13px 10px 11px;font-size:14.5px}
+  .libsearch{flex-wrap:wrap}.libsearch input{flex:1 1 100%}.libsearch select{flex:1;min-width:0;padding:10px 12px}
+}
+.subnav ul{scroll-behavior:auto}
+@media (min-width:761px){
+  .subnav a{padding:15px 10px 13px;font-size:14.5px;gap:6px}
+  .subnav .n{display:none}
+  .subnav a[aria-current=page] .n{display:inline}
+}
+@media (max-width:760px){.subnav .wrap{padding:0}.subnav ul{padding:0 12px}}
+@media (min-width:761px){.subnav a{padding-left:9px;padding-right:9px}}
