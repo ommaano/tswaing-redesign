@@ -621,3 +621,9 @@ fieldset{min-width:0}
 .photo-credit{position:absolute;top:12px;right:16px;z-index:2;margin:0;font-size:12.5px;color:rgba(255,255,255,.82);background:rgba(20,8,2,.45);padding:4px 10px;border-radius:999px}
 @media (max-width:760px){.photo-credit{top:auto;bottom:66px;right:12px;font-size:11.5px}}
 @media (max-width:760px){.photo-credit{position:relative;top:auto;bottom:auto;right:auto;display:block;width:fit-content;margin:10px 12px -6px auto;font-size:11px}}
+/* v7b: let the crater's own colours show; dark only behind the text */
+.hero{background:#2f4a2a url(assets/crater.jpg) center 45%/cover}
+.hero::before{background:linear-gradient(100deg,rgba(18,10,4,.88) 0%,rgba(30,18,8,.72) 38%,rgba(30,18,8,.2) 68%,rgba(0,0,0,0) 100%)}
+.hero::after{background:none}
+@media (max-width:760px){.hero::before{background:linear-gradient(180deg,rgba(18,10,4,.55),rgba(18,10,4,.8) 60%,rgba(18,10,4,.7))}}
+@media (min-width:761px){.hero{background-position:0% 50%}}
