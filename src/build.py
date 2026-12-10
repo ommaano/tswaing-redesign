@@ -1,4 +1,5 @@
 # Builds every page from one shared header and footer. Run: python3 src/build.py
+import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -13,11 +14,45 @@ ICON = {
  "home":'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
  "doc":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
  "case":'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+ "lamp":'<path d="M6 22V6a3 3 0 0 1 3-3h8"/><path d="M14 3h6l-1 4h-4z"/><path d="M4 22h4"/>',
+ "road":'<path d="M8 3 4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/>',
+ "drop":'<path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/>',
+ "bin":'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+ "chat":'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.1A8 8 0 1 1 21 12z"/>',
+ "search":'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
 }
-def ic(n): return f'<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICON[n]}</svg></span>'
+def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON[n]}</svg></span>'
+def ic(n): return svg(n)
 
-MENU_JS = '<script>const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));</script>'
-ESC_JS = 'const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]));'
+# Landscape silhouette drawn from the crest: rolling hills, a koppie, acacia trees and a farm windmill.
+blades = "".join(f'<line x1="1180" y1="50" x2="{1180+15*__import__("math").cos(a*0.5236):.1f}" y2="{50+15*__import__("math").sin(a*0.5236):.1f}"/>' for a in range(12))
+SKYLINE = f'''<svg class="skyline" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<path class="l1" d="M0 72C180 42 320 62 480 52S760 30 900 56s300-16 540 6v58H0z"/>
+<path class="l2" d="M0 90c140-20 260-6 420-12 140-6 220-28 340-16s220 8 340 16c140 10 240-2 340 4v38H0z"/>
+<path class="l2" d="M1236 103c8-18 22-24 34-17 8-12 24-14 32-4 10-4 22 4 26 21z"/>
+<path d="M0 104c200-6 400 4 620-2 200-6 380 2 580-2 120-2 200 2 240 0v20H0z"/>
+<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M1170 103 1180 52 1190 103M1173 88h14M1175 74h10"/>{blades}<circle cx="1180" cy="50" r="15" stroke-width="1.6"/></g>
+<path d="M1180 48h26l4-6v14l-4-6h-26z"/>
+<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M300 104v-17l-6-6M300 87l7-6M300 93l-9-5"/><path d="M386 104v-12l-4-4M386 92l5-4"/></g>
+<ellipse cx="300" cy="79" rx="27" ry="5.5"/><ellipse cx="316" cy="76" rx="14" ry="3.5"/><ellipse cx="386" cy="86" rx="16" ry="3.6"/>
+</svg>'''
+
+MENU_JS = '<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));}</script>'
+ESC_JS = 'const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]));'
+# Tabs: each tab button carries data-hash; the matching #hash opens it.
+TABS_JS = '''<script>{
+const tabs=[...document.querySelectorAll('[role=tab]')];
+window.showTab=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});};
+tabs.forEach((t,i)=>{t.addEventListener("click",()=>{showTab(t);history.replaceState(null,"","#"+t.dataset.hash);});
+  t.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click();}});});
+const fromHash=()=>{const t=tabs.find(x=>"#"+x.dataset.hash===location.hash);if(t)showTab(t);};fromHash();addEventListener("hashchange",fromHash);
+}</script>'''
+
+def tablist(items):
+    b = "".join(f'<button role="tab" id="t-{h}" data-hash="{h}" aria-controls="p-{h}" aria-selected="{"true" if i==0 else "false"}"{"" if i==0 else " tabindex=\"-1\""}>{l}</button>' for i,(h,l) in enumerate(items))
+    return f'<div class="tabs" role="tablist">{b}</div>'
+def panel(h, body, first=False):
+    return f'<div role="tabpanel" id="p-{h}" aria-labelledby="t-{h}"{"" if first else " hidden"}>{body}</div>'
 
 def page(fname, title, current, body, scripts=""):
     nav = "".join(f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>' for h,l in NAV)
@@ -27,7 +62,7 @@ def page(fname, title, current, body, scripts=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="claude:search" content="Redesign concept for a South African local municipality website, shown to the client for review. Visitors can browse services, search and filter public documents, see a daily status strip, report a fault and track it, and view council and contact pages. Earthy maroon, orange and green civic design that works on phones.">
+<meta name="claude:search" content="Redesign concept for a South African local municipality website, shown to the client for review. Visitors search the whole site, open service guides with requirements and steps, filter public documents, see a daily status strip, report and track faults, and browse council tabs and FAQs. Earthy maroon, orange and green civic design with a landscape silhouette, built for phones.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
@@ -46,17 +81,19 @@ def page(fname, title, current, body, scripts=""):
 </div></div>
 <header class="site"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Mmasepala wa Tswaing · North West</small></span></a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="main" id="nav" aria-label="Main"><ul>{nav}</ul></nav>
+  <a class="search-link{" on" if current=="search.html" else ""}" href="search.html" aria-label="Search the website">{svg("search","si")}</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
 <main id="main">
 {body}
 </main>
+{SKYLINE.replace('class="skyline"','class="skyline foot"')}
 <footer class="site slim"><div class="wrap">
   <div class="row">
     <div><b style="color:#fff">Tswaing Local Municipality</b><br>Cnr General Delarey &amp; Government St, Delareyville, 2770<br>Tel <a href="tel:0539480900">053 948 0900</a> · Fax 053 948 1500 · Mon–Fri 07:30–16:30</div>
     <ul>
-      <li><a href="about.html">About Tswaing</a></li><li><a href="contact.html">Report a fault</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
+      <li><a href="about.html">About Tswaing</a></li><li><a href="contact.html#questions">Common questions</a></li><li><a href="documents.html?cat=Budget%20%26%20finance">Budget &amp; finance</a></li>
       <li><a href="documents.html?cat=IDP%20%26%20performance">IDP &amp; reports</a></li><li><a href="#">MFMA s75 documents</a></li><li><a href="#">PAIA manual</a></li>
       <li><a href="http://www.nwpg.gov.za">NW Provincial Government</a></li><li><a href="http://www.salga.org.za/">SALGA</a></li>
       <li><a href="https://www.facebook.com/tswainglocal.municipality">Facebook</a></li>
@@ -74,32 +111,34 @@ def page(fname, title, current, body, scripts=""):
 def head(crumb, h1, lead):
     return f'''<section class="pagehead slim"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> / {crumb}</div><h1>{h1}</h1><p>{lead}</p>
-</div></section>'''
+</div>{SKYLINE}</section>'''
+
+DOC = "https://tswaing.gov.za/images/documents/"
 
 # ---------- HOME ----------
-tiles = [("contact.html#report","bolt","Report a fault"),("documents.html?q=tariffs","card","Account &amp; tariffs"),
-         ("documents.html?cat=Indigent%20support","heart","Indigent support"),("documents.html?cat=Property%20rates%20%26%20valuation","home","Rates &amp; valuation"),
-         ("documents.html?cat=Tenders","doc","Tenders"),("documents.html?cat=Vacancies","case","Jobs &amp; internships")]
+tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
+         ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
+         ("services.html#svc-tenders","doc","Tenders"),("services.html#svc-vacancies","case","Jobs &amp; internships")]
 home = f'''<section class="hero compact"><div class="wrap">
   <span class="hello">Dumelang · Welcome · Welkom</span>
   <h1>Serving Delareyville, Ottosdal, Sanieshof and surrounding villages</h1>
   <p class="lead">Find a service, report a fault, or download notices, the budget and tariffs.</p>
-  <form class="search" action="documents.html" role="search"><label class="sr" for="q">Search the website</label>
-    <input id="q" name="q" type="search" placeholder="e.g. tariffs, valuation roll, indigent form"><button type="submit">Search</button></form>
-  <div class="chips"><a href="documents.html?q=tariffs">2026/27 tariffs</a><a href="documents.html?q=valuation">Valuation roll</a><a href="documents.html?q=budget">Budget</a><a href="council.html">Council</a></div>
-</div></section>
-<section class="today" aria-label="Today in Tswaing"><div class="wrap">
+  <form class="search" action="search.html" role="search"><label class="sr" for="q">Search the website</label>
+    <input id="q" name="q" type="search" placeholder="e.g. tariffs, pothole, indigent, supplier"><button type="submit">Search</button></form>
+  <div class="chips"><a href="search.html?q=tariffs">2026/27 tariffs</a><a href="search.html?q=valuation">Valuation roll</a><a href="search.html?q=water">Water</a><a href="council.html#year">IDP &amp; budget</a></div>
+</div>{SKYLINE}</section>
+<section class="today raised" aria-label="Today in Tswaing"><div class="wrap"><div class="today-card">
   <div class="today-date"><span>Today in Tswaing</span><b id="today-date"></b></div>
   <ul class="status">
-    <li class="warn"><span class="lbl">Electricity</span><b>Planned interruption</b><a href="https://tswaing.gov.za/images/documents/2026/Power_Interruption_Notice.pdf">See affected areas</a></li>
-    <li class="ok"><span class="lbl">Refuse collection</span><b>On schedule</b><a href="services.html#community">Collection days</a></li>
-    <li class="ok"><span class="lbl">Water supply</span><b>No notices</b><a href="services.html#report">Report a leak</a></li>
+    <li class="warn"><span class="lbl">Electricity</span><b>Planned interruption</b><a href="{DOC}2026/Power_Interruption_Notice.pdf">See affected areas</a></li>
+    <li class="ok"><span class="lbl">Refuse collection</span><b>On schedule</b><a href="services.html#svc-collection">Collection days</a></li>
+    <li class="ok"><span class="lbl">Water supply</span><b>No notices</b><a href="services.html#svc-water">Report a leak</a></li>
     <li id="office-status"><span class="lbl">Municipal offices</span><b>…</b><a href="contact.html#visit">Hours &amp; address</a></li>
   </ul>
-</div></section>
-<section class="block tight"><div class="wrap dash">
+</div></div></section>
+<section class="block tight textured"><div class="wrap dash">
   <div>
-    <div class="hd"><h2>Services</h2></div>
+    <div class="hd"><h2>Services</h2><a href="services.html">All services →</a></div>
     <div class="tiles mini">{"".join(f'<a class="tile" href="{h}">{ic(i)}<span><h3>{t}</h3></span></a>' for h,i,t in tiles)}</div>
   </div>
   <div>
@@ -113,7 +152,7 @@ home = f'''<section class="hero compact"><div class="wrap">
       <div><a class="btn sun" href="contact.html#report">Report</a> <a class="btn ghost light" href="contact.html#track">Track my report</a></div></div>
   </div>
 </div></section>'''
-home_js = '<script src="docs.js"></script><script>' + ESC_JS + '''
+home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
 const item=d=>`<li><div class="date"><b>${d.y}</b><small>${d.ext}</small></div><div><a href="${d.url}">${esc(d.t)}</a></div></li>`;
 document.getElementById("latest").innerHTML=DOCS.filter(d=>d.featured).slice(0,5).map(item).join("");
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -124,79 +163,106 @@ const os=document.getElementById("office-status"); os.className=open?"ok":"off";
 const d=sa.getDay(), nextDay=(d===5&&mins>=990)||d===6||d===0?"Monday":"tomorrow";
 os.querySelector("b").textContent=open?"Open until 16:30":(wk&&mins<450?"Opens today at 07:30":`Closed, opens ${nextDay} 07:30`);
 document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
-</script>'''
+}</script>'''
 page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js)
 
 # ---------- DOCUMENTS ----------
 docs = head("Documents &amp; notices","Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.") + '''
-<section class="block tight"><div class="wrap lib">
+<section class="block tight textured"><div class="wrap lib">
   <aside class="filters" aria-label="Filter documents">
     <h3 class="hide-m">Category</h3><div id="cats" class="hide-m"></div>
     <div class="mfilters"><label class="sr" for="catsel">Category</label><select id="catsel" class="show-m"></select>
     <h3 class="hide-m" style="margin-top:14px">Year</h3><label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select></div>
   </aside>
   <div>
-    <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form"></div>
+    <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form">
+      <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
     <div class="count" id="count" aria-live="polite"></div>
     <div id="results"></div>
     <nav class="pager" id="pager" aria-label="Pages"></nav>
   </div>
 </div></section>'''
-docs_js = '<script src="docs.js"></script><script>' + ESC_JS + '''
+docs_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
 const PER=matchMedia('(max-width:760px)').matches?5:8,params=new URLSearchParams(location.search);
-const state={q:params.get("q")||"",cat:params.get("cat")||"",year:"",page:1};
+const state={q:params.get("q")||"",cat:params.get("cat")||"",year:"",page:1,sort:"new"};
 const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>d.y))].sort((a,b)=>b-a);
 const catBox=document.getElementById("cats");
 catBox.innerHTML=[["","All documents",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<label><input type="radio" name="cat" value="${esc(v)}" ${v===state.cat?"checked":""}> ${esc(l)} <span class="n">${n}</span></label>`).join("");
 const cSel=document.getElementById("catsel");
 cSel.innerHTML=[["","All categories"],...cats.map(c=>[c,c])].map(([v,l])=>`<option value="${esc(v)}" ${v===state.cat?"selected":""}>${esc(l)}</option>`).join("");
-cSel.addEventListener("change",e=>{state.cat=e.target.value;state.page=1;render();});
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
 const q=document.getElementById("dq"); q.value=state.q;
+const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
 function render(){
   const w=state.q.toLowerCase().split(/\\s+/).filter(Boolean);
-  const list=DOCS.filter(d=>(!state.cat||d.c===state.cat)&&(!state.year||d.y==state.year)&&w.every(x=>(d.t+" "+d.c).toLowerCase().includes(x))).sort((a,b)=>b.y-a.y);
+  const list=DOCS.filter(d=>(!state.cat||d.c===state.cat)&&(!state.year||d.y==state.year)&&w.every(x=>(d.t+" "+d.c).toLowerCase().includes(x))).sort(sorters[state.sort]);
   const pages=Math.max(1,Math.ceil(list.length/PER)); state.page=Math.min(state.page,pages);
   const from=(state.page-1)*PER, shown=list.slice(from,from+PER);
   document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} documents`+(state.cat?` in ${state.cat}`:""):"";
-  document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<div class="doc"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><div class="t"><a href="${d.url}">${esc(d.t)}</a><div class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></div></div><a class="dl hide-m" href="${d.url}" target="_blank" rel="noopener">Open</a></div>`).join(""):`<div class="empty">No documents match. Try a different word, or <a href="contact.html">ask us</a>.</div>`;
+  document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<a class="doc" href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><span class="t"><b>${esc(d.t)}</b><span class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></span></span><span class="dl hide-m">Open ↗</span></a>`).join(""):`<div class="empty">No documents match. Try a different word, <a href="search.html?q=${encodeURIComponent(state.q)}">search the whole site</a>, or <a href="contact.html">ask us</a>.</div>`;
   const pg=document.getElementById("pager");
   pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
 }
 document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
-catBox.addEventListener("change",e=>{state.cat=e.target.value;state.page=1;render();});
+const setCat=v=>{state.cat=v;state.page=1;cSel.value=v;catBox.querySelectorAll("input").forEach(i=>i.checked=i.value===v);render();};
+catBox.addEventListener("change",e=>setCat(e.target.value));
+cSel.addEventListener("change",e=>setCat(e.target.value));
 ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});
+document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render();});
 q.addEventListener("input",e=>{state.q=e.target.value;state.page=1;render();});
 render();
-</script>'''
+}</script>'''
 page("documents.html","Documents &amp; notices | Tswaing Local Municipality","documents.html",docs,docs_js)
 
 # ---------- COUNCIL ----------
-people = [("NM","Cllr Norah Mahlangu","Mayor"),("SL","Cllr Sam Letlakane","Speaker"),("ZM","Cllr Zein Molehabangwe","Chief Whip"),
-          ("PM","Cllr Papi Molatudi","Chairperson, MPAC"),("BP","Mr Borman Phutiyagae","Acting Municipal Manager")]
-depts = [("Office of the Municipal Manager","IDP, performance, LED, internal audit"),("Corporate Services","Administration, HR, council support"),
-         ("Community Services","Waste, parks, cemeteries, libraries, traffic"),("Finance","Accounts, rates, supply chain, indigent register"),
-         ("Technical Services","Roads, electricity, water, PMU")]
-council = head("Council","Council &amp; administration","Tswaing has 15 wards. Meet the Council leadership and see how the administration is organised.") + f'''
-<section class="block tight"><div class="wrap">
-  <div class="dash" style="grid-template-columns:1fr"><div class="hd"><h2>Council leadership</h2><a href="#">Find my ward councillor →</a></div></div>
-  <div class="council small">{"".join(f'<div class="person"><div class="avatar" aria-hidden="true">{i}</div><b>{n}</b><span>{r}</span></div>' for i,n,r in people)}</div>
-  <div class="dash" style="grid-template-columns:1fr;margin-top:28px"><div class="hd"><h2>Departments</h2></div></div>
-  <div class="depts small">{"".join(f'<a class="dept" href="#"><b>{n}</b><span>{d}</span></a>' for n,d in depts)}</div>
+people = [("NM","Cllr Norah Mahlangu","Mayor","Leads the executive and tables the IDP and budget."),
+          ("SL","Cllr Sam Letlakane","Speaker","Chairs Council meetings and oversees ward committees."),
+          ("ZM","Cllr Zein Molehabangwe","Chief Whip","Keeps Council business running between parties."),
+          ("PM","Cllr Papi Molatudi","Chairperson, MPAC","Leads oversight of how public money was spent."),
+          ("BP","Mr Borman Phutiyagae","Acting Municipal Manager","Heads the administration and is the accounting officer.")]
+depts = [
+ ("Office of the Municipal Manager","Planning, performance and economic development",
+  [("Integrated Development Planning","Mr Edward Maano, Manager"),("Local Economic Development","Mr Staff Mopalami, Manager"),("Performance management","Ms Agreenet Monnapula, M&amp;E Officer"),("Internal audit and risk","")]),
+ ("Corporate Services","Administration, people and council support",
+  [("Corporate administration","Ms Ouma Tlhale, Manager"),("Human resources","Mr Lebogang Letlakane, Manager"),("Council secretariat and records","")]),
+ ("Community Services","Services in your street and community",
+  [("Waste removal and landfill sites",""),("Parks, cemeteries and community halls",""),("Libraries",""),("Traffic services","")]),
+ ("Finance","Money in, money out, and accountability",
+  [("Billing, accounts and the indigent register",""),("Property rates and valuation",""),("Budget and financial reporting",""),("Supply chain management","")]),
+ ("Technical Services","Roads, electricity and infrastructure projects. Acting Director: Mr Kutlwano Dikgwatlhe",
+  [("Roads &amp; stormwater","Mr Thabang Mathabatha, Manager · 053 948 0074. Maintains and builds roads and stormwater drains, and improves road safety."),
+   ("Electricity &amp; mechanical","053 948 1630. Electricity supply, street and community lighting, new connections, fleet and workshop."),
+   ("Water &amp; sanitation","Works with Ngaka Modiri Molema District, which provides water and sanitation: connections, emergency water tankers, VIP toilets and treatment works."),
+   ("Project Management Unit","Mr Kutlwano Dikgwatlhe, Manager. Plans and manages grant-funded capital projects.")])]
+YEAR = [("Jul","New financial year starts","The budget and the Service Delivery and Budget Implementation Plan (SDBIP) take effect.",None),
+        ("Aug","Process plan tabled","The Mayor tables the timetable for preparing next year's IDP and budget.",None),
+        ("Jan","Mid-year check","The mid-year budget and performance assessment, and the annual report, are tabled.",("Mid-year assessment 2025/26",DOC+"2026/MIDTERM_PERFOMANCE_ASSESSMENT_REPORT_2025_2026_SIGNED.pdf")),
+        ("Mar","Drafts tabled and oversight","The draft IDP and budget are tabled. MPAC reports on the annual report.",("MPAC Oversight Report 2024/25",DOC+"2026/MPAC_Oversight_Report_2024-2025.pdf")),
+        ("Apr","Your say","Public participation meetings on the draft IDP and budget are held across the wards.",("IDP Executive Summary",DOC+"2026/Tswaing_IDP_Executive_Summary.pdf")),
+        ("May","Final budget adopted","Council adopts the final IDP, budget and tariffs for the new year.",("Final Budget 2026/27",DOC+"2026/2026-27_Budget.pdf")),
+        ("Jun","Plan for delivery","The Mayor approves the SDBIP, which sets quarterly delivery targets.",None)]
+leader = '<div class="council small lift">' + "".join(f'<div class="person"><div class="avatar" aria-hidden="true">{i}</div><b>{n}</b><span>{r}</span><p>{d}</p></div>' for i,n,r,d in people) + '</div><p class="fine">Names are from the current website. They need confirming after the 2026 local government election.</p>'
+deps = '<div class="deps">' + "".join(f'<details class="dep"{" open" if k==4 else ""}><summary><b>{n}</b><span>{s}</span></summary><ul>' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details>' for k,(n,s,units) in enumerate(depts)) + '</div>'
+wards = '<p class="fine" style="margin-top:0">Each ward elects a councillor, who chairs a ward committee of up to ten residents. Councillor details will be added once the 2026 election results are confirmed.</p><div class="wards">' + "".join(f'<div class="ward"><b>Ward {n}</b><span>Councillor to be confirmed</span></div>' for n in range(1,16)) + '</div>'
+year = '<p class="fine" style="margin-top:0">Every municipality follows the same yearly cycle. The financial year runs from July to June.</p><ol class="year">' + "".join(f'<li><span class="mo">{m}</span><b>{t}</b><p>{d}</p>{f"<a href=\"{l[1]}\">{l[0]} ↗</a>" if l else ""}</li>' for m,t,d,l in YEAR) + '</ol>'
+council = head("Council","Council &amp; administration","Who leads Tswaing, how the administration is organised, the 15 wards, and when you can have your say.") + f'''
+<section class="block tight textured"><div class="wrap">
+  {tablist([("leadership","Leadership"),("departments","Departments"),("wards","Wards"),("year","The year in Council")])}
+  {panel("leadership",leader,True)}{panel("departments",deps)}{panel("wards",wards)}{panel("year",year)}
 </div></section>'''
-page("council.html","Council | Tswaing Local Municipality","council.html",council)
+page("council.html","Council | Tswaing Local Municipality","council.html",council,TABS_JS)
 
 # ---------- NEWS ----------
-news = head("News","News from Tswaing","Council decisions, projects and community updates.") + '''
-<section class="block tight"><div class="wrap news row3">
+news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
+<section class="block tight textured"><div class="wrap news row3 lift">
   <article class="story"><div class="ph">New Council<br>2026–2031</div><div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
-    <h3><a href="https://tswaing.gov.za/images/documents/Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
+    <h3><a href="{DOC}Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
     <p>The first meeting of the newly elected Council has been called. Read the official notice.</p></div></article>
   <article class="story"><img src="assets/offices.jpg" alt="Tswaing municipal offices" loading="lazy"><div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
-    <h3><a href="https://tswaing.gov.za/images/documents/2026/2026-27_Budget.pdf">2026/27 Budget and tariffs published</a></h3>
+    <h3><a href="{DOC}2026/2026-27_Budget.pdf">2026/27 Budget and tariffs published</a></h3>
     <p>The final annual budget and the tariffs for the new financial year are available.</p></div></article>
   <article class="story"><img src="assets/school.jpg" alt="Phumelela School building" loading="lazy"><div class="body"><span class="pill">Property</span> <time class="when">2026</time>
-    <h3><a href="https://tswaing.gov.za/images/documents/2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
+    <h3><a href="{DOC}2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
     <p>Property owners can inspect the supplementary roll and lodge objections.</p></div></article>
 </div>
 <div class="wrap"><nav class="pager" aria-label="News pages"><button disabled aria-label="Previous page">‹</button><button aria-current="page">1</button><button>2</button><button aria-label="Next page">›</button></nav></div>
@@ -205,37 +271,74 @@ page("news.html","News | Tswaing Local Municipality","news.html",news)
 
 # ---------- ABOUT ----------
 about = head("About","About Tswaing","A Category B municipality in the Ngaka Modiri Molema District, North West Province.") + '''
-<section class="block tight"><div class="wrap split">
+<section class="block tight textured"><div class="wrap split">
   <div>
-    <p>Tswaing Local Municipality is one of five local municipalities in the Ngaka Modiri Molema District. The head office is in Delareyville; the other main towns are Ottosdal and Sanieshof. The municipality provides all basic services except water and sanitation, which the district provides.</p>
-    <p>Agriculture drives the local economy, with maize and sunflowers the main crops. The name Tswaing, "place of salt", comes from the salt lake inside the Tswaing meteorite crater, a 1 946 hectare conservation area.</p>
-    <div class="facts"><div class="fact"><b>15</b><span>wards</span></div><div class="fact"><b>3</b><span>main towns</span></div><div class="fact"><b>81.5%</b><span>Setswana home language</span></div></div>
-    <div class="towns"><span class="pill">Delareyville</span><span class="pill">Ottosdal</span><span class="pill">Sanieshof</span><span class="pill g">Agisanang</span><span class="pill g">Letsopa</span><span class="pill g">Geysdorp</span></div>
+    <p>Tswaing Local Municipality is one of five local municipalities in the Ngaka Modiri Molema District. The head office is in Delareyville; the other main towns are Ottosdal and Sanieshof, with villages and farms between them. Tswaing means "place of salt" in Setswana.</p>
+    <p>The municipality provides electricity, roads, refuse removal, community services and property rates. Water and sanitation are provided by Ngaka Modiri Molema District Municipality. Farming drives the local economy, with maize and sunflowers the main crops.</p>
+    <div class="facts lift"><div class="fact"><b>15</b><span>wards</span></div><div class="fact"><b>130 478</b><span>people (2010 estimate)</span></div><div class="fact"><b>81.5%</b><span>speak Setswana at home</span></div></div>
+    <div class="towns"><span class="pill">Delareyville (head office)</span><span class="pill">Ottosdal</span><span class="pill">Sanieshof</span><span class="pill g">Agisanang</span><span class="pill g">Letsopa</span><span class="pill g">Geysdorp</span></div>
+    <p class="fine">Population figures will be updated from Census 2022.</p>
   </div>
-  <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
+  <figure class="photo-stack"><img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy"><img class="back" src="assets/offices.jpg" alt="" loading="lazy"></figure>
 </div></section>'''
 page("about.html","About | Tswaing Local Municipality","about.html",about)
 
 # ---------- SERVICES ----------
-groups=[("report","Report a problem",[("Electricity outage or fault","contact.html#report"),("Streetlight not working","contact.html#report"),("Pothole or damaged road","contact.html#report"),("Refuse not collected","contact.html#report"),("Water leak or burst pipe","contact.html#report"),("Track my report","contact.html#track")]),
- ("pay","Accounts &amp; payments",[("Tariffs 2026/27","documents.html?q=tariffs"),("Account or billing query","contact.html#report"),("Apply for indigent support","documents.html?cat=Indigent%20support"),("Unallocated deposits","documents.html?q=unallocated"),("Rates clearance certificate","contact.html"),("Budget &amp; financial reports","documents.html?cat=Budget%20%26%20finance")]),
- ("property","Property &amp; land",[("General Valuation Roll 2025–2030","documents.html?q=general%20valuation"),("Supplementary Valuation Roll","documents.html?q=supplementary"),("Object to a property valuation","documents.html?q=objection"),("Property Rates Policy","documents.html?q=rates%20policy"),("Building plan approval","contact.html"),("Rezoning &amp; land use","contact.html")]),
- ("business","Business &amp; work",[("Open tenders","documents.html?cat=Tenders"),("Register as a supplier","contact.html"),("Vacancies","documents.html?cat=Vacancies"),("EPWP &amp; internships","documents.html?cat=Vacancies"),("SMME support","documents.html?q=smme"),("Local Economic Development","contact.html#directory")]),
- ("community","Community",[("Refuse collection days","contact.html"),("Cemeteries &amp; burials","contact.html"),("Libraries","contact.html"),("Parks &amp; community halls","contact.html"),("Traffic services","contact.html")]),
- ("council-g","Council &amp; participation",[("Council leadership","council.html"),("Find my ward councillor","council.html"),("IDP &amp; public participation","documents.html?cat=IDP%20%26%20performance"),("Council notices","documents.html?cat=Council%20%26%20notices"),("Get notices by SMS or email","contact.html#subscribe")])]
-services = head("Services","All services","Everything the municipality does, named by what you need to do.") + f'''
-<section class="block tight"><div class="wrap">
+services = head("Services","All services","Everything the municipality does, named by what you need to do. Choose a service to see what you need and the steps.") + '''
+<section class="block tight textured"><div class="wrap">
   <div class="libsearch"><label class="sr" for="sq">Filter services</label><input id="sq" type="search" placeholder="Filter services, e.g. pothole, tender, valuation"></div>
-  <div class="svc-grid">{"".join(f'<div class="svc" id="{gid}"><h2>{gt}</h2><ul>' + "".join(f'<li><a href="{h}">{t}</a></li>' for t,h in items) + '</ul></div>' for gid,gt,items in groups)}</div>
-  <p class="empty" id="svc-empty" hidden>No service matches. <a href="contact.html">Ask us</a> or <a href="documents.html">search documents</a>.</p>
-</div></section>'''
-svc_js = '''<script>
+  <div class="svc-grid lift" id="svc-grid"></div>
+  <p class="empty" id="svc-empty" hidden>No service matches. <a href="search.html" id="svc-search">Search the whole site</a> or <a href="contact.html">ask us</a>.</p>
+</div></section>
+<div class="drawer-back" id="drawer-back" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden>
+  <button class="drawer-x" id="drawer-x" aria-label="Close">×</button>
+  <div id="drawer-body"></div>
+</aside>'''
+svc_js = '<script src="services.js"></script><script src="docs.js"></script><script>{' + ESC_JS + '''
+const grid=document.getElementById("svc-grid");
+grid.innerHTML=SERVICE_GROUPS.map(([g,t])=>`<div class="svc" id="${g}"><h2>${esc(t)}</h2><ul>${SERVICES.filter(s=>s.g===g).map(s=>`<li><a href="#svc-${s.id}" data-id="${s.id}">${esc(s.t)}</a></li>`).join("")}</ul></div>`).join("");
+const drawer=document.getElementById("drawer"),back=document.getElementById("drawer-back"),body=document.getElementById("drawer-body");
+let lastFocus=null;
+function open(id){const s=SERVICES.find(x=>x.id===id);if(!s)return;lastFocus=document.activeElement;
+  const docs=s.q?DOCS.filter(d=>(d.t+" "+d.c).toLowerCase().includes(s.q.toLowerCase())).slice(0,3):[];
+  const grp=SERVICE_GROUPS.find(g=>g[0]===s.g)[1];
+  body.innerHTML=`<span class="eyebrow">${esc(grp)}</span><h2 id="dr-title">${esc(s.t)}</h2><p class="lead">${esc(s.s)}</p>
+   ${s.need.length?`<h3>What you need</h3><ul class="ticks">${s.need.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
+   ${s.steps.length?`<h3>Steps</h3><ol class="steps">${s.steps.map(n=>`<li>${esc(n)}</li>`).join("")}</ol>`:""}
+   <h3>Where</h3><p>${esc(s.where)}</p>
+   ${s.note?`<p class="callout">${esc(s.note)}</p>`:""}
+   ${docs.length?`<h3>Documents</h3><ul class="dlist">${docs.map(d=>`<li><a href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span>${esc(d.t)}</a></li>`).join("")}</ul>`:""}
+   <p><a class="btn" href="${s.a[1]}">${esc(s.a[0])} →</a></p>
+   <p class="fine">Requirements shown are typical and are being confirmed with the municipality.</p>`;
+  drawer.hidden=back.hidden=false;requestAnimationFrame(()=>{drawer.classList.add("open");back.classList.add("open");});
+  document.body.style.overflow="hidden";document.getElementById("drawer-x").focus();}
+function close(){drawer.classList.remove("open");back.classList.remove("open");document.body.style.overflow="";
+  setTimeout(()=>{drawer.hidden=back.hidden=true;},200);if(location.hash.startsWith("#svc-"))history.replaceState(null,"",location.pathname+location.search);if(lastFocus)lastFocus.focus();}
+const fromHash=()=>{const h=location.hash;if(h.startsWith("#svc-"))open(h.slice(5));else if(!drawer.hidden)close();};
+addEventListener("hashchange",fromHash);fromHash();
+document.getElementById("drawer-x").addEventListener("click",close);back.addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(drawer.hidden)return;if(e.key==="Escape")close();
+  if(e.key==="Tab"){const f=[...drawer.querySelectorAll("a,button")];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
 const sq=document.getElementById("sq");
 sq.addEventListener("input",()=>{const w=sq.value.toLowerCase().trim();let any=false;
-  document.querySelectorAll(".svc").forEach(g=>{let n=0;g.querySelectorAll("li").forEach(li=>{const m=!w||li.textContent.toLowerCase().includes(w);li.hidden=!m;if(m)n++;});g.hidden=!n;if(n)any=true;});
-  document.getElementById("svc-empty").hidden=any;});
-</script>'''
+  document.querySelectorAll(".svc").forEach(g=>{let n=0;g.querySelectorAll("li").forEach(li=>{const s=SERVICES.find(x=>x.id===li.firstChild.dataset.id);const m=!w||(s.t+" "+s.s).toLowerCase().includes(w);li.hidden=!m;if(m)n++;});g.hidden=!n;if(n)any=true;});
+  document.getElementById("svc-empty").hidden=any;document.getElementById("svc-search").href="search.html?q="+encodeURIComponent(sq.value);});
+}</script>'''
 page("services.html","Services | Tswaing Local Municipality","services.html",services,svc_js)
+
+# ---------- FAQ (used by Contact and Search) ----------
+FAQ = [
+ ("Who do I call about water or sewer problems?","Water and sanitation are provided by Ngaka Modiri Molema District Municipality. Report the problem to us and we pass it on to the district, or contact the district directly.","services.html#svc-water"),
+ ("My electricity is off. Is it planned?","Check Today in Tswaing on the home page and the power interruption notices. If nothing is planned, report it on 053 948 1630 or online. If Eskom supplies your area directly, call Eskom on 08600 37566.","services.html#svc-electricity"),
+ ("How do I apply for indigent support?","Complete the indigent application form, attach your ID, proof of income (or an affidavit) and your municipal account, and hand it in at any municipal office. Apply again every financial year.","services.html#svc-indigent"),
+ ("How do I object to my property's value?","While the valuation roll is open for inspection, complete the objection form for your property type and hand it in before the closing date in the public notice.","services.html#svc-objection"),
+ ("How do I become a municipal supplier?","Register on the national Central Supplier Database (csd.gov.za), then quote your CSD number on every bid or quotation.","services.html#svc-supplier"),
+ ("When are the municipal offices open?","Monday to Friday, 07:30 to 16:30. The head office is on the corner of General Delarey and Government Street, Delareyville.","contact.html#visit"),
+ ("How do I find my ward councillor?","See the Wards tab on the Council page. Councillor details are being updated after the 2026 election.","council.html#wards"),
+ ("When can I comment on the budget?","The draft IDP and budget are tabled in March, and public participation meetings follow in April. See The year in Council.","council.html#year"),
+]
+faq_html = '<div class="faq">' + "".join(f'<details><summary>{q}</summary><p>{a}</p><a href="{l}">More →</a></details>' for q,a,l in FAQ) + '</div>'
 
 # ---------- CONTACT ----------
 dirs = [("Office of the Municipal Manager",["Mr Borman Phutiyagae, Acting Municipal Manager"]),
@@ -246,58 +349,89 @@ dirs = [("Office of the Municipal Manager",["Mr Borman Phutiyagae, Acting Munici
         ("Performance Management",["Ms Agreenet Monnapula, M&amp;E Officer"]),
         ("Corporate Services",["Ms Ouma Tlhale, Corporate Administration","Mr Lebogang Letlakane, Human Resources"]),
         ("Technical Services",["Mr Kutlwano Dikgwatlhe, Acting Director","Roads: <a href=\"tel:0539480074\">053 948 0074</a> · Electricity: <a href=\"tel:0539481630\">053 948 1630</a>"])]
-contact = head("Contact","Contact the municipality","Report a fault, find the right office, or visit us in Delareyville.") + f'''
-<section class="block tight"><div class="wrap">
-  <div class="tabs" role="tablist">
-    <button role="tab" id="t-report" aria-controls="p-report" aria-selected="true">Report a fault</button>
-    <button role="tab" id="t-track" aria-controls="p-track" aria-selected="false">Track my report</button>
-    <button role="tab" id="t-dir" aria-controls="p-dir" aria-selected="false">Directory</button>
-    <button role="tab" id="t-visit" aria-controls="p-visit" aria-selected="false">Visit us</button>
-    <button role="tab" id="t-sub" aria-controls="p-sub" aria-selected="false">Get notices</button>
-  </div>
-  <div role="tabpanel" id="p-report" aria-labelledby="t-report">
-    <form class="f grid2" onsubmit="event.preventDefault();this.innerHTML='<div class=&quot;card full&quot; style=&quot;padding:22px&quot;><h3>Report logged: TSW-2026-01482</h3><p>We have sent this reference number to your cellphone. Use it under <a href=&quot;#track&quot;>Track my report</a> to follow progress. (Design concept: example only.)</p></div>'">
-      <div><label for="t">Type</label><select id="t"><option>Electricity outage or fault</option><option>Streetlight</option><option>Pothole or road</option><option>Water leak or burst pipe</option><option>Refuse not collected</option><option>Account or billing query</option><option>General enquiry</option></select></div>
+KINDS = [("electricity","bolt","Electricity"),("streetlight","lamp","Streetlight"),("road","road","Pothole or road"),("water","drop","Water or sewer"),
+         ("refuse","bin","Refuse"),("account","card","Account query"),("other","chat","Something else")]
+kinds = '<fieldset class="kinds full"><legend>What is the problem?</legend>' + "".join(f'<label class="kind"><input type="radio" name="kind" value="{v}"{" checked" if i==0 else ""}>{svg(ic_,"ic")}<span>{l}</span></label>' for i,(v,ic_,l) in enumerate(KINDS)) + '</fieldset>'
+report = f'''<form class="f grid2" id="reportform">
+      {kinds}
+      <p class="callout full" id="kind-note" aria-live="polite"></p>
       <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
+      <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required></div>
       <div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-      <div><label for="ph">Cellphone (for your reference number)</label><input id="ph" type="tel" autocomplete="tel"></div>
-      <div class="full"><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address"></div>
-      <div class="full"><label for="msg">Details</label><textarea id="msg"></textarea></div>
+      <div><label for="ph">Cellphone (for your reference number)</label><input id="ph" type="tel" autocomplete="tel" required></div>
+      <div class="full"><label for="msg">Details</label><textarea id="msg" placeholder="What is wrong, and since when?"></textarea></div>
       <p class="full"><button class="btn" type="submit">Submit report</button></p>
-    </form>
-  </div>
-  <div role="tabpanel" id="p-track" aria-labelledby="t-track" hidden>
-    <form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required></div>
+    </form>'''
+track = '''<form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required></div>
       <button class="btn" type="submit">Check status</button></form>
-    <div id="trackresult" aria-live="polite"></div>
-  </div>
-  <div role="tabpanel" id="p-dir" aria-labelledby="t-dir" hidden>
-    <div class="dir three">{"".join(f'<div class="card"><h3>{n}</h3>' + "".join(f"<p>{l}</p>" for l in ls) + "</div>" for n,ls in dirs)}</div>
-  </div>
-  <div role="tabpanel" id="p-visit" aria-labelledby="t-visit" hidden>
-    <div class="split"><div><h3 style="margin-top:0">Head office, Delareyville</h3><p>Corner of General Delarey and Government Street, Delareyville, 2770</p>
+    <div id="trackresult" aria-live="polite"></div>'''
+directory = '<div class="dir three lift">' + "".join(f'<div class="card"><h3>{n}</h3>' + "".join(f"<p>{l}</p>" for l in ls) + "</div>" for n,ls in dirs) + '</div>'
+visit = '''<div class="split"><div><h3 style="margin-top:0">Head office, Delareyville</h3><p>Corner of General Delarey and Government Street, Delareyville, 2770</p>
       <p><strong>Switchboard:</strong> <a href="tel:0539480900">053 948 0900</a><br><strong>Fax:</strong> 053 948 1500<br><strong>Hours:</strong> Monday to Friday, 07:30–16:30</p>
-      <a class="btn" href="https://www.openstreetmap.org/search?query=Delareyville">Open in map</a></div>
-      <img src="assets/offices.jpg" alt="Tswaing municipal offices" loading="lazy"></div>
-  </div>
-  <div role="tabpanel" id="p-sub" aria-labelledby="t-sub" hidden>
-    <form class="f grid2" onsubmit="event.preventDefault();this.innerHTML='<div class=&quot;card full&quot; style=&quot;padding:22px&quot;><h3>You are signed up</h3><p>Design concept only.</p></div>'">
+      <a class="btn" href="https://www.openstreetmap.org/search?query=Delareyville">Open in map ↗</a></div>
+      <img src="assets/offices.jpg" alt="Tswaing municipal offices" loading="lazy" class="framed"></div>'''
+subscribe = '''<form class="f grid2" onsubmit="event.preventDefault();this.innerHTML='<div class=&quot;card full&quot; style=&quot;padding:22px&quot;><h3>You are signed up</h3><p>Design concept only.</p></div>'">
       <div><label for="sn">Cellphone or email</label><input id="sn"></div>
       <div><label for="st">Town</label><select id="st"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other</option></select></div>
       <p class="full"><button class="btn" type="submit">Sign up for notices</button></p>
-    </form>
-  </div>
+    </form>'''
+contact = head("Contact","Contact the municipality","Report a fault, follow it up, find the right office, or visit us in Delareyville.") + f'''
+<section class="block tight textured"><div class="wrap">
+  {tablist([("report","Report a fault"),("track","Track my report"),("questions","Common questions"),("directory","Directory"),("visit","Visit us"),("subscribe","Get notices")])}
+  {panel("report",report,True)}{panel("track",track)}{panel("questions",faq_html)}{panel("directory",directory)}{panel("visit",visit)}{panel("subscribe",subscribe)}
 </div></section>'''
-contact_js = '''<script>
-const tabs=[...document.querySelectorAll('[role=tab]')];
-function show(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});}
-tabs.forEach(t=>t.addEventListener("click",()=>show(t)));
+contact_js = TABS_JS + '''<script>{
+const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
+const kn=document.getElementById("kind-note");
+const setNote=()=>{const v=document.querySelector("[name=kind]:checked").value;kn.textContent=notes[v]||"";kn.hidden=!notes[v];};
+document.querySelectorAll("[name=kind]").forEach(r=>r.addEventListener("change",setNote));setNote();
+document.getElementById("reportform").addEventListener("submit",e=>{e.preventDefault();
+  e.target.innerHTML='<div class="card full done-card"><h3>Report logged: TSW-2026-01482</h3><p>We have sent this reference number to your cellphone. Use it under <a href="#track">Track my report</a> to follow progress.</p><p class="fine">Design concept: example only, nothing was sent.</p></div>';});
 document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefault();
   const ref=document.getElementById("ref").value.trim().toUpperCase().replace(/[<>&"]/g,"");
   const steps=[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
   document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
-const map={"#track":"t-track","#report":"t-report","#directory":"t-dir","#visit":"t-visit","#subscribe":"t-sub"};
-const fromHash=()=>{if(map[location.hash])show(document.getElementById(map[location.hash]));};fromHash();addEventListener("hashchange",fromHash);
-</script>'''
+}</script>'''
 page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,contact_js)
+
+# ---------- SEARCH ----------
+PAGES = [("Council leadership","council.html","Mayor Speaker Chief Whip MPAC municipal manager council"),
+         ("Departments","council.html#departments","departments technical services finance corporate community roads electricity"),
+         ("Wards","council.html#wards","ward councillor committee"),
+         ("The year in Council: IDP and budget cycle","council.html#year","IDP budget public participation SDBIP annual report oversight"),
+         ("About Tswaing","about.html","about history population towns Delareyville Ottosdal Sanieshof"),
+         ("News","news.html","news updates"),
+         ("Directory of offices and managers","contact.html#directory","contacts directory managers phone"),
+         ("Visit the head office","contact.html#visit","address hours map visit office"),
+         ("Get notices by SMS or email","contact.html#subscribe","sms email alerts subscribe")]
+search = head("Search","Search the website","Services, documents, pages and answers to common questions, all in one place.") + '''
+<section class="block tight textured"><div class="wrap">
+  <form class="search big" role="search" id="sform"><label class="sr" for="sq2">Search the website</label><input id="sq2" name="q" type="search" placeholder="e.g. water, tender, objection, clearance"><button type="submit">Search</button></form>
+  <div class="count" id="scount" aria-live="polite"></div>
+  <div class="sres" id="sres"></div>
+</div></section>'''
+search_js = '<script src="services.js"></script><script src="docs.js"></script><script>{' + ESC_JS + '''
+const FAQ=''' + json.dumps([{"q":q,"a":a,"l":l} for q,a,l in FAQ]) + ''';
+const PAGES=''' + json.dumps([{"t":t,"u":u,"k":k} for t,u,k in PAGES]) + ''';
+const inp=document.getElementById("sq2"); inp.value=new URLSearchParams(location.search).get("q")||"";
+const score=(text,words)=>{const s=text.toLowerCase();let n=0;for(const w of words){if(!s.includes(w))return 0;n+=s.split(w).length-1;}return n;};
+const hl=(t,words)=>{let h=esc(t);for(const w of words){if(w.length>1)h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&")+")","gi"),"<mark>$1</mark>");}return h;};
+function run(){const q=inp.value.trim();const words=q.toLowerCase().split(/\\s+/).filter(Boolean);
+  if(!words.length){document.getElementById("scount").textContent="";document.getElementById("sres").innerHTML='<p class="fine">Try: <a href="?q=water">water</a> · <a href="?q=tender">tender</a> · <a href="?q=valuation">valuation</a> · <a href="?q=indigent">indigent</a> · <a href="?q=budget">budget</a></p>';return;}
+  const rank=(arr,f)=>arr.map(x=>[x,score(f(x),words)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const S=rank(SERVICES,s=>s.t+" "+s.t+" "+s.s+" "+s.need.join(" ")+" "+s.where),D=rank(DOCS,d=>d.t+" "+d.c),F=rank(FAQ,f=>f.q+" "+f.a),P=rank(PAGES,p=>p.t+" "+p.k);
+  const total=S.length+D.length+F.length+P.length;
+  document.getElementById("scount").textContent=total?`${total} result${total>1?"s":""} for “${q}”`:"";
+  const grp=(title,items,fn,more)=>items.length?`<div class="sgroup"><h2>${title} <span class="n">${items.length}</span></h2><ul>${items.slice(0,5).map(fn).join("")}</ul>${items.length>5&&more?`<a class="more" href="${more}">See all ${items.length} →</a>`:""}</div>`:"";
+  document.getElementById("sres").innerHTML=total?
+    grp("Services",S,s=>`<li><a href="services.html#svc-${s.id}"><b>${hl(s.t,words)}</b><span>${hl(s.s,words)}</span></a></li>`)+
+    grp("Questions",F,f=>`<li><a href="${f.l}"><b>${hl(f.q,words)}</b><span>${hl(f.a,words)}</span></a></li>`)+
+    grp("Documents",D,d=>`<li><a href="${d.url}" target="_blank" rel="noopener"><b>${hl(d.t,words)}</b><span>${esc(d.c)} · ${d.y} · ${d.ext.toUpperCase()}</span></a></li>`,"documents.html?q="+encodeURIComponent(q))+
+    grp("Pages",P,p=>`<li><a href="${p.u}"><b>${hl(p.t,words)}</b></a></li>`)
+    :`<div class="empty">Nothing found for “${esc(q)}”. Try a shorter word, browse <a href="services.html">all services</a>, or <a href="contact.html#report">ask us</a>.</div>`;}
+document.getElementById("sform").addEventListener("submit",e=>{e.preventDefault();history.replaceState(null,"","?q="+encodeURIComponent(inp.value));run();});
+let t;inp.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,150);});
+run();
+}</script>'''
+page("search.html","Search | Tswaing Local Municipality","search.html",search,search_js)
 print("built")
