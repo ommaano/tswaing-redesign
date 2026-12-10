@@ -51,6 +51,7 @@ ICON = {
  "megaphone":'<path d="M17 3.5v15.8l-7-3.5H6.6L8 21h-3l-1.6-5.4A2.5 2.5 0 0 1 2 13.3V9.6a2.5 2.5 0 0 1 2.5-2.5H10z"/>' + STROKE.format('<path d="M20 8.3a4.2 4.2 0 0 1 0 6.2"/>'),
  "people":'<path d="M9 3.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v1h-13zM17.2 5.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM16.7 13.4c2.7 0 4.8 2.3 4.8 5.2V21h-4.4v-1a8 8 0 0 0-2.3-5.8 4.6 4.6 0 0 1 1.9-.8z"/>',
  "civic": CIVIC,
+ "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
 def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
 def ic(n): return svg(n)
@@ -215,27 +216,97 @@ cards.forEach(c=>{
 wide.addEventListener("change",sync); sync();
 }</script>'''
 
+# "Today in Tswaing" panel: pick any date to see refuse, office and outage status (public holidays included).
+SA_HOLIDAYS = {
+ "2026-01-01":"New Year's Day","2026-03-21":"Human Rights Day","2026-04-03":"Good Friday","2026-04-06":"Family Day",
+ "2026-04-27":"Freedom Day","2026-05-01":"Workers' Day","2026-06-16":"Youth Day","2026-08-10":"National Women's Day (observed)",
+ "2026-09-24":"Heritage Day","2026-12-16":"Day of Reconciliation","2026-12-25":"Christmas Day","2026-12-26":"Day of Goodwill",
+ "2027-01-01":"New Year's Day","2027-03-22":"Human Rights Day (observed)","2027-03-26":"Good Friday","2027-03-29":"Family Day",
+ "2027-04-27":"Freedom Day","2027-06-16":"Youth Day","2027-08-09":"National Women's Day","2027-09-24":"Heritage Day",
+ "2027-12-16":"Day of Reconciliation","2027-12-27":"Day of Goodwill (observed)"}
+DAY_JS = '<script>{const HOL=' + json.dumps(SA_HOLIDAYS) + ',POWER_NOTICE="' + DOC + '2026/Power_Interruption_Notice.pdf";' + r'''
+const TZ="Africa/Johannesburg",$=id=>document.getElementById(id);
+const nowSA=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),g=t=>+p.find(x=>x.type===t).value;return{date:new Date(Date.UTC(g("year"),g("month")-1,g("day"))),mins:g("hour")*60+g("minute")};};
+const key=d=>d.toISOString().slice(0,10), addD=(d,n)=>new Date(d.getTime()+n*864e5);
+const long=d=>d.toLocaleDateString("en-ZA",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const today=nowSA().date;
+/* Notices by date. The municipality would maintain these; the power notice is shown on today's date for the demo. */
+const NOTICES={electricity:{[key(today)]:["warn","Planned interruption",POWER_NOTICE]}};
+/* Seasonal greeting */
+const md=(today.getUTCMonth()+1)*100+today.getUTCDate();
+if(md>=1201||md<=106){$("hero-h1").textContent="Compliments of the season!";$("hero-lead").textContent="Offices close on public holidays. Pick a date to see what's open, and when refuse is collected.";document.querySelector(".hero").classList.add("festive");}
+let sel=today;
+const pill=(id,cls,text,href)=>{const li=$(id),p=li.querySelector(".pill-s");p.className="pill-s "+cls;p.innerHTML=href?`<a href="${href}" target="_blank" rel="noopener">${text}</a>`:text;};
+function render(){
+  const k=key(sel),isToday=k===key(today),dow=sel.getUTCDay(),wkend=dow===0||dow===6,hol=HOL[k];
+  $("day-date").textContent=long(sel);
+  const note=$("day-note");
+  note.hidden=!(hol||!isToday);
+  note.innerHTML=(hol?`<b>Public holiday:</b> ${hol}. `:"")+(!isToday?`<button type="button" id="back-today">Back to today</button>`:"");
+  if(!isToday)$("back-today").onclick=()=>{sel=today;render();};
+  const e=NOTICES.electricity[k]; e?pill("r-elec",e[0],e[1],e[2]):pill("r-elec","ok","No planned work");
+  hol?pill("r-refuse","warn","Holiday schedule"):wkend?pill("r-refuse","off","No collection"):pill("r-refuse","ok","On schedule");
+  pill("r-water","ok","No notices");
+  if(hol||wkend)pill("r-office","off","Closed");
+  else if(isToday){const m=nowSA().mins;pill("r-office",m>=450&&m<990?"ok":"off",m<450?"Opens 07:30":m<990?"Open until 16:30":"Closed for today");}
+  else pill("r-office","ok","Open 07:30–16:30");
+}
+/* Calendar popover */
+const btn=$("pick-btn"),cal=$("cal"),grid=$("cal-g");let view=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1)),focusKey=key(today);
+function drawCal(){
+  $("cal-m").textContent=view.toLocaleDateString("en-ZA",{month:"long",year:"numeric",timeZone:"UTC"});
+  const first=(view.getUTCDay()+6)%7,days=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()+1,0)).getUTCDate();
+  let h=["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<span class="wd" aria-hidden="true">${d}</span>`).join("")+"<span></span>".repeat(first);
+  for(let i=1;i<=days;i++){const d=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth(),i)),k=key(d),hol=HOL[k];
+    h+=`<button type="button" data-k="${k}" class="${k===key(today)?"is-today ":""}${hol?"is-hol":""}" aria-pressed="${k===key(sel)}" tabindex="${k===focusKey?0:-1}" aria-label="${long(d)}${hol?", "+hol:""}">${i}</button>`;}
+  grid.innerHTML=h;
+}
+const openCal=o=>{cal.hidden=!o;btn.setAttribute("aria-expanded",o);if(o){focusKey=key(sel);view=new Date(Date.UTC(sel.getUTCFullYear(),sel.getUTCMonth(),1));drawCal();grid.querySelector("[tabindex='0']").focus();}};
+btn.addEventListener("click",()=>openCal(cal.hidden));
+cal.querySelectorAll(".cal-nav").forEach(b=>b.addEventListener("click",()=>{view=new Date(Date.UTC(view.getUTCFullYear(),view.getUTCMonth()+ +b.dataset.m,1));focusKey=key(view);drawCal();}));
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;sel=new Date(b.dataset.k+"T00:00:00Z");render();openCal(false);btn.focus();});
+grid.addEventListener("keydown",e=>{const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!m)return;e.preventDefault();
+  const n=addD(new Date(focusKey+"T00:00:00Z"),m);focusKey=key(n);if(n.getUTCMonth()!==view.getUTCMonth()||n.getUTCFullYear()!==view.getUTCFullYear())view=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),1));drawCal();grid.querySelector(`[data-k="${focusKey}"]`).focus();});
+$("cal-today").addEventListener("click",()=>{sel=today;render();openCal(false);btn.focus();});
+cal.addEventListener("keydown",e=>{if(e.key==="Escape"){openCal(false);btn.focus();}});
+document.addEventListener("click",e=>{if(!cal.hidden&&!cal.contains(e.target)&&!btn.contains(e.target))openCal(false);});
+render();
+}</script>'''
+
 # ---------- HOME ----------
 tiles = [("services.html#svc-electricity","bolt","Report a fault"),("services.html#svc-account","card","Account &amp; tariffs"),
          ("services.html#svc-indigent","heart","Indigent support"),("services.html#svc-objection","home","Rates &amp; valuation"),
          ("services.html#svc-tenders","doc","Tenders"),("services.html#svc-vacancies","case","Jobs &amp; internships")]
-home = f'''<section class="hero compact"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
-  <span class="hello">Dumelang · Welcome · Welkom</span>
-  <h1>Serving Delareyville, Ottosdal, Sanieshof and surrounding villages</h1>
-  <p class="lead">Find a service, report a fault, or download notices, the budget and tariffs.</p>
-  <form class="search" action="search.html" role="search"><label class="sr" for="q">Search the website</label>
-    <input id="q" name="q" type="search" placeholder="e.g. tariffs, pothole, indigent, supplier"><button type="submit">Search</button></form>
-  <div class="chips"><a href="search.html?q=tariffs">2026/27 tariffs</a><a href="search.html?q=valuation">Valuation roll</a><a href="search.html?q=water">Water</a><a href="council.html#year">IDP &amp; budget</a></div>
+home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
+  <div class="hero-text">
+    <span class="hello">Dumelang · Welcome · Welkom</span>
+    <h1 id="hero-h1">Serving Delareyville, Ottosdal, Sanieshof and surrounding villages</h1>
+    <p class="lead" id="hero-lead">Find a service, report a fault, or download notices, the budget and tariffs.</p>
+    <form class="search" action="search.html" role="search"><label class="sr" for="q">Search the website</label>
+      <input id="q" name="q" type="search" placeholder="e.g. tariffs, pothole, indigent, supplier"><button type="submit">Search</button></form>
+    <div class="chips"><a href="search.html?q=tariffs">2026/27 tariffs</a><a href="search.html?q=valuation">Valuation roll</a><a href="search.html?q=water">Water</a><a href="council.html#year">IDP &amp; budget</a></div>
+  </div>
+  <section class="day" aria-labelledby="day-date">
+    <div class="day-head">
+      <h2 id="day-date" aria-live="polite">Today in Tswaing</h2>
+      <div class="day-pick">
+        <button type="button" class="btn-date" id="pick-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal">{svg("calendar","bi")}<span>Select date</span></button>
+        <div class="cal" id="cal" role="dialog" aria-label="Choose a date" hidden>
+          <div class="cal-h"><button type="button" class="cal-nav" data-m="-1" aria-label="Previous month">‹</button><b id="cal-m" aria-live="polite"></b><button type="button" class="cal-nav" data-m="1" aria-label="Next month">›</button></div>
+          <div class="cal-g" id="cal-g"></div>
+          <div class="cal-f"><span><i class="dot"></i> Public holiday</span><button type="button" id="cal-today">Today</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="day-note" id="day-note" hidden></p>
+    <ul class="day-list">
+      <li id="r-elec">{svg("bolt","di")}<a href="services.html#svc-electricity">Electricity</a><span class="pill-s"></span></li>
+      <li id="r-refuse">{svg("bin","di")}<a href="services.html#svc-collection">Refuse collection</a><span class="pill-s"></span></li>
+      <li id="r-water">{svg("drop","di")}<a href="services.html#svc-water">Water supply</a><span class="pill-s"></span></li>
+      <li id="r-office">{svg("civic","di")}<a href="contact.html#visit">Municipal offices</a><span class="pill-s"></span></li>
+    </ul>
+  </section>
 </div>{SKYLINE}</section>
-<section class="today raised" aria-label="Today in Tswaing"><div class="wrap"><div class="today-card">
-  <div class="today-date"><span>Today in Tswaing</span><b id="today-date"></b></div>
-  <ul class="status">
-    <li class="warn"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 11.5h13"/><path d="M8.3 13.5 17.1 20M15.7 13.5 6.9 20"/><path d="M4.5 7.5V10M19.5 7.5V10M6 11.5v2M18 11.5v2"/></g></svg><span class="lbl">Electricity</span><b>Planned interruption</b><a href="{DOC}2026/Power_Interruption_Notice.pdf">See affected areas</a></li>
-    <li class="ok"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 1.8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2zM4.3 4.6h15.4a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1zM5 9.2h14l-1.2 11.1a1.6 1.6 0 0 1-1.6 1.4H7.8a1.6 1.6 0 0 1-1.6-1.4z"/><rect x="8" y="11.6" width="8" height="1.7" rx=".8" fill="#fff"/><circle cx="16.6" cy="20.4" r="2.3" fill="currentColor" stroke="#fff" stroke-width="1.3"/></svg><span class="lbl">Refuse collection</span><b>On schedule</b><a href="services.html#svc-collection">Collection days</a></li>
-    <li class="ok"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/></svg><span class="lbl">Water supply</span><b>No notices</b><a href="services.html#svc-water">Report a leak</a></li>
-    <li id="office-status"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.8 21.8 7.6a.6.6 0 0 1-.3 1.1h-19a.6.6 0 0 1-.3-1.1zM3 9.6h18v2H3zM4.4 12.6h2.2v6.2H4.4zM8.8 12.6H11v6.2H8.8zM13 12.6h2.2v6.2H13zM17.4 12.6h2.2v6.2h-2.2zM2.6 19.6h18.8v1.4H2.6zM1.6 21.6h20.8V23H1.6z"/></svg><span class="lbl">Municipal offices</span><b>…</b><a href="contact.html#visit">Hours &amp; address</a></li>
-  </ul>
-</div></div></section>
 {HAPPENING}
 <section class="block tight textured"><div class="wrap dash">
   <div>
@@ -257,15 +328,9 @@ home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
 const item=d=>`<li><div class="date"><b>${d.y}</b><small>${d.ext}</small></div><div><a href="${d.url}">${esc(d.t)}</a></div></li>`;
 document.getElementById("latest").innerHTML=DOCS.filter(d=>d.featured).slice(0,5).map(item).join("");
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const now=new Date(), sa=new Date(now.toLocaleString("en-US",{timeZone:"Africa/Johannesburg"}));
-document.getElementById("today-date").textContent=now.toLocaleDateString("en-ZA",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Johannesburg"});
-const mins=sa.getHours()*60+sa.getMinutes(), wk=sa.getDay()>=1&&sa.getDay()<=5, open=wk&&mins>=450&&mins<990;
-const os=document.getElementById("office-status"); os.className=open?"ok":"off";
-const d=sa.getDay(), nextDay=(d===5&&mins>=990)||d===6||d===0?"Monday":"tomorrow";
-os.querySelector("b").textContent=open?"Open until 16:30":(wk&&mins<450?"Opens today at 07:30":`Closed, opens ${nextDay} 07:30`);
 document.getElementById("tenderlist").innerHTML=DOCS.filter(d=>d.tender).map(d=>`<li><div><a href="${d.url}">${esc(cap(d.t.replace("Invitation to bid: ","")))}</a><div class="meta"><span class="status">● Open</span></div></div></li>`).join("");
 }</script>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+FX_JS)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,home_js+DAY_JS+FX_JS)
 
 # ---------- DOCUMENTS ----------
 docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices</span>','<span id="doc-lead">Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</span>') + '''

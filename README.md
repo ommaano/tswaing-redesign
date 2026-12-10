@@ -6,7 +6,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 
 | Page | What it does |
 |---|---|
-| `index.html` | Search, a "Today in Tswaing" status strip, service tiles, latest notices, open tenders, report-a-problem box |
+| `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices, open tenders, report-a-problem box |
 | `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents. The main menu's Services item drops down to the six groups |
 | `documents.html` | Every public document, with a category bar across the top (Tenders and Vacancies included), search, a year filter and pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories |
 | `council.html` | Tabs: leadership, departments, the 15 wards, and the yearly IDP and budget cycle. The main menu's Council item drops down to these sections |
