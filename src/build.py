@@ -3,7 +3,7 @@ import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
-NAV = [("index.html","Home"),("services.html","Services"),("documents.html","Documents"),("council.html","Council"),
+NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("council.html","Council"),
        ("news.html","News"),("contact.html","Contact")]
 # The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
 _DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
@@ -23,6 +23,9 @@ DROPDOWNS = {
    ("services.html#community","Community","Refuse days, cemeteries, libraries, halls",' data-anchor="community"',False,"people"),
    ("services.html#council-g","Council &amp; participation","Councillors, IDP, notices by SMS or email",' data-anchor="council-g"',False,"civic"),
    ("services.html","All services","Search or browse every service",' data-anchor=""',True,"search")]),
+ "report.html": ("dd-report", [
+   ("report.html#report","Report a problem","Power, streetlights, potholes, leaks, refuse",' data-hash="report"',False,"megaphone"),
+   ("report.html#track","Track my report","Follow progress with your SMS reference",' data-hash="track"',False,"track")]),
  "council.html": ("dd-council", [
    ("council.html#leadership","Leadership","Mayor, Speaker and office-bearers",' data-hash="leadership"',False),
    ("council.html#departments","Departments","How the administration is organised",' data-hash="departments"',False),
@@ -51,6 +54,7 @@ ICON = {
  "megaphone":'<path d="M17 3.5v15.8l-7-3.5H6.6L8 21h-3l-1.6-5.4A2.5 2.5 0 0 1 2 13.3V9.6a2.5 2.5 0 0 1 2.5-2.5H10z"/>' + STROKE.format('<path d="M20 8.3a4.2 4.2 0 0 1 0 6.2"/>'),
  "people":'<path d="M9 3.8a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5v1h-13zM17.2 5.6a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM16.7 13.4c2.7 0 4.8 2.3 4.8 5.2V21h-4.4v-1a8 8 0 0 0-2.3-5.8 4.6 4.6 0 0 1 1.9-.8z"/>',
  "civic": CIVIC,
+ "track":'<path d="M9 2h6a1 1 0 0 1 1 1v2.5H8V3a1 1 0 0 1 1-1zM5.5 4H7v3h10V4h1.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4zM7.6 13.6l1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
 def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
@@ -320,7 +324,7 @@ home = f'''<section class="hero compact hero-day"><p class="photo-credit">Photo:
     <div class="hd"><h2>Open tenders</h2><a href="documents.html?cat=Tenders">All →</a></div>
     <div class="card compact"><ul class="list" id="tenderlist"></ul></div>
     <div class="report-box"><b>Report a problem</b><p>Outages, potholes, streetlights, missed refuse. Not for emergencies.</p>
-      <div><a class="btn sun" href="contact.html#report">Report</a> <a class="btn ghost light" href="contact.html#track">Track my report</a></div></div>
+      <div><a class="btn sun" href="report.html">Report</a> <a class="btn ghost light" href="report.html#track">Track my report</a></div></div>
   </div>
 </div></section>'''
 home_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
@@ -549,12 +553,18 @@ subscribe = '''<form class="f grid2" onsubmit="event.preventDefault();this.inner
       <div><label for="st">Town</label><select id="st"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other</option></select></div>
       <p class="full"><button class="btn" type="submit">Sign up for notices</button></p>
     </form>'''
-contact = head("Contact","Contact the municipality","Report a fault, follow it up, find the right office, or visit us in Delareyville.") + f'''
+reportpg = head("Report","Report a problem","Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.") + f'''
 <section class="block tight textured"><div class="wrap">
-  {tablist([("report","Report a fault"),("track","Track my report"),("questions","Common questions"),("directory","Directory"),("visit","Visit us"),("subscribe","Get notices")])}
-  {panel("report",report,True)}{panel("track",track)}{panel("questions",faq_html)}{panel("directory",directory)}{panel("visit",visit)}{panel("subscribe",subscribe)}
+  {tablist([("report","Report a problem"),("track","Track my report")])}
+  {panel("report",report,True)}{panel("track",track)}
+  <p class="urgent">Emergency? Call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</p>
 </div></section>'''
-contact_js = TABS_JS + '''<script>{
+contact = head("Contact","Contact the municipality","Find the right office, get answers to common questions, or visit us in Delareyville. To report a fault, use <a href=\"report.html\">Report</a>.") + f'''
+<section class="block tight textured"><div class="wrap">
+  {tablist([("questions","Common questions"),("directory","Directory"),("visit","Visit us"),("subscribe","Get notices")])}
+  {panel("questions",faq_html,True)}{panel("directory",directory)}{panel("visit",visit)}{panel("subscribe",subscribe)}
+</div></section>'''
+report_js = TABS_JS + '''<script>{
 const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
 const kn=document.getElementById("kind-note");
 const setNote=()=>{const v=document.querySelector("[name=kind]:checked").value;kn.textContent=notes[v]||"";kn.hidden=!notes[v];};
@@ -566,10 +576,13 @@ document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefa
   const steps=[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
   document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
 }</script>'''
-page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,contact_js)
+page("report.html","Report a problem | Tswaing Local Municipality","report.html",reportpg,report_js)
+page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,TABS_JS)
 
 # ---------- SEARCH ----------
-PAGES = [("Council leadership","council.html","Mayor Speaker Chief Whip MPAC municipal manager council"),
+PAGES = [("Report a problem","report.html","report fault complaint outage power streetlight pothole leak sewer refuse"),
+         ("Track my report","report.html#track","track reference number status follow up progress"),
+         ("Council leadership","council.html","Mayor Speaker Chief Whip MPAC municipal manager council"),
          ("Departments","council.html#departments","departments technical services finance corporate community roads electricity"),
          ("Wards","council.html#wards","ward councillor committee"),
          ("The year in Council: IDP and budget cycle","council.html#year","IDP budget public participation SDBIP annual report oversight"),
@@ -602,7 +615,7 @@ function run(){const q=inp.value.trim();const words=q.toLowerCase().split(/\\s+/
     grp("Questions",F,f=>`<li><a href="${f.l}"><b>${hl(f.q,words)}</b><span>${hl(f.a,words)}</span></a></li>`)+
     grp("Documents",D,d=>`<li><a href="${d.url}" target="_blank" rel="noopener"><b>${hl(d.t,words)}</b><span>${esc(d.c)} · ${d.y} · ${d.ext.toUpperCase()}</span></a></li>`,"documents.html?q="+encodeURIComponent(q))+
     grp("Pages",P,p=>`<li><a href="${p.u}"><b>${hl(p.t,words)}</b></a></li>`)
-    :`<div class="empty">Nothing found for “${esc(q)}”. Try a shorter word, browse <a href="services.html">all services</a>, or <a href="contact.html#report">ask us</a>.</div>`;}
+    :`<div class="empty">Nothing found for “${esc(q)}”. Try a shorter word, browse <a href="services.html">all services</a>, or <a href="contact.html">ask us</a>.</div>`;}
 document.getElementById("sform").addEventListener("submit",e=>{e.preventDefault();history.replaceState(null,"","?q="+encodeURIComponent(inp.value));run();});
 let t;inp.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,150);});
 run();
