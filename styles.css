@@ -920,3 +920,14 @@ nav.main .dd a .go{color:var(--muted);font-weight:700}
 .photo-stack img,.photo-stack .back{position:static;width:100%;height:100%;aspect-ratio:auto;min-height:220px;border:0;box-shadow:var(--sh-2);object-fit:cover}
 @media(max-width:760px){.photo-stack img,.photo-stack .back{min-height:150px}}
 .lead-tag{position:static;align-self:center;margin:-4px 0 8px;order:0}
+/* v25: Latest notices bigger on desktop */
+@media(min-width:1200px){.dash{grid-template-columns:1.1fr 1.6fr .95fr}}
+@media(min-width:1021px) and (max-width:1199px){.dash{grid-template-columns:1fr 1.35fr 1fr}}
+@media(min-width:1021px){
+  .dash>:nth-child(2) h2{font-size:26px}
+  .dash>:nth-child(2) .card.compact{padding:6px 24px}
+  .dash>:nth-child(2) .card.compact .list li{padding:15px 0;gap:16px;align-items:center}
+  .dash>:nth-child(2) .card.compact .list a{font-size:17px;line-height:1.4}
+  .dash>:nth-child(2) .card.compact .date{width:60px;padding:6px 0}
+  .dash>:nth-child(2) .card.compact .date b{font-size:17px}
+}
