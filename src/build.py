@@ -263,7 +263,7 @@ DOC = "https://tswaing.gov.za/images/documents/"
 FX = [("meeting-2","2026/27 budget and new tariffs",
        "Council adopted the final budget. New tariffs for electricity, refuse and rates apply from 1 July.",
        "Everyone with a municipal account","See the tariffs",DOC+"2026/2026-27_Budget.pdf","Posted 2026"),
-      ("meeting-8","Supplementary valuation roll: object in time",
+      ("meeting-8","Supple&shy;mentary valuation roll: object in time",  # soft hyphen: the word is wider than a closed card
        "The supplementary valuation roll is open for inspection. If you think your property's value is wrong, you can lodge an objection.",
        "Property owners","How to object","services.html#svc-objection","Posted 2026"),
       ("meeting-6","Your new Council, 2026–2031",
@@ -272,17 +272,29 @@ FX = [("meeting-2","2026/27 budget and new tariffs",
       ("meeting-7","Help with your municipal bill",
        "Households with low or no income can register as indigent for free basic electricity, water and a lower bill.",
        "Households that struggle to pay","Check if you qualify","services.html#svc-indigent","Open all year")]
+# Shuffle a row's items every time the page loads (the designer's choice for What's happening and Latest news).
+# It runs straight after the row's markup, before the first paint, so the row never jumps. The first item is never
+# the one that came first on the previous load (remembered in localStorage where the browser allows it). The row is
+# scrolled back to the start afterwards: the browser would otherwise follow the old first item to its new place.
+def shuffle_js(track, after=""):
+    return ('<script>{const t=document.getElementById("%s"),c=[...t.children],k="shuffle-%s";let last=null;'
+            'try{last=localStorage.getItem(k)}catch(e){}'
+            'for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}'
+            'if(c.length>1&&c[0].dataset.id===last){const j=1+Math.floor(Math.random()*(c.length-1));[c[0],c[j]]=[c[j],c[0]];}'
+            'try{localStorage.setItem(k,c[0].dataset.id)}catch(e){}'
+            'c.forEach(e=>t.appendChild(e));t.scrollLeft=0;%s}</script>') % (track, track, after)
 def fx_card(k,c):
     img,t,what,who,cta,href,posted=c
     ext=' target="_blank" rel="noopener"' if href.startswith("http") else ""
-    return f'''<article class="fx-card{" is-open" if k==0 else ""}" style="background-image:url(assets/news/{img}-800.webp);background-image:image-set(url(assets/news/{img}-800.webp) 1x,url(assets/news/{img}-1600.webp) 2x)">
+    return f'''<article class="fx-card{" is-open" if k==0 else ""}" data-id="{k}" style="background-image:url(assets/news/{img}-800.webp);background-image:image-set(url(assets/news/{img}-800.webp) 1x,url(assets/news/{img}-1600.webp) 2x)">
     <h3><button type="button" aria-expanded="{"true" if k==0 else "false"}" aria-controls="fx-{k}">{t}</button></h3>
     <div class="fx-body" id="fx-{k}"><dl><dt>What's happening?</dt><dd>{what}</dd><dt>Who's it for?</dt><dd>{who}</dd></dl>
       <a class="btn sun" href="{href}"{ext}>{cta}</a></div>
     <p class="fx-posted">{posted}</p></article>'''
 HAPPENING = '''<section class="block tight happening" aria-labelledby="fx-h"><div class="wrap">
   <div class="hd"><h2 id="fx-h">What's happening in Tswaing</h2><a href="news.html">All news →</a></div>
-  <div class="fx" id="fx-track">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>
+  <div class="fx" id="fx-track">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>''' + shuffle_js("fx-track",
+    'c.forEach((e,i)=>{e.classList.toggle("is-open",i===0);e.querySelector("h3 button").setAttribute("aria-expanded",i===0);});') + '''
   <div class="ev-nav fx-nav"><button type="button" class="ev-btn" id="fx-prev" aria-label="Previous story">←</button><span id="fx-count" aria-live="polite"></span><button type="button" class="ev-btn" id="fx-next" aria-label="Next story">→</button></div>
 </div></section>'''
 FX_JS = '''<script>{
@@ -424,12 +436,13 @@ NEWS_SLIDES = [("meeting-3","",MEETING_TITLE,"news.html#public-meeting","Read mo
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
-    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
+    f'<article class="nw" data-id="{i}" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
     + meet_img(im,"(max-width:760px) calc(100vw - 40px), 560px") + '<div class="nw-t">'
     + (f'<time class="nw-d">{d}</time>' if d else "") + f'<h3>{t}</h3>'
     + (f'<a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a>'
        if u.startswith("http") else f'<a class="btn nw-btn" href="{u}">{b}<span class="sr">: {t}</span></a>') + '</div></article>'
-    for i,(im,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
+    for i,(im,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>''' + shuffle_js("nw-track",
+    'c.forEach((e,i)=>e.setAttribute("aria-label",(i+1)+" of "+c.length));') + '''
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
