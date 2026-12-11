@@ -71,6 +71,7 @@ ICON = {
  "civic": CIVIC,
  "track":'<path d="M9 2h6a1 1 0 0 1 1 1v2.5H8V3a1 1 0 0 1 1-1zM5.5 4H7v3h10V4h1.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4zM7.6 13.6l1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z"/>',
  "pin":'<path d="M12 1.8a7.3 7.3 0 0 1 7.3 7.3c0 5.4-7.3 13.1-7.3 13.1S4.7 14.5 4.7 9.1A7.3 7.3 0 0 1 12 1.8zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+ "check":'<path d="M9.6 15.6 5.4 11.4 4 12.8l5.6 5.6L20.4 7.6 19 6.2z"/>',
  "phone":'<path d="M7 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2L21 14v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2z"/>',
  "chev":'<path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
@@ -154,12 +155,18 @@ document.addEventListener("visibilitychange",start);still.addEventListener("chan
 addEventListener("load",()=>prime(1),{once:true});start();}
 }</script>'''
 
-MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
+MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav"),hd=document.querySelector("header.site");
+/* phones: the open menu hangs below the sticky header, so it is given the rest of the screen and scrolls on its own */
+const fit=()=>{if(nv.classList.contains("open"))nv.style.setProperty("--nav-top",Math.max(0,Math.round(hd.getBoundingClientRect().bottom))+"px");};
+mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o);if(o){nv.scrollTop=0;fit();}});
+addEventListener("scroll",fit,{passive:true});addEventListener("resize",fit);document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
 const closeNav=()=>{nv.classList.remove("open");mb.setAttribute("aria-expanded","false");};
 const setDD=(dd,o)=>{clearTimeout(dd._t);dd.classList.toggle("open",o);dd.querySelector(".dd-btn").setAttribute("aria-expanded",o);if(o)dds.forEach(x=>x!==dd&&setDD(x,false));};
 dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
-  db.addEventListener("click",()=>setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true"));
+  db.addEventListener("click",()=>{setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true");
+    if(nv.classList.contains("open")&&dd.classList.contains("open"))requestAnimationFrame(()=>{const n=nv.getBoundingClientRect(),r=dd.getBoundingClientRect();
+      if(r.bottom>n.bottom)nv.scrollBy({top:Math.min(r.bottom-n.bottom+8,r.top-n.top),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});});});
   dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(dd,true);}});
   dd.addEventListener("mouseleave",()=>{if(hov.matches)dd._t=setTimeout(()=>setDD(dd,false),180);});
   dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(dd,false);db.focus();}});
@@ -476,26 +483,43 @@ NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
-EMERGENCY = [("k-fire","flame","Fire, rescue or any emergency","Fires, accidents, rescues and anything life-threatening. Free from any cellphone, even without airtime.","112","112"),
-             ("k-police","shield","Police (SAPS)","Crimes in progress, break-ins, violence and suspicious activity.","10111","10111"),
-             ("k-amb","ambulance","Ambulance","Medical emergencies, injuries and anyone who needs urgent care.","10177","10177"),
-             ("k-elec","bolt","Electricity faults","Power outages, fallen lines and sparking cables. Tswaing's own fault line.","053 948 1630","0539481630")]
-def _em_row(k,i,t,d,n,tel):
-    return (f'<li class="{k}"><span class="em-ic">{svg(i,"em-i")}</span><div class="em-t"><h3>{t}</h3><p>{d}</p></div>'
+EMERGENCY = [  # class, icon, name, what it is for, the short version phones show, tag, number shown, number dialled
+  ("k-fire","flame","Fire, rescue or any emergency","Fires, accidents, rescues and anything life-threatening. Call it from any cellphone.","","","112","112"),
+  ("k-police","shield","Police (SAPS)","Crimes in progress, break-ins, violence and suspicious activity.","Crime, break-ins and violence","24 hours","10111","10111"),
+  ("k-amb","ambulance","Ambulance","Medical emergencies, injuries and anyone who needs urgent care.","Injuries and medical emergencies","24 hours","10177","10177"),
+  ("k-elec","bolt","Electricity faults","Power outages, fallen lines and sparking cables, in the areas the municipality supplies.","Outages, fallen or sparking lines","Municipal line","053 948 1630","0539481630")]
+EM_FACTS = ["Free","No airtime needed","24 hours"]  # true of 112 from any South African cellphone
+EM_STEPS = [("pin","Where you are","Town, street or farm, and a landmark nearby."),
+            ("chat","What happened","And whether anyone is still in danger."),
+            ("people","Who needs help","How many people, and how badly they are hurt."),
+            ("phone","Stay on the line","Until the operator says you can hang up.")]
+def _em_row(k,i,t,d,sd,tag,n,tel):
+    return (f'<li class="{k}"><span class="em-ic">{svg(i,"em-i")}</span><div class="em-t">'
+            f'<div class="em-th"><h3>{t}</h3>{f"<span class=\"em-tag\">{tag}</span>" if tag else ""}</div>'
+            f'<p class="em-long">{d}</p><p class="em-short">{sd}</p></div>'
             f'<a class="em-num" href="tel:{tel}" aria-label="Call {t}, {n}">{svg("phone","em-ph")}<span>{n}</span></a></li>')
-_k,_i,_t,_d,_n,_tel = EMERGENCY[0]
+_k,_i,_t,_d,_sd,_tag,_n,_tel = EMERGENCY[0]
 # 112 leads (it works for every emergency, from any cellphone); the whole panel and every row can be tapped to call.
+# Below them: what to tell the operator (folded away on phones) and where to go when it is not an emergency.
 EMERGENCY_HOME = f'''<section class="block emergency-row" aria-labelledby="em-h"><div class="wrap">
   <div class="em-head"><h2 id="em-h">Emergency numbers</h2><p>Save these in your phone. In a life-threatening emergency, call first and report online later.</p></div>
   <div class="em2">
     <div class="em-main {_k}">
+      <span class="em-wm" aria-hidden="true">{svg(_i,"em-wmi")}</span>
       <div class="em-kick"><span class="em-ic">{svg(_i,"em-i")}</span><h3>{_t}</h3></div>
       <p class="em-big">{_n}</p>
       <p class="em-d">{_d}</p>
+      <ul class="em-facts">{"".join(f'<li>{svg("check","em-ck")}{f}</li>' for f in EM_FACTS)}</ul>
       <a class="em-go" href="tel:{_tel}" aria-label="Call {_n} for {_t[0].lower()+_t[1:]}">{svg("phone","em-ph")}<span>Call {_n}</span></a>
     </div>
     <ul class="em-list">{"".join(_em_row(*e) for e in EMERGENCY[1:])}</ul>
   </div>
+  <details class="em-how" id="em-how" open><summary><h3>When you call, tell them</h3></summary>
+    <ol class="em-steps">{"".join(f'<li>{svg(i,"em-si")}<b>{t}</b><span class="em-sd">{d}</span></li>' for i,t,d in EM_STEPS)}</ol>
+  </details><script>{{const d=document.getElementById("em-how");if(d&&matchMedia("(max-width:760px)").matches)d.open=false}}</script>
+  <div class="em-not">{svg("civic","em-ni")}<div><h3>Not an emergency?</h3>
+    <p>Report a streetlight, pothole, leak or other fault online, or call the municipality on <a href="tel:0539480900">053 948 0900</a>, Monday to Friday, 07:30 to 16:30.</p></div>
+    <a class="btn em-rep" href="report.html">Report a problem <span aria-hidden="true">→</span></a></div>
 </div></section>'''
 # Weather: live forecast from Open-Meteo (free, no key) for the three towns. If it can't load, an example forecast is shown and labelled.
 WEATHER_HOME = """<section class="weather-row" aria-labelledby="wx-h"><div class="wrap wx-bar">

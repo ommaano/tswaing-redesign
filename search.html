@@ -51,12 +51,18 @@
   </div>
   <div class="legal"><span>© 2026 Tswaing Local Municipality</span><span><a href="#">Privacy</a> · <a href="#">POPIA</a> · <a href="#">Accessibility</a></span></div>
 </div></footer>
-<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
+<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav"),hd=document.querySelector("header.site");
+/* phones: the open menu hangs below the sticky header, so it is given the rest of the screen and scrolls on its own */
+const fit=()=>{if(nv.classList.contains("open"))nv.style.setProperty("--nav-top",Math.max(0,Math.round(hd.getBoundingClientRect().bottom))+"px");};
+mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o);if(o){nv.scrollTop=0;fit();}});
+addEventListener("scroll",fit,{passive:true});addEventListener("resize",fit);document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
 const closeNav=()=>{nv.classList.remove("open");mb.setAttribute("aria-expanded","false");};
 const setDD=(dd,o)=>{clearTimeout(dd._t);dd.classList.toggle("open",o);dd.querySelector(".dd-btn").setAttribute("aria-expanded",o);if(o)dds.forEach(x=>x!==dd&&setDD(x,false));};
 dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
-  db.addEventListener("click",()=>setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true"));
+  db.addEventListener("click",()=>{setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true");
+    if(nv.classList.contains("open")&&dd.classList.contains("open"))requestAnimationFrame(()=>{const n=nv.getBoundingClientRect(),r=dd.getBoundingClientRect();
+      if(r.bottom>n.bottom)nv.scrollBy({top:Math.min(r.bottom-n.bottom+8,r.top-n.top),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});});});
   dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(dd,true);}});
   dd.addEventListener("mouseleave",()=>{if(hov.matches)dd._t=setTimeout(()=>setDD(dd,false),180);});
   dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(dd,false);db.focus();}});
