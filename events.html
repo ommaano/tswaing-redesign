@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
+<script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -50,6 +51,21 @@
   </div>
   <div class="legal"><span>© 2026 Tswaing Local Municipality</span><span><a href="#">Privacy</a> · <a href="#">POPIA</a> · <a href="#">Accessibility</a></span></div>
 </div></footer>
+<script>{const hd=document.querySelector("header.site");
+let tk=0;const stk=()=>{tk=0;hd.classList.toggle("stuck",scrollY>4&&hd.getBoundingClientRect().top<1);};
+addEventListener("scroll",()=>{tk=tk||requestAnimationFrame(stk);},{passive:true});stk();
+if(document.documentElement.classList.contains("mo")&&"IntersectionObserver" in window){
+ const io=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left)
+  .forEach((e,i)=>{const t=e.target;t.style.setProperty("--rd",Math.min(i*60,300)+"ms");t.classList.add("in");io.unobserve(t);
+   const end=ev=>{if(ev.target===t){t.classList.remove("rv","in");t.style.removeProperty("--rd");t.removeEventListener("animationend",end);}};t.addEventListener("animationend",end);});},{rootMargin:"0px 0px -8% 0px"});
+ const arm=()=>{const vh=innerHeight,seen=new Set();
+  document.querySelectorAll(".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,.svc,.kind,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep").forEach(el=>{let t=el;const p=el.parentElement;
+   if(p&&p.scrollWidth>p.clientWidth+2&&getComputedStyle(p).overflowX!=="visible")t=p;
+   if(seen.has(t))return;seen.add(t);const r=t.getBoundingClientRect();
+   if(!r.height||r.top<vh||getComputedStyle(t).position==="sticky")return;
+   t.classList.add("rv");io.observe(t);});};
+ addEventListener("scroll",arm,{once:true,passive:true});}
+}</script>
 <script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav"),hd=document.querySelector("header.site");
 /* phones: the open menu hangs below the sticky header, so it is given the rest of the screen and scrolls on its own */
 const fit=()=>{if(nv.classList.contains("open"))nv.style.setProperty("--nav-top",Math.max(0,Math.round(hd.getBoundingClientRect().bottom))+"px");};
