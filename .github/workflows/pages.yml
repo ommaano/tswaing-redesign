@@ -1,0 +1,54 @@
+# Publishes the site to GitHub Pages on every push to main.
+# Only the pages, their scripts and assets go online: the notes for the client,
+# the build scripts and the preview screenshots stay in the repository.
+name: Publish site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Collect the site files
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp *.html styles.css docs.js services.js _site/
+          cp -r assets _site/assets
+          rm -f _site/assets/logo.png
+
+          # Clash Display is not kept in the repository, so the published site
+          # loads it from Fontshare instead of assets/fonts.
+          sed -i "s/@font-face{font-family:'Clash Display'[^}]*}//" _site/styles.css
+          if grep -q ClashDisplay _site/styles.css; then
+            echo "The local Clash Display rule is still in styles.css"; exit 1
+          fi
+          font='<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600\&display=swap">'
+          sed -i "s#<link rel=\"stylesheet\" href=\"styles.css\">#&${font}#" _site/*.html
+          test "$(grep -l fontshare _site/*.html | wc -l)" -eq "$(ls _site/*.html | wc -l)"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
