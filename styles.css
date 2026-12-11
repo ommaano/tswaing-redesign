@@ -1157,3 +1157,58 @@ body:has(.feature-row) .veld{background:#fbeee2}
 .pstory-body p{margin:0;color:var(--muted);font-size:16.5px}
 @media(max-width:1020px){.pstory{grid-template-columns:1fr;gap:20px}}
 @media(max-width:760px){.pstory{padding:12px 12px 18px;border-radius:16px}.pstory-body{padding:0 6px}}
+
+/* v42 depth and clarity, part 2.
+   Latest news: each story says what kind of news it is and gives one line of summary; the photo sits higher. */
+.nw{align-content:start}
+.nw img{box-shadow:0 1px 2px rgba(20,40,36,.12),0 22px 26px -24px rgba(20,40,36,.6)}   /* falls below the photo, not to the sides */
+.nw-track{padding-bottom:30px;margin-bottom:-22px}   /* room for that shadow: the track clips what it scrolls */
+.nw-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+.nw-meta .pill{font-size:13px;padding:3px 11px}
+.nw-meta .pill.g{background:#d3e7e1}           /* the usual pale green disappears on this green-grey band */
+.nw-meta .nw-d{margin:0}
+.nw h3{margin-bottom:12px}
+.nw-s{margin:0 0 22px;max-width:44ch;font-size:17px;line-height:1.55;color:var(--muted)}
+@media(max-width:760px){.nw-meta{margin-bottom:8px}.nw h3{margin-bottom:8px}.nw-s{font-size:15.5px;margin-bottom:16px}.nw-track{margin-bottom:-14px}}
+
+/* What's happening: clearer photos. A light shade covers the card, and a darker one sits only behind the headline
+   and date, fading out below them, so the rest of the photo keeps its colour. The open card keeps its dark shade,
+   since its words cover it. The shades cross-fade as cards open and close. Phones keep one dark shade. */
+.fx-card{isolation:isolate}
+.fx-card h3{position:static}                    /* lets the button's ::after cover the whole card, as intended */
+.fx-card::before,.fx-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .45s}
+.fx-card::before,.fx-card.is-open::before{background:linear-gradient(180deg,rgba(18,10,4,.34) 0%,rgba(18,10,4,.08) 55%,rgba(18,10,4,.3) 100%)}
+.fx-card::after{background:linear-gradient(100deg,rgba(18,10,4,.93) 0%,rgba(18,10,4,.86) 55%,rgba(18,10,4,.52) 100%);opacity:0}
+.fx-card.is-open::before{opacity:0}
+.fx-card.is-open::after{opacity:1}
+.fx-posted{pointer-events:none}                 /* a tap on the date opens the card too */
+.fx-posted::before{content:"";position:absolute;z-index:-1;left:-60px;right:-60px;top:-700px;bottom:-130px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(18,10,4,.6) calc(100% - 120px),rgba(18,10,4,0));transition:opacity .45s}
+.fx-card.is-open .fx-posted::before{opacity:0}
+.fx-card{transition:flex-grow .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.fx-card.is-open{box-shadow:0 3px 4px rgba(40,14,6,.1),0 18px 34px -12px rgba(40,14,6,.38),0 34px 60px -30px rgba(40,14,6,.45)}
+@media (prefers-reduced-motion:reduce){.fx-card::after,.fx-posted::before{transition:none}}
+@media (min-width:761px) and (max-width:880px){.fx{height:460px}}   /* narrow tablets: the open card's last line was cut off */
+@media (max-width:760px){
+  .fx-card::before,.fx-card.is-open::before{background:linear-gradient(180deg,rgba(18,10,4,.9) 40%,rgba(18,10,4,.68));opacity:1}
+  .fx-card::after,.fx-posted::before{display:none}
+  .fx-card,.fx-card.is-open{box-shadow:0 1px 2px rgba(40,14,6,.12),0 18px 22px -20px rgba(40,14,6,.5)}   /* below the card only */
+  .fx{padding-bottom:26px;margin-bottom:-14px}   /* room for that shadow, which the scrolling row clips */
+}
+
+/* Popular services: an icon and a line saying what each one is for. Phones show the title only, to stay compact. */
+.pop a{justify-content:flex-start;gap:12px;padding:18px 14px 18px 16px;
+  box-shadow:0 1px 1px rgba(60,25,10,.05),0 2px 4px rgba(60,25,10,.05),0 8px 18px -8px rgba(60,25,10,.16),inset 0 -2px 0 rgba(94,34,19,.05)}
+.pop a:hover{box-shadow:var(--sh-2),inset 0 -2px 0 rgba(94,34,19,.05)}
+.pop-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sun-soft);color:#b4531c;
+  box-shadow:inset 0 0 0 1px rgba(232,120,44,.18)}
+.pop-i svg{width:20px;height:20px}
+.pop-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pop-t b{font-weight:700}
+.pop-t small{font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
+.pop a:hover .pop-t b{color:var(--maroon)}
+.pop a:hover .pop-i{background:#ffe4cf}
+.pop .chev{margin-left:auto}
+@media(min-width:1021px){.pop-t b{font-size:17.5px}}
+@media(min-width:1021px) and (max-width:1199px){.pop-i{display:none}}   /* four narrow tiles: no room for the icon */
+@media(max-width:480px){.pop a{gap:10px}.pop-i,.pop-t small{display:none}}
