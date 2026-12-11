@@ -71,6 +71,7 @@ ICON = {
  "civic": CIVIC,
  "track":'<path d="M9 2h6a1 1 0 0 1 1 1v2.5H8V3a1 1 0 0 1 1-1zM5.5 4H7v3h10V4h1.5A1.5 1.5 0 0 1 20 5.5v15a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-15A1.5 1.5 0 0 1 5.5 4zM7.6 13.6l1.4-1.4 2.2 2.2 4.6-4.6 1.4 1.4-6 6z"/>',
  "pin":'<path d="M12 1.8a7.3 7.3 0 0 1 7.3 7.3c0 5.4-7.3 13.1-7.3 13.1S4.7 14.5 4.7 9.1A7.3 7.3 0 0 1 12 1.8zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',
+ "phone":'<path d="M7 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2L21 14v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2z"/>',
  "chev":'<path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
@@ -90,8 +91,8 @@ SLIDES = [  # file stem, caption, object-position
   ("sunflowers","Sunflower fields: farming feeds the local economy","50% 50%"),
   ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%")]
 
-# Photos from a public meeting, supplied by the designer (assets/news). They are shared between the What's happening
-# cards and the news stories, one photo each. The alt text says what each photo shows and names nobody.
+# Photos from a public meeting, supplied by the designer (assets/news). The alt text says what each photo shows
+# and names nobody.
 MEET_ALT = {
   "meeting-1":"Residents seated in rows in a full hall, with a camera operator filming at the back",
   "meeting-2":"A speaker in a green shirt holds a microphone and notes while a sign language interpreter signs on the right",
@@ -101,9 +102,31 @@ MEET_ALT = {
   "meeting-6":"A speaker in a grey blazer gestures while talking into a microphone",
   "meeting-7":"A speaker in a gold pleated dress at the microphone, with a sign language interpreter alongside",
   "meeting-8":"A person in a navy blazer stands among the seated audience and speaks into a microphone"}
-def meet_img(f, sizes, lazy=True):
-    return (f'<img src="assets/news/{f}-800.webp" srcset="assets/news/{f}-800.webp 800w, assets/news/{f}-1600.webp 1600w" '
-            f'sizes="{sizes}" alt="{MEET_ALT[f]}"{" loading=\"lazy\"" if lazy else ""}>')
+# Every photo the news stories and What's happening cards can use: the meeting photos above plus the older photos
+# from the municipality's own site (tswaing.gov.za) that the first version of the design used. Each entry: its files
+# (path, pixel width), the alt text, and whether it is a public meeting photo. The wide photos have one large file
+# only, because the cards crop them to the middle and a smaller file would come out blurred.
+PHOTOS = {**{f"meeting-{i}": ([(f"assets/news/meeting-{i}-800.webp",800),(f"assets/news/meeting-{i}-1600.webp",1600)],
+                              MEET_ALT[f"meeting-{i}"], True) for i in range(1,9)},
+  "chamber": ([("assets/news/chamber-800.webp",800),("assets/news/chamber-1600.webp",1600)],"Council in session in the Tswaing council chamber",False),
+  "council": ([("assets/news/council-800.webp",800)],"Councillors seated in the Tswaing council chamber",False),
+  "offices": ([("assets/news/offices-960.webp",960)],"Tswaing municipal offices in Delareyville",False),
+  "school": ([("assets/news/school-1600.webp",1600)],"Learners outside the Phumelela School building",False),
+  "sunflowers": ([("assets/slides/sunflowers-1600.webp",1600)],"A field of sunflowers",False)}
+def photo_img(f, sizes, lazy=True):
+    fs, alt, _ = PHOTOS[f]
+    ss = f' srcset="{", ".join(f"{u} {w}w" for u,w in fs)}"' if len(fs) > 1 else ""
+    return f'<img src="{fs[0][0]}"{ss} sizes="{sizes}" alt="{alt}"{" loading=\"lazy\"" if lazy else ""}>'
+def photo_bg(f):
+    fs = PHOTOS[f][0]
+    return f"background-image:url({fs[0][0]})" + (f";background-image:image-set(url({fs[0][0]}) 1x,url({fs[1][0]}) 2x)" if len(fs) > 1 else "")
+# The home page deals these photos out afresh on every load: tsPhotos(n) hands a row n photos that no other row has,
+# always at least one meeting photo and one older photo. Its script has to come before both rows in the page.
+_POOL = [[k, fs[0][0], fs[1][0] if len(fs) > 1 else "", fs[-1][1], fs[0][1], alt, int(m)] for k,(fs,alt,m) in PHOTOS.items()]
+PHOTO_DEAL_JS = ('<script>{const P=%s;window.tsShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};'
+                 'tsShuffle(P);const take=f=>{const i=P.findIndex(f);return i<0?null:P.splice(i,1)[0]};'
+                 'window.tsPhotos=n=>{const r=[take(p=>p[6]),take(p=>!p[6])];while(r.length<n)r.push(take(()=>1));return r.slice(0,n)};}</script>'
+                 ) % json.dumps(_POOL, ensure_ascii=False)
 MEETING_TITLE = "Residents have their say at a public meeting with the North West Provincial Legislature"
 MEETING_TEXT = "Residents filled the hall for a public meeting with the North West Provincial Legislature. People spoke from the floor, and speeches were interpreted into sign language."
 def _slide(k, s_):
@@ -263,10 +286,10 @@ DOC = "https://tswaing.gov.za/images/documents/"
 FX = [("meeting-2","2026/27 budget and new tariffs",
        "Council adopted the final budget. New tariffs for electricity, refuse and rates apply from 1 July.",
        "Everyone with a municipal account","See the tariffs",DOC+"2026/2026-27_Budget.pdf","Posted 2026"),
-      ("meeting-8","Supple&shy;mentary valuation roll: object in time",  # soft hyphen: the word is wider than a closed card
+      ("school","Supple&shy;mentary valuation roll: object in time",  # soft hyphen: the word is wider than a closed card
        "The supplementary valuation roll is open for inspection. If you think your property's value is wrong, you can lodge an objection.",
        "Property owners","How to object","services.html#svc-objection","Posted 2026"),
-      ("meeting-6","Your new Council, 2026–2031",
+      ("chamber","Your new Council, 2026–2031",
        "The newly elected Council has held its first meeting. Ward councillors will be listed as results are confirmed.",
        "All residents of the 15 wards","Meet the Council","council.html","Posted 2026"),
       ("meeting-7","Help with your municipal bill",
@@ -276,17 +299,18 @@ FX = [("meeting-2","2026/27 budget and new tariffs",
 # It runs straight after the row's markup, before the first paint, so the row never jumps. The first item is never
 # the one that came first on the previous load (remembered in localStorage where the browser allows it). The row is
 # scrolled back to the start afterwards: the browser would otherwise follow the old first item to its new place.
+# `after` runs before that scroll, because the scroll makes the browser lay the row out and fetch its photos.
 def shuffle_js(track, after=""):
     return ('<script>{const t=document.getElementById("%s"),c=[...t.children],k="shuffle-%s";let last=null;'
             'try{last=localStorage.getItem(k)}catch(e){}'
             'for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}'
             'if(c.length>1&&c[0].dataset.id===last){const j=1+Math.floor(Math.random()*(c.length-1));[c[0],c[j]]=[c[j],c[0]];}'
             'try{localStorage.setItem(k,c[0].dataset.id)}catch(e){}'
-            'c.forEach(e=>t.appendChild(e));t.scrollLeft=0;%s}</script>') % (track, track, after)
+            'c.forEach(e=>t.appendChild(e));%st.scrollLeft=0;}</script>') % (track, track, after)
 def fx_card(k,c):
     img,t,what,who,cta,href,posted=c
     ext=' target="_blank" rel="noopener"' if href.startswith("http") else ""
-    return f'''<article class="fx-card{" is-open" if k==0 else ""}" data-id="{k}" style="background-image:url(assets/news/{img}-800.webp);background-image:image-set(url(assets/news/{img}-800.webp) 1x,url(assets/news/{img}-1600.webp) 2x)">
+    return f'''<article class="fx-card{" is-open" if k==0 else ""}" data-id="{k}" data-photo="{img}" style="{photo_bg(img)}">
     <h3><button type="button" aria-expanded="{"true" if k==0 else "false"}" aria-controls="fx-{k}">{t}</button></h3>
     <div class="fx-body" id="fx-{k}"><dl><dt>What's happening?</dt><dd>{what}</dd><dt>Who's it for?</dt><dd>{who}</dd></dl>
       <a class="btn sun" href="{href}"{ext}>{cta}</a></div>
@@ -294,7 +318,9 @@ def fx_card(k,c):
 HAPPENING = '''<section class="block tight happening" aria-labelledby="fx-h"><div class="wrap">
   <div class="hd"><h2 id="fx-h">What's happening in Tswaing</h2><a href="news.html">All news →</a></div>
   <div class="fx" id="fx-track">''' + "".join(fx_card(k,c) for k,c in enumerate(FX)) + '''</div>''' + shuffle_js("fx-track",
-    'c.forEach((e,i)=>{e.classList.toggle("is-open",i===0);e.querySelector("h3 button").setAttribute("aria-expanded",i===0);});') + '''
+    'c.forEach((e,i)=>{e.classList.toggle("is-open",i===0);e.querySelector("h3 button").setAttribute("aria-expanded",i===0);});'
+    'if(window.tsPhotos)tsShuffle(tsPhotos(c.length)).forEach((p,i)=>{const e=c[i];if(!p||!e)return;'
+    'e.style.backgroundImage="url("+p[1]+")";if(p[2])e.style.backgroundImage="image-set(url("+p[1]+") 1x,url("+p[2]+") 2x)";e.dataset.photo=p[0];});') + '''
   <div class="ev-nav fx-nav"><button type="button" class="ev-btn" id="fx-prev" aria-label="Previous story">←</button><span id="fx-count" aria-live="polite"></span><button type="button" class="ev-btn" id="fx-next" aria-label="Next story">→</button></div>
 </div></section>'''
 FX_JS = '''<script>{
@@ -427,22 +453,26 @@ render();
 }</script>'''
 
 # ---------- HOME ----------
-# Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News). Each story has the same
-# photo here and on the News page. The meeting story has no date until the municipality confirms it.
+# Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News). The photos listed here
+# show without JavaScript; otherwise each load deals new ones (PHOTO_DEAL_JS), and the meeting story always gets a
+# meeting photo. The meeting story has no date until the municipality confirms it.
 NEWS_SLIDES = [("meeting-3","",MEETING_TITLE,"news.html#public-meeting","Read more"),
-               ("meeting-1","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
-               ("meeting-4","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
+               ("council","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
+               ("offices","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
                ("meeting-5","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
-    f'<article class="nw" data-id="{i}" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
-    + meet_img(im,"(max-width:760px) calc(100vw - 40px), 560px") + '<div class="nw-t">'
+    f'<article class="nw" data-id="{i}" data-photo="{im}"{" data-meet" if t == MEETING_TITLE else ""} aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
+    + photo_img(im,"(max-width:760px) calc(100vw - 40px), 560px") + '<div class="nw-t">'
     + (f'<time class="nw-d">{d}</time>' if d else "") + f'<h3>{t}</h3>'
     + (f'<a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a>'
        if u.startswith("http") else f'<a class="btn nw-btn" href="{u}">{b}<span class="sr">: {t}</span></a>') + '</div></article>'
     for i,(im,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>''' + shuffle_js("nw-track",
-    'c.forEach((e,i)=>e.setAttribute("aria-label",(i+1)+" of "+c.length));') + '''
+    'c.forEach((e,i)=>e.setAttribute("aria-label",(i+1)+" of "+c.length));'
+    'if(window.tsPhotos){const r=tsPhotos(c.length),m=c.filter(e=>"meet" in e.dataset),o=c.filter(e=>!("meet" in e.dataset)),'
+    'put=(e,p)=>{const g=e&&e.querySelector("img");if(!p||!g)return;if(p[2])g.srcset=p[1]+" "+p[4]+"w, "+p[2]+" "+p[3]+"w";else g.removeAttribute("srcset");'
+    'g.src=p[1];g.alt=p[5];e.dataset.photo=p[0];};put(m[0],r[0]);tsShuffle(r.slice(1)).forEach((p,i)=>put(o[i],p));}') + '''
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
@@ -450,11 +480,22 @@ EMERGENCY = [("k-fire","flame","Fire, rescue or any emergency","Fires, accidents
              ("k-police","shield","Police (SAPS)","Crimes in progress, break-ins, violence and suspicious activity.","10111","10111"),
              ("k-amb","ambulance","Ambulance","Medical emergencies, injuries and anyone who needs urgent care.","10177","10177"),
              ("k-elec","bolt","Electricity faults","Power outages, fallen lines and sparking cables. Tswaing's own fault line.","053 948 1630","0539481630")]
-EMERGENCY_HOME = '''<section class="block emergency-row" aria-labelledby="em-h"><div class="wrap">
+def _em_row(k,i,t,d,n,tel):
+    return (f'<li class="{k}"><span class="em-ic">{svg(i,"em-i")}</span><div class="em-t"><h3>{t}</h3><p>{d}</p></div>'
+            f'<a class="em-num" href="tel:{tel}" aria-label="Call {t}, {n}">{svg("phone","em-ph")}<span>{n}</span></a></li>')
+_k,_i,_t,_d,_n,_tel = EMERGENCY[0]
+# 112 leads (it works for every emergency, from any cellphone); the whole panel and every row can be tapped to call.
+EMERGENCY_HOME = f'''<section class="block emergency-row" aria-labelledby="em-h"><div class="wrap">
   <div class="em-head"><h2 id="em-h">Emergency numbers</h2><p>Save these in your phone. In a life-threatening emergency, call first and report online later.</p></div>
-  <ul class="em">''' + "".join(
-    f'<li class="{k}"><div class="em-top">{svg(i,"em-i")}</div><div class="em-b"><h3>{t}</h3><p>{d}</p><a class="em-n" href="tel:{tel}">{n}</a><a class="btn em-call" href="tel:{tel}" aria-label="Call {t}, {n}">Call now</a></div></li>'
-    for k,i,t,d,n,tel in EMERGENCY) + '''</ul>
+  <div class="em2">
+    <div class="em-main {_k}">
+      <div class="em-kick"><span class="em-ic">{svg(_i,"em-i")}</span><h3>{_t}</h3></div>
+      <p class="em-big">{_n}</p>
+      <p class="em-d">{_d}</p>
+      <a class="em-go" href="tel:{_tel}" aria-label="Call {_n} for {_t[0].lower()+_t[1:]}">{svg("phone","em-ph")}<span>Call {_n}</span></a>
+    </div>
+    <ul class="em-list">{"".join(_em_row(*e) for e in EMERGENCY[1:])}</ul>
+  </div>
 </div></section>'''
 # Weather: live forecast from Open-Meteo (free, no key) for the three towns. If it can't load, an example forecast is shown and labelled.
 WEATHER_HOME = """<section class="weather-row" aria-labelledby="wx-h"><div class="wrap wx-bar">
@@ -534,6 +575,7 @@ home = f'''{WEATHER_HOME}
     </ul>
   </section>
 </div>{HERO_CTL}</section>
+{PHOTO_DEAL_JS}
 {NEWS_HOME}
 {POPULAR_HOME}
 {HAPPENING}
@@ -788,7 +830,7 @@ page("vacancies.html","Vacancies | Tswaing Local Municipality","vacancies.html",
 
 # ---------- NEWS ----------
 LEAD_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" aria-labelledby="pm-h">
-  <div class="pstory-ph">{meet_img("meeting-3","(max-width:1020px) calc(100vw - 64px), 660px",lazy=False)}</div>
+  <div class="pstory-ph">{photo_img("meeting-3","(max-width:1020px) calc(100vw - 64px), 660px",lazy=False)}</div>
   <div class="pstory-body"><span class="pill g">Community</span>
     <h2 id="pm-h">{MEETING_TITLE}</h2>
     <p>{MEETING_TEXT}</p></div>
@@ -796,13 +838,13 @@ LEAD_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" a
 _card_sizes = "(max-width:760px) calc(100vw - 40px), (max-width:1020px) calc(50vw - 30px), 380px"
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
 <section class="block tight textured">{LEAD_STORY}<div class="wrap news row3 lift">
-  <article class="story">{meet_img("meeting-1",_card_sizes)}<div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
+  <article class="story">{photo_img("chamber",_card_sizes)}<div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
     <h3><a href="{DOC}Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
     <p>The first meeting of the newly elected Council has been called. Read the official notice.</p></div></article>
-  <article class="story">{meet_img("meeting-4",_card_sizes)}<div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
+  <article class="story">{photo_img("offices",_card_sizes)}<div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
     <h3><a href="{DOC}2026/2026-27_Budget.pdf">2026/27 Budget and tariffs published</a></h3>
     <p>The final annual budget and the tariffs for the new financial year are available.</p></div></article>
-  <article class="story">{meet_img("meeting-5",_card_sizes)}<div class="body"><span class="pill">Property</span> <time class="when">2026</time>
+  <article class="story">{photo_img("school",_card_sizes)}<div class="body"><span class="pill">Property</span> <time class="when">2026</time>
     <h3><a href="{DOC}2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
     <p>Property owners can inspect the supplementary roll and lodge objections.</p></div></article>
 </div>
