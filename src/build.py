@@ -51,6 +51,7 @@ PYLON = STROKE.format('<path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 1
 TAP = '<path d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/>'
 CIVIC = '<path d="M12 1.8 21.8 7.6a.6.6 0 0 1-.3 1.1h-19a.6.6 0 0 1-.3-1.1zM3 9.6h18v2H3zM4.4 12.6h2.2v6.2H4.4zM8.8 12.6H11v6.2H8.8zM13 12.6h2.2v6.2H13zM17.4 12.6h2.2v6.2h-2.2zM2.6 19.6h18.8v1.4H2.6zM1.6 21.6h20.8V23H1.6z"/>'
 ICON = {
+ "camera":'<path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
  "flame":'<path d="M12 2c1 4 6 6.5 6 12.5a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3.2 1.8 1 3 2.2 3.5C10.6 9 11 5 12 2zM12 13c.8 1.3 2.5 2.2 2.5 3.8a2.5 2.5 0 0 1-5 0c0-1.6 1.7-2.5 2.5-3.8z"/>',
  "shield":'<path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zM12 4.2v15.6c3.4-1.5 6-5 6-8.8V6.4z"/>',
  "ambulance":'<path d="M2 7a1 1 0 0 1 1-1h11v9H2zM15 9h3.5l3.5 4v2h-7zM7 7.5h2v2h2v2H9v2H7v-2H5v-2h2zM16.2 10h1.8l2 2.5h-3.8zM4 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM15 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"/>',
@@ -185,7 +186,7 @@ if(secLinks.length){syncSec();addEventListener("hashchange",syncSec);document.ad
 # time in reading order. Nothing is hidden before that first scroll, so the whole page is there at load, and nothing
 # moves at all with reduced motion (the "mo" class is only set when motion is welcome).
 REVEAL = (".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,"
-          ".svc,.kind,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
+          ".svc,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
 MOTION_JS = '''<script>{const hd=document.querySelector("header.site");
 let tk=0;const stk=()=>{tk=0;hd.classList.toggle("stuck",scrollY>4&&hd.getBoundingClientRect().top<1);};
 addEventListener("scroll",()=>{tk=tk||requestAnimationFrame(stk);},{passive:true});stk();
@@ -993,20 +994,69 @@ dirs = [("Office of the Municipal Manager",["Mr Borman Phutiyagae, Acting Munici
         ("Performance Management",["Ms Agreenet Monnapula, M&amp;E Officer"]),
         ("Corporate Services",["Ms Ouma Tlhale, Corporate Administration","Mr Lebogang Letlakane, Human Resources"]),
         ("Technical Services",["Mr Kutlwano Dikgwatlhe, Acting Director","Roads: <a href=\"tel:0539480074\">053 948 0074</a> · Electricity: <a href=\"tel:0539481630\">053 948 1630</a>"])]
-KINDS = [("electricity","bolt","Electricity"),("streetlight","lamp","Streetlight"),("road","road","Pothole or road"),("water","drop","Water or sewer"),
-         ("refuse","bin","Refuse"),("account","card","Account query"),("other","chat","Something else")]
-kinds = '<fieldset class="kinds full"><legend>What is the problem?</legend>' + "".join(f'<label class="kind"><input type="radio" name="kind" value="{v}"{" checked" if i==0 else ""}>{svg(ic_,"ic")}<span>{l}</span></label>' for i,(v,ic_,l) in enumerate(KINDS)) + '</fieldset>'
-report = f'''<form class="f grid2" id="reportform">
-      {kinds}
-      <p class="callout full" id="kind-note" aria-live="polite"></p>
-      <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
-      <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required></div>
-      <div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-      <div><label for="ph">Cellphone (for your reference number)</label><input id="ph" type="tel" autocomplete="tel" required></div>
-      <div class="full"><label for="msg">Details</label><textarea id="msg" placeholder="What is wrong, and since when?"></textarea></div>
-      <p class="full"><button class="btn" type="submit">Submit report</button></p>
-    </form>'''
-track = '''<form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required></div>
+KINDS = [("electricity","bolt","Electricity","No power, sparks, fallen lines","e.g. The whole street has had no power since 6 pm"),
+         ("streetlight","lamp","Streetlight","Off, flickering or on all day","e.g. The light outside number 12 has been off for a week"),
+         ("road","road","Pothole or road","Potholes, signs, blocked drains","e.g. A deep pothole in the left lane, near the school"),
+         ("water","drop","Water or sewer","Leaks, bursts, blocked sewers","e.g. Water has been running down the street since this morning"),
+         ("refuse","bin","Refuse","Missed bins, illegal dumping","e.g. Our bins were not collected on Tuesday"),
+         ("account","card","Account query","Bills, payments, meter readings","e.g. My account shows a payment I did not make"),
+         ("other","chat","Something else","Anything not listed here","Tell us what is wrong")]
+TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+kinds = "".join(f'<label class="rp-kind"><input type="radio" name="kind" value="{v}" data-ph="{ph}">{svg(ic_,"rp-ic")}<span class="rp-t"><b>{l}</b><small>{h}</small></span><span class="rp-tick" aria-hidden="true">{TICK}</span></label>' for v,ic_,l,h,ph in KINDS)
+report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b> Don't wait for a report: call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</span></p>
+    <div class="rp">
+    <form class="rp-form" id="reportform" novalidate>
+      <fieldset class="rp-step" id="st-kind">
+        <legend><span class="rp-n" aria-hidden="true">1</span>What is the problem?</legend>
+        <p class="rp-err" id="e-kind" hidden>Choose what the problem is.</p>
+        <div class="rp-pickrow"><div class="rp-kinds">{kinds}</div><button type="button" class="rp-change" hidden>Change</button></div>
+        <p class="rp-note" id="kind-note" aria-live="polite" hidden></p>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">2</span>Where is it?</legend>
+        <div class="rp-two">
+          <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
+          <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required aria-describedby="h-loc e-loc">
+            <p class="rp-hint" id="h-loc">A street and house number, or something close by, like a school or shop.</p>
+            <p class="rp-err" id="e-loc" hidden>Enter a street address or a landmark near the problem.</p></div>
+        </div>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">3</span>How can we reach you?</legend>
+        <div class="rp-two">
+          <div><label for="ph">Cellphone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="h-ph e-ph">
+            <p class="rp-hint" id="h-ph">We send your reference number to this number by SMS.</p>
+            <p class="rp-err" id="e-ph" hidden>Enter a South African cellphone number, like 072 123 4567.</p></div>
+          <div><label for="nm">Your name <span class="opt">(optional)</span></label><input id="nm" autocomplete="name"></div>
+        </div>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">4</span>Anything else? <span class="opt">(optional)</span></legend>
+        <label for="msg">What is wrong, and since when?</label><textarea id="msg" placeholder="Tell us what is wrong"></textarea>
+        <div class="rp-photo"><input type="file" id="pic" accept="image/*"><label for="pic" class="rp-pick">{svg("camera","rp-cam")}Add a photo</label>
+          <div class="rp-thumb" hidden><img alt="The photo you chose"><span class="rp-fn"></span><button type="button" class="rp-rm">Remove</button></div></div>
+      </fieldset>
+      <div class="rp-send"><button class="btn rp-btn" type="submit">Send report</button><p class="fine">Design concept: nothing is sent.</p></div>
+    </form>
+    <div class="rp-done" id="rp-done" tabindex="-1" hidden>
+      <h3 class="rp-ok"><span class="rp-okic" aria-hidden="true">{TICK}</span>Report sent</h3>
+      <p class="rp-refl">Your reference number</p>
+      <p class="rp-ref" id="rp-ref">TSW-2026-01482</p>
+      <p>We have sent it by SMS to <b id="rp-phone"></b>. Keep it to follow progress.</p>
+      <dl class="rp-sum"><dt>Problem</dt><dd id="rp-s-kind"></dd><dt>Where</dt><dd id="rp-s-loc"></dd></dl>
+      <div class="rp-acts"><a class="btn" href="#track" id="rp-track">Track this report</a><button type="button" class="btn ghost" id="rp-again">Report another problem</button></div>
+      <p class="fine">Design concept: an example reference, nothing was sent.</p>
+    </div>
+    <aside class="rp-next" aria-labelledby="rp-next-h"><h3 id="rp-next-h">What happens next</h3>
+      <ol class="rp-flow">
+        <li><b>You get an SMS</b><span>It has your reference number, like TSW-2026-01482.</span></li>
+        <li><b>A team is assigned</b><span>Water and sewer reports go to Ngaka Modiri Molema District, which runs those services.</span></li>
+        <li><b>You follow progress</b><span>Enter your reference under <a href="#track">Track my report</a> to see it go from logged to resolved.</span></li>
+      </ol>
+      <p class="rp-call">Rather phone? Call <a href="tel:0539480900">053 948 0900</a>, Monday to Friday, 07:30–16:30.</p>
+    </aside>
+    </div>'''
+track = '''<form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required autocapitalize="characters"></div>
       <button class="btn" type="submit">Check status</button></form>
     <div id="trackresult" aria-live="polite"></div>'''
 directory = '<div class="dir three lift">' + "".join(f'<div class="card"><h3>{n}</h3>' + "".join(f"<p>{l}</p>" for l in ls) + "</div>" for n,ls in dirs) + '</div>'
@@ -1022,23 +1072,61 @@ subscribe = '''<form class="f grid2" onsubmit="event.preventDefault();this.inner
 reportpg = head("Report","Report it, track it","Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.") + f'''
 <section class="block tight textured"><div class="wrap">
   {sections([("report","Report a problem",report),("track","Track my report",track)])}
-  <p class="urgent">Emergency? Call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</p>
 </div></section>'''
 contact = head("Contact","Contact the municipality","Visit or call us, find a quick answer, or get notices on your phone. To report a fault, use <a href=\"report.html\">Report</a>. For a specific office, see <a href=\"directorates.html\">Directorates</a>.") + f'''
 <section class="block tight textured"><div class="wrap">
   {sections([("visit","Visit us",visit),("questions","Common questions",faq_html),("subscribe","Get notices",subscribe)])}
 </div></section>'''
-report_js = SECTIONS_JS + '''<script>{
-const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
-const kn=document.getElementById("kind-note");
-const setNote=()=>{const v=document.querySelector("[name=kind]:checked").value;kn.textContent=notes[v]||"";kn.hidden=!notes[v];};
-document.querySelectorAll("[name=kind]").forEach(r=>r.addEventListener("change",setNote));setNote();
-document.getElementById("reportform").addEventListener("submit",e=>{e.preventDefault();
-  e.target.innerHTML='<div class="card full done-card"><h3>Report logged: TSW-2026-01482</h3><p>We have sent this reference number to your cellphone. Use it under <a href="#track">Track my report</a> to follow progress.</p><p class="fine">Design concept: example only, nothing was sent.</p></div>';});
-document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefault();
-  const ref=document.getElementById("ref").value.trim().toUpperCase().replace(/[<>&"]/g,"");
-  const steps=[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
-  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
+report_js = SECTIONS_JS + r'''<script>{
+const f=document.getElementById("reportform"),st=document.getElementById("st-kind"),kinds=[...f.querySelectorAll("[name=kind]")];
+const note=document.getElementById("kind-note"),chg=st.querySelector(".rp-change"),msg=document.getElementById("msg");
+const loc=document.getElementById("loc"),ph=document.getElementById("ph"),town=document.getElementById("w");
+const done=document.getElementById("rp-done"),REF="TSW-2026-01482";
+const notes={electricity:'A fallen line or sparks? Keep away and call <a href="tel:0539481630">053 948 1630</a> now. If Eskom supplies your area directly, report the fault to Eskom on <a href="tel:0860037566">08600 37566</a>.',
+  water:"Water and sanitation are run by Ngaka Modiri Molema District. We log your report and pass it on.",
+  account:"Have your municipal account number ready, and add it under step 4."};
+const cur=()=>kinds.find(k=>k.checked);
+const err=(id,on)=>{document.getElementById("e-"+id).hidden=!on;const el=document.getElementById(id);if(el)el.setAttribute("aria-invalid",on?"true":"false");};
+const mark=()=>{kinds.forEach(k=>k.closest(".rp-kind").classList.toggle("on",k.checked));const k=cur(),n=k&&notes[k.value];
+  note.innerHTML=n||"";note.hidden=!n;if(k){msg.placeholder=k.dataset.ph;err("kind",false);}};
+const fold=on=>{st.classList.toggle("is-set",on);chg.hidden=!on;};
+let ptr=false;/* true while the last press was on the problem list: a tap folds it, keys and Tab do not until focus leaves */
+document.addEventListener("pointerdown",e=>{ptr=st.contains(e.target);},true);document.addEventListener("keydown",()=>{ptr=false;},true);
+kinds.forEach(k=>{k.addEventListener("change",mark);
+  k.addEventListener("click",()=>{mark();if(ptr)setTimeout(()=>fold(true),160);});});
+st.addEventListener("focusout",e=>{if(!ptr&&cur()&&!st.contains(e.relatedTarget))fold(true);});
+chg.addEventListener("click",()=>{st.classList.remove("is-set");(cur()||kinds[0]).focus();chg.hidden=true;});
+const phOk=v=>/^(\+27|0)\d{9}$/.test(v.replace(/[\s()-]/g,""));
+loc.addEventListener("input",()=>{if(loc.value.trim())err("loc",false);});
+ph.addEventListener("input",()=>{if(phOk(ph.value))err("ph",false);});
+const pic=document.getElementById("pic"),th=f.querySelector(".rp-thumb"),pick=f.querySelector(".rp-pick");
+pic.addEventListener("change",()=>{const p=pic.files[0];if(!p)return;th.querySelector("img").src=URL.createObjectURL(p);
+  th.querySelector(".rp-fn").textContent=p.name;th.hidden=false;pick.hidden=true;pic.tabIndex=-1;});
+const clearPic=()=>{pic.value="";th.hidden=true;pick.hidden=false;pic.tabIndex=0;};
+f.querySelector(".rp-rm").addEventListener("click",()=>{clearPic();pic.focus();});
+f.addEventListener("submit",e=>{e.preventDefault();const bad=[];
+  if(!cur()){err("kind",true);fold(false);bad.push(kinds[0]);}
+  const l=!loc.value.trim();err("loc",l);if(l)bad.push(loc);
+  const p=!phOk(ph.value);err("ph",p);if(p)bad.push(ph);
+  if(bad.length){bad[0].focus();return;}
+  let d=ph.value.replace(/\D/g,"");if(d.startsWith("27"))d="0"+d.slice(2);
+  document.getElementById("rp-phone").textContent=d.slice(0,3)+" *** **"+d.slice(-2);
+  document.getElementById("rp-s-kind").textContent=cur().closest(".rp-kind").querySelector("b").textContent;
+  document.getElementById("rp-s-loc").textContent=loc.value.trim()+", "+town.value;
+  f.hidden=true;done.hidden=false;done.focus({preventScroll:true});
+  scrollTo({top:Math.max(0,done.getBoundingClientRect().top+scrollY-140)});});
+document.getElementById("rp-again").addEventListener("click",()=>{f.reset();clearPic();fold(false);mark();
+  ["loc","ph"].forEach(i=>err(i,false));done.hidden=true;f.hidden=false;kinds[0].focus({preventScroll:true});
+  scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY-140)});});
+const tf=document.getElementById("trackform"),ref=document.getElementById("ref");
+document.getElementById("rp-track").addEventListener("click",()=>{ref.value=REF;tf.requestSubmit();});
+tf.addEventListener("submit",e=>{e.preventDefault();
+  const r=ref.value.trim().toUpperCase().replace(/[<>&"]/g,""),mine=r===REF&&!done.hidden;
+  const what=mine?document.getElementById("rp-s-kind").textContent:"Streetlight not working";
+  const steps=mine?[["Logged","Report received just now"],["Assigned",""],["In progress",""],["Resolved",""]]
+    :[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
+  const at=mine?0:2;
+  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${r}: ${what.replace(/[<>&"]/g,"")}</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<=at?"done":""}${i===at?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
 }</script>'''
 page("report.html","Report a problem | Tswaing Local Municipality","report.html",reportpg,report_js)
 page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,SECTIONS_JS)

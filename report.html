@@ -34,19 +34,61 @@
   <div class="crumbs"><a href="index.html">Home</a> / Report</div><h1>Report it, track it</h1><p>Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.</p>
 </div></section>
 <section class="block tight textured"><div class="wrap">
-  <section class="sec" id="p-report" data-sec="report" aria-labelledby="h-report"><h2 class="sec-h" id="h-report" tabindex="-1">Report a problem</h2><form class="f grid2" id="reportform">
-      <fieldset class="kinds full"><legend>What is the problem?</legend><label class="kind"><input type="radio" name="kind" value="electricity" checked><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 11.5h13"/><path d="M8.3 13.5 17.1 20M15.7 13.5 6.9 20"/><path d="M4.5 7.5V10M19.5 7.5V10M6 11.5v2M18 11.5v2"/></g></svg></span><span>Electricity</span></label><label class="kind"><input type="radio" name="kind" value="streetlight"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 22V7a4 4 0 0 1 4-4h4"/><path d="M3.5 22h6"/></g><path d="M13.4 2h7.4a.7.7 0 0 1 .6 1l-2 4.4h-4.6l-2-4.4a.7.7 0 0 1 .6-1zM17.1 9l1.2 2.6h-2.4z"/></svg></span><span>Streetlight</span></label><label class="kind"><input type="radio" name="kind" value="road"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 2h6.8l6.1 20h-19zM11.3 4h1.4v3.2h-1.3zM11.1 10.2h1.8v3.6h-1.8zM10.9 16.8h2.2v3.6h-2.2z"/></svg></span><span>Pothole or road</span></label><label class="kind"><input type="radio" name="kind" value="water"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/></svg></span><span>Water or sewer</span></label><label class="kind"><input type="radio" name="kind" value="refuse"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M9 1.8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2zM4.3 4.6h15.4a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1zM5 9.2h14l-1.1 10.1a2.6 2.6 0 0 0-4 2.4H7.8a1.6 1.6 0 0 1-1.6-1.4zM8 11.6h8v1.7H8z"/><circle cx="16.6" cy="20.4" r="2"/></svg></span><span>Refuse</span></label><label class="kind"><input type="radio" name="kind" value="account"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM2 8.3h20v2.6H2zM5 14.6h5.5v1.8H5z"/></svg></span><span>Account query</span></label><label class="kind"><input type="radio" name="kind" value="other"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M12 3c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4 20.4l1.4-4.3C4 14.7 3 12.8 3 10.6 3 6.4 7 3 12 3zM7.2 9.6h2.2v2.2H7.2zM10.9 9.6h2.2v2.2h-2.2zM14.6 9.6h2.2v2.2h-2.2z"/></svg></span><span>Something else</span></label></fieldset>
-      <p class="callout full" id="kind-note" aria-live="polite"></p>
-      <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
-      <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required></div>
-      <div><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-      <div><label for="ph">Cellphone (for your reference number)</label><input id="ph" type="tel" autocomplete="tel" required></div>
-      <div class="full"><label for="msg">Details</label><textarea id="msg" placeholder="What is wrong, and since when?"></textarea></div>
-      <p class="full"><button class="btn" type="submit">Submit report</button></p>
-    </form><nav class="sec-pn" aria-label="More in this section"><span></span><a class="sec-next" href="#track"><small>Next</small>Track my report</a></nav></section><section class="sec" id="p-track" data-sec="track" aria-labelledby="h-track" hidden><h2 class="sec-h" id="h-track" tabindex="-1">Track my report</h2><form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required></div>
+  <section class="sec" id="p-report" data-sec="report" aria-labelledby="h-report"><h2 class="sec-h" id="h-report" tabindex="-1">Report a problem</h2><p class="rp-urgent"><span class="rp-uic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M7 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2L21 14v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2z"/></svg></span><span><b>In danger?</b> Don't wait for a report: call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</span></p>
+    <div class="rp">
+    <form class="rp-form" id="reportform" novalidate>
+      <fieldset class="rp-step" id="st-kind">
+        <legend><span class="rp-n" aria-hidden="true">1</span>What is the problem?</legend>
+        <p class="rp-err" id="e-kind" hidden>Choose what the problem is.</p>
+        <div class="rp-pickrow"><div class="rp-kinds"><label class="rp-kind"><input type="radio" name="kind" value="electricity" data-ph="e.g. The whole street has had no power since 6 pm"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 22 10.5 3h3l4 19"/><path d="M4 7.5h16M5.5 11.5h13"/><path d="M8.3 13.5 17.1 20M15.7 13.5 6.9 20"/><path d="M4.5 7.5V10M19.5 7.5V10M6 11.5v2M18 11.5v2"/></g></svg></span><span class="rp-t"><b>Electricity</b><small>No power, sparks, fallen lines</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="streetlight" data-ph="e.g. The light outside number 12 has been off for a week"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 22V7a4 4 0 0 1 4-4h4"/><path d="M3.5 22h6"/></g><path d="M13.4 2h7.4a.7.7 0 0 1 .6 1l-2 4.4h-4.6l-2-4.4a.7.7 0 0 1 .6-1zM17.1 9l1.2 2.6h-2.4z"/></svg></span><span class="rp-t"><b>Streetlight</b><small>Off, flickering or on all day</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="road" data-ph="e.g. A deep pothole in the left lane, near the school"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M8.6 2h6.8l6.1 20h-19zM11.3 4h1.4v3.2h-1.3zM11.1 10.2h1.8v3.6h-1.8zM10.9 16.8h2.2v3.6h-2.2z"/></svg></span><span class="rp-t"><b>Pothole or road</b><small>Potholes, signs, blocked drains</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="water" data-ph="e.g. Water has been running down the street since this morning"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M4 3h6a1 1 0 0 1 0 2H8v1h.5A1.5 1.5 0 0 1 10 7.5V8h5a4.5 4.5 0 0 1 4.5 4.5v1a.8.8 0 0 1-.8.8h-2.4a.8.8 0 0 1-.8-.8v-1A1.3 1.3 0 0 0 14.2 11H10v9.5h1.5a1 1 0 0 1 0 2h-8a1 1 0 0 1 0-2H5v-13A1.5 1.5 0 0 1 6.5 6H6V5H4a1 1 0 0 1 0-2zM17.5 15.8s-2 2.4-2 3.7a2 2 0 0 0 4 0c0-1.3-2-3.7-2-3.7z"/></svg></span><span class="rp-t"><b>Water or sewer</b><small>Leaks, bursts, blocked sewers</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="refuse" data-ph="e.g. Our bins were not collected on Tuesday"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M9 1.8h6a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2zM4.3 4.6h15.4a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H4.3a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1zM5 9.2h14l-1.1 10.1a2.6 2.6 0 0 0-4 2.4H7.8a1.6 1.6 0 0 1-1.6-1.4zM8 11.6h8v1.7H8z"/><circle cx="16.6" cy="20.4" r="2"/></svg></span><span class="rp-t"><b>Refuse</b><small>Missed bins, illegal dumping</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="account" data-ph="e.g. My account shows a payment I did not make"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM2 8.3h20v2.6H2zM5 14.6h5.5v1.8H5z"/></svg></span><span class="rp-t"><b>Account query</b><small>Bills, payments, meter readings</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><label class="rp-kind"><input type="radio" name="kind" value="other" data-ph="Tell us what is wrong"><span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M12 3c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L4 20.4l1.4-4.3C4 14.7 3 12.8 3 10.6 3 6.4 7 3 12 3zM7.2 9.6h2.2v2.2H7.2zM10.9 9.6h2.2v2.2h-2.2zM14.6 9.6h2.2v2.2h-2.2z"/></svg></span><span class="rp-t"><b>Something else</b><small>Anything not listed here</small></span><span class="rp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label></div><button type="button" class="rp-change" hidden>Change</button></div>
+        <p class="rp-note" id="kind-note" aria-live="polite" hidden></p>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">2</span>Where is it?</legend>
+        <div class="rp-two">
+          <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
+          <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required aria-describedby="h-loc e-loc">
+            <p class="rp-hint" id="h-loc">A street and house number, or something close by, like a school or shop.</p>
+            <p class="rp-err" id="e-loc" hidden>Enter a street address or a landmark near the problem.</p></div>
+        </div>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">3</span>How can we reach you?</legend>
+        <div class="rp-two">
+          <div><label for="ph">Cellphone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="h-ph e-ph">
+            <p class="rp-hint" id="h-ph">We send your reference number to this number by SMS.</p>
+            <p class="rp-err" id="e-ph" hidden>Enter a South African cellphone number, like 072 123 4567.</p></div>
+          <div><label for="nm">Your name <span class="opt">(optional)</span></label><input id="nm" autocomplete="name"></div>
+        </div>
+      </fieldset>
+      <fieldset class="rp-step">
+        <legend><span class="rp-n" aria-hidden="true">4</span>Anything else? <span class="opt">(optional)</span></legend>
+        <label for="msg">What is wrong, and since when?</label><textarea id="msg" placeholder="Tell us what is wrong"></textarea>
+        <div class="rp-photo"><input type="file" id="pic" accept="image/*"><label for="pic" class="rp-pick"><span class="rp-cam"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span>Add a photo</label>
+          <div class="rp-thumb" hidden><img alt="The photo you chose"><span class="rp-fn"></span><button type="button" class="rp-rm">Remove</button></div></div>
+      </fieldset>
+      <div class="rp-send"><button class="btn rp-btn" type="submit">Send report</button><p class="fine">Design concept: nothing is sent.</p></div>
+    </form>
+    <div class="rp-done" id="rp-done" tabindex="-1" hidden>
+      <h3 class="rp-ok"><span class="rp-okic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Report sent</h3>
+      <p class="rp-refl">Your reference number</p>
+      <p class="rp-ref" id="rp-ref">TSW-2026-01482</p>
+      <p>We have sent it by SMS to <b id="rp-phone"></b>. Keep it to follow progress.</p>
+      <dl class="rp-sum"><dt>Problem</dt><dd id="rp-s-kind"></dd><dt>Where</dt><dd id="rp-s-loc"></dd></dl>
+      <div class="rp-acts"><a class="btn" href="#track" id="rp-track">Track this report</a><button type="button" class="btn ghost" id="rp-again">Report another problem</button></div>
+      <p class="fine">Design concept: an example reference, nothing was sent.</p>
+    </div>
+    <aside class="rp-next" aria-labelledby="rp-next-h"><h3 id="rp-next-h">What happens next</h3>
+      <ol class="rp-flow">
+        <li><b>You get an SMS</b><span>It has your reference number, like TSW-2026-01482.</span></li>
+        <li><b>A team is assigned</b><span>Water and sewer reports go to Ngaka Modiri Molema District, which runs those services.</span></li>
+        <li><b>You follow progress</b><span>Enter your reference under <a href="#track">Track my report</a> to see it go from logged to resolved.</span></li>
+      </ol>
+      <p class="rp-call">Rather phone? Call <a href="tel:0539480900">053 948 0900</a>, Monday to Friday, 07:30–16:30.</p>
+    </aside>
+    </div><nav class="sec-pn" aria-label="More in this section"><span></span><a class="sec-next" href="#track"><small>Next</small>Track my report</a></nav></section><section class="sec" id="p-track" data-sec="track" aria-labelledby="h-track" hidden><h2 class="sec-h" id="h-track" tabindex="-1">Track my report</h2><form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required autocapitalize="characters"></div>
       <button class="btn" type="submit">Check status</button></form>
     <div id="trackresult" aria-live="polite"></div><nav class="sec-pn" aria-label="More in this section"><a class="sec-prev" href="#report"><small>Previous</small>Report a problem</a></nav></section>
-  <p class="urgent">Emergency? Call <a href="tel:10177">10177</a> for an ambulance. Electricity faults after hours: <a href="tel:0539481630">053 948 1630</a>.</p>
 </div></section>
 </main>
 <div class="veld" aria-hidden="true"><img src="assets/veld-1440.jpg" srcset="assets/veld-1440.jpg 1440w, assets/veld-2880.jpg 2880w" sizes="100vw" width="2880" height="360" alt="" loading="lazy" decoding="async"></div>
@@ -70,7 +112,7 @@ if(document.documentElement.classList.contains("mo")&&"IntersectionObserver" in 
   .forEach((e,i)=>{const t=e.target;t.style.setProperty("--rd",Math.min(i*60,300)+"ms");t.classList.add("in");io.unobserve(t);
    const end=ev=>{if(ev.target===t){t.classList.remove("rv","in");t.style.removeProperty("--rd");t.removeEventListener("animationend",end);}};t.addEventListener("animationend",end);});},{rootMargin:"0px 0px -8% 0px"});
  const arm=()=>{const vh=innerHeight,seen=new Set();
-  document.querySelectorAll(".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,.svc,.kind,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep").forEach(el=>{let t=el;const p=el.parentElement;
+  document.querySelectorAll(".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,.svc,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep").forEach(el=>{let t=el;const p=el.parentElement;
    if(p&&p.scrollWidth>p.clientWidth+2&&getComputedStyle(p).overflowX!=="visible")t=p;
    if(seen.has(t))return;seen.add(t);const r=t.getBoundingClientRect();
    if(!r.height||r.top<vh||getComputedStyle(t).position==="sticky")return;
@@ -108,16 +150,55 @@ const show=(focus)=>{const h=location.hash.slice(1);const t=secs.find(s=>s.datas
   if(focus&&secs.some(s=>s.dataset.sec===h)){const hd=t.querySelector(".sec-h");hd.focus({preventScroll:true});scrollTo({top:Math.max(0,t.closest(".block").getBoundingClientRect().top+scrollY-90)});}};
 show(false);addEventListener("hashchange",()=>show(true));
 }</script><script>{
-const notes={electricity:"If Eskom supplies your area directly, report the fault to Eskom on 08600 37566.",water:"Water and sanitation are provided by Ngaka Modiri Molema District. We log your report and pass it on.",account:"Have your municipal account number ready."};
-const kn=document.getElementById("kind-note");
-const setNote=()=>{const v=document.querySelector("[name=kind]:checked").value;kn.textContent=notes[v]||"";kn.hidden=!notes[v];};
-document.querySelectorAll("[name=kind]").forEach(r=>r.addEventListener("change",setNote));setNote();
-document.getElementById("reportform").addEventListener("submit",e=>{e.preventDefault();
-  e.target.innerHTML='<div class="card full done-card"><h3>Report logged: TSW-2026-01482</h3><p>We have sent this reference number to your cellphone. Use it under <a href="#track">Track my report</a> to follow progress.</p><p class="fine">Design concept: example only, nothing was sent.</p></div>';});
-document.getElementById("trackform").addEventListener("submit",e=>{e.preventDefault();
-  const ref=document.getElementById("ref").value.trim().toUpperCase().replace(/[<>&"]/g,"");
-  const steps=[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
-  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${ref}: Streetlight not working</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<3?"done":""}${i===2?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
+const f=document.getElementById("reportform"),st=document.getElementById("st-kind"),kinds=[...f.querySelectorAll("[name=kind]")];
+const note=document.getElementById("kind-note"),chg=st.querySelector(".rp-change"),msg=document.getElementById("msg");
+const loc=document.getElementById("loc"),ph=document.getElementById("ph"),town=document.getElementById("w");
+const done=document.getElementById("rp-done"),REF="TSW-2026-01482";
+const notes={electricity:'A fallen line or sparks? Keep away and call <a href="tel:0539481630">053 948 1630</a> now. If Eskom supplies your area directly, report the fault to Eskom on <a href="tel:0860037566">08600 37566</a>.',
+  water:"Water and sanitation are run by Ngaka Modiri Molema District. We log your report and pass it on.",
+  account:"Have your municipal account number ready, and add it under step 4."};
+const cur=()=>kinds.find(k=>k.checked);
+const err=(id,on)=>{document.getElementById("e-"+id).hidden=!on;const el=document.getElementById(id);if(el)el.setAttribute("aria-invalid",on?"true":"false");};
+const mark=()=>{kinds.forEach(k=>k.closest(".rp-kind").classList.toggle("on",k.checked));const k=cur(),n=k&&notes[k.value];
+  note.innerHTML=n||"";note.hidden=!n;if(k){msg.placeholder=k.dataset.ph;err("kind",false);}};
+const fold=on=>{st.classList.toggle("is-set",on);chg.hidden=!on;};
+let ptr=false;/* true while the last press was on the problem list: a tap folds it, keys and Tab do not until focus leaves */
+document.addEventListener("pointerdown",e=>{ptr=st.contains(e.target);},true);document.addEventListener("keydown",()=>{ptr=false;},true);
+kinds.forEach(k=>{k.addEventListener("change",mark);
+  k.addEventListener("click",()=>{mark();if(ptr)setTimeout(()=>fold(true),160);});});
+st.addEventListener("focusout",e=>{if(!ptr&&cur()&&!st.contains(e.relatedTarget))fold(true);});
+chg.addEventListener("click",()=>{st.classList.remove("is-set");(cur()||kinds[0]).focus();chg.hidden=true;});
+const phOk=v=>/^(\+27|0)\d{9}$/.test(v.replace(/[\s()-]/g,""));
+loc.addEventListener("input",()=>{if(loc.value.trim())err("loc",false);});
+ph.addEventListener("input",()=>{if(phOk(ph.value))err("ph",false);});
+const pic=document.getElementById("pic"),th=f.querySelector(".rp-thumb"),pick=f.querySelector(".rp-pick");
+pic.addEventListener("change",()=>{const p=pic.files[0];if(!p)return;th.querySelector("img").src=URL.createObjectURL(p);
+  th.querySelector(".rp-fn").textContent=p.name;th.hidden=false;pick.hidden=true;pic.tabIndex=-1;});
+const clearPic=()=>{pic.value="";th.hidden=true;pick.hidden=false;pic.tabIndex=0;};
+f.querySelector(".rp-rm").addEventListener("click",()=>{clearPic();pic.focus();});
+f.addEventListener("submit",e=>{e.preventDefault();const bad=[];
+  if(!cur()){err("kind",true);fold(false);bad.push(kinds[0]);}
+  const l=!loc.value.trim();err("loc",l);if(l)bad.push(loc);
+  const p=!phOk(ph.value);err("ph",p);if(p)bad.push(ph);
+  if(bad.length){bad[0].focus();return;}
+  let d=ph.value.replace(/\D/g,"");if(d.startsWith("27"))d="0"+d.slice(2);
+  document.getElementById("rp-phone").textContent=d.slice(0,3)+" *** **"+d.slice(-2);
+  document.getElementById("rp-s-kind").textContent=cur().closest(".rp-kind").querySelector("b").textContent;
+  document.getElementById("rp-s-loc").textContent=loc.value.trim()+", "+town.value;
+  f.hidden=true;done.hidden=false;done.focus({preventScroll:true});
+  scrollTo({top:Math.max(0,done.getBoundingClientRect().top+scrollY-140)});});
+document.getElementById("rp-again").addEventListener("click",()=>{f.reset();clearPic();fold(false);mark();
+  ["loc","ph"].forEach(i=>err(i,false));done.hidden=true;f.hidden=false;kinds[0].focus({preventScroll:true});
+  scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY-140)});});
+const tf=document.getElementById("trackform"),ref=document.getElementById("ref");
+document.getElementById("rp-track").addEventListener("click",()=>{ref.value=REF;tf.requestSubmit();});
+tf.addEventListener("submit",e=>{e.preventDefault();
+  const r=ref.value.trim().toUpperCase().replace(/[<>&"]/g,""),mine=r===REF&&!done.hidden;
+  const what=mine?document.getElementById("rp-s-kind").textContent:"Streetlight not working";
+  const steps=mine?[["Logged","Report received just now"],["Assigned",""],["In progress",""],["Resolved",""]]
+    :[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
+  const at=mine?0:2;
+  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${r}: ${what.replace(/[<>&"]/g,"")}</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<=at?"done":""}${i===at?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
 }</script>
 </body>
 </html>
