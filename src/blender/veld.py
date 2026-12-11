@@ -1,6 +1,7 @@
 # Renders the footer landscape: North West grassland at golden hour, with
 # umbrella-thorn acacias, a farm windpump, a dam, a fence and rolling veld.
-# Run: blender -b -P src/blender/veld.py -- OUT.png WIDTH HEIGHT SAMPLES [foot|head]
+# Run: blender -b -P src/blender/veld.py -- OUT.png WIDTH HEIGHT SAMPLES [foot|head] [alpha]
+# "alpha" renders the sky transparent, so the page behind it shows through as the sky.
 # "foot" (default) is the footer view; "head" is a second view for page headers:
 # windpump nearer and on the left, acacias on the right, sun between them.
 import bpy, bmesh, math, random, sys
@@ -13,6 +14,7 @@ H = int(argv[2]) if len(argv) > 2 else 420
 SAMPLES = int(argv[3]) if len(argv) > 3 else 96
 VIEW = argv[4] if len(argv) > 4 else "foot"
 HEAD = VIEW == "head"
+ALPHA = len(argv) > 5 and argv[5] == "alpha"
 random.seed(23 if HEAD else 11)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -23,7 +25,7 @@ sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 6
 sc.render.resolution_x, sc.render.resolution_y = W, H
-sc.render.film_transparent = False
+sc.render.film_transparent = ALPHA
 sc.view_settings.view_transform = "AgX"
 try: sc.view_settings.look = "AgX - Medium High Contrast"
 except Exception: pass
@@ -242,9 +244,16 @@ rl = ct.nodes.new("CompositorNodeRLayers"); co = ct.nodes.new("CompositorNodeCom
 mix = ct.nodes.new("CompositorNodeMixRGB"); mix.blend_type = "SCREEN"
 mix.inputs[2].default_value = (0.95, 0.62, 0.40, 1)
 mul = ct.nodes.new("CompositorNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 0.35
-ct.links.new(rl.outputs["Mist"], mul.inputs[0]); ct.links.new(mul.outputs[0], mix.inputs["Fac"])
+ct.links.new(rl.outputs["Mist"], mul.inputs[0])
+if ALPHA:   # scale the haze by coverage so part-covered edge pixels get no bright fringe
+    mul2 = ct.nodes.new("CompositorNodeMath"); mul2.operation = "MULTIPLY"
+    ct.links.new(mul.outputs[0], mul2.inputs[0]); ct.links.new(rl.outputs["Alpha"], mul2.inputs[1])
+    ct.links.new(mul2.outputs[0], mix.inputs["Fac"])
+else:
+    ct.links.new(mul.outputs[0], mix.inputs["Fac"])
 ct.links.new(rl.outputs["Image"], mix.inputs[1]); ct.links.new(mix.outputs[0], co.inputs["Image"])
 
 sc.render.filepath = OUT; sc.render.image_settings.file_format = "PNG"
+if ALPHA: sc.render.image_settings.color_mode = "RGBA"
 bpy.ops.render.render(write_still=True)
 print("WROTE", OUT)
