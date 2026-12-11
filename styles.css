@@ -1075,6 +1075,34 @@ body:has(.feature-row) .veld{background:#fbeee2}
 .hs-d[aria-current]::before{width:22px;background:#fff}
 .hs-cap{margin:0 0 0 8px;font-size:13.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .hero.hero-day .wrap{padding-bottom:104px}
-@media(max-width:760px){.hero.hero-day .wrap{padding-bottom:76px}.hs-ctl{bottom:16px}.hs-cap{display:none}
-  .hero::before{background:linear-gradient(180deg,rgba(18,10,4,.76),rgba(18,10,4,.84) 50%,rgba(18,10,4,.76))}}
+/* Tablets and phones (one column): the Today card sits under the headline and would cover most of a
+   full-width photo, so the photos get their own band at the top, fading into the dark background, with the
+   controls on the band and the headline below it. Phones drop the caption (each dot names its photo). */
+@media(max-width:1020px){
+  .hero{--hs-h:min(40vw,400px)}
+  .hs{position:relative;height:var(--hs-h)}
+  .hs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(42,29,16,0),#2a1d10)}
+  .hero::before{display:none}
+  .hero.hero-day .wrap{padding-top:8px;padding-bottom:40px}
+  .hs-ctl{bottom:auto;top:calc(var(--hs-h) - 50px)}}
+@media(max-width:760px){
+  .hero{--hs-h:min(54vw,300px)}
+  .hero.hero-day .wrap{padding-top:4px;padding-bottom:30px}
+  .hs-cap{display:none}}
 @media (prefers-reduced-motion:reduce){.hs-s{transition:none}.hs-d::before{transition:none}}
+
+/* v38 News photo story: a featured story with a one-at-a-time photo gallery (the same paging as the other
+   carousels), the caption over the bottom of each photo. The home Latest news slide links here. */
+.pstory{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px;align-items:center;margin:0 0 24px;padding:20px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh-1);scroll-margin-top:140px}
+.pg-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:#2a1d10}
+.pg-track::-webkit-scrollbar{display:none}
+.pg-track:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+.pg{position:relative;margin:0;scroll-snap-align:start}
+.pg img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.pg figcaption{position:absolute;left:0;right:0;bottom:0;padding:32px 16px 12px;color:#fff;font-size:14.5px;line-height:1.35;background:linear-gradient(rgba(20,8,2,0),rgba(20,8,2,.78))}
+.pstory .ev-nav{margin-top:12px}
+.pstory-body h2{margin:10px 0 12px;font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.3vw,29px);line-height:1.2;color:var(--ink)}
+.pstory-body p{margin:0;color:var(--muted);font-size:16.5px}
+p.nw-d{margin-top:0}
+@media(max-width:1020px){.pstory{grid-template-columns:1fr;gap:20px}}
+@media(max-width:760px){.pstory{padding:12px 12px 18px;border-radius:16px}.pstory-body{padding:0 6px}.pg figcaption{font-size:13.5px;padding:26px 12px 10px}}
