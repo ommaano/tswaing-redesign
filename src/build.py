@@ -179,6 +179,28 @@ const here=location.pathname.split("/").pop()||"index.html",secLinks=[...documen
 const syncSec=()=>{const h=location.hash.slice(1)||(secLinks[0]&&secLinks[0].dataset.hash);secLinks.forEach(a=>a.dataset.hash===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));};
 if(secLinks.length){syncSec();addEventListener("hashchange",syncSec);document.addEventListener("click",e=>{if(e.target.closest("[role=tab]"))setTimeout(syncSec);});}
 }</script>'''
+# Glass header and scroll motion (v43).
+# The header turns to frosted glass with a shadow once the page passes under it.
+# From the first scroll on, blocks that are still below the screen come out of a blur as they arrive, a few at a
+# time in reading order. Nothing is hidden before that first scroll, so the whole page is there at load, and nothing
+# moves at all with reduced motion (the "mo" class is only set when motion is welcome).
+REVEAL = (".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,"
+          ".svc,.kind,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
+MOTION_JS = '''<script>{const hd=document.querySelector("header.site");
+let tk=0;const stk=()=>{tk=0;hd.classList.toggle("stuck",scrollY>4&&hd.getBoundingClientRect().top<1);};
+addEventListener("scroll",()=>{tk=tk||requestAnimationFrame(stk);},{passive:true});stk();
+if(document.documentElement.classList.contains("mo")&&"IntersectionObserver" in window){
+ const io=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left)
+  .forEach((e,i)=>{const t=e.target;t.style.setProperty("--rd",Math.min(i*60,300)+"ms");t.classList.add("in");io.unobserve(t);
+   const end=ev=>{if(ev.target===t){t.classList.remove("rv","in");t.style.removeProperty("--rd");t.removeEventListener("animationend",end);}};t.addEventListener("animationend",end);});},{rootMargin:"0px 0px -8% 0px"});
+ const arm=()=>{const vh=innerHeight,seen=new Set();
+  document.querySelectorAll("''' + REVEAL + '''").forEach(el=>{let t=el;const p=el.parentElement;
+   if(p&&p.scrollWidth>p.clientWidth+2&&getComputedStyle(p).overflowX!=="visible")t=p;
+   if(seen.has(t))return;seen.add(t);const r=t.getBoundingClientRect();
+   if(!r.height||r.top<vh||getComputedStyle(t).position==="sticky")return;
+   t.classList.add("rv");io.observe(t);});};
+ addEventListener("scroll",arm,{once:true,passive:true});}
+}</script>'''
 ESC_JS = 'const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]));'
 # Tabs: each tab button carries data-hash; the matching #hash opens it.
 TABS_JS = '''<script>{
@@ -238,6 +260,7 @@ def page(fname, title, current, body, scripts=""):
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
+<script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -274,6 +297,7 @@ def page(fname, title, current, body, scripts=""):
   </div>
   <div class="legal"><span>© 2026 Tswaing Local Municipality</span><span><a href="#">Privacy</a> · <a href="#">POPIA</a> · <a href="#">Accessibility</a></span></div>
 </div></footer>
+{MOTION_JS}
 {MENU_JS}
 {scripts}
 </body>
@@ -625,7 +649,7 @@ home = f'''{WEATHER_HOME}
       <p>Jobs, EPWP work and internships, plus help for small businesses to register as suppliers and bid for municipal work.</p>
       <div class="feature-a"><a class="btn sun feature-btn" href="vacancies.html">See jobs</a><a class="feature-l" href="supply-chain.html#register">Register as a supplier →</a></div>
     </div>
-    <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
+    <div class="feature-ph"><img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy"></div>
   </article>
 </div></section>'''
 page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS+WEATHER_JS+SLIDER_JS)

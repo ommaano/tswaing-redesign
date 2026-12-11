@@ -1212,3 +1212,123 @@ body:has(.feature-row) .veld{background:#fbeee2}
 @media(min-width:1021px){.pop-t b{font-size:17.5px}}
 @media(min-width:1021px) and (max-width:1199px){.pop-i{display:none}}   /* four narrow tiles: no room for the icon */
 @media(max-width:480px){.pop a{gap:10px}.pop-i,.pop-t small{display:none}}
+
+/* v43 glass and motion.
+   The header and its menus, and the Today card on the home banner, are frosted glass: what is behind them shows
+   through, blurred. Blocks come out of a blur as they scroll into view (MOTION_JS in src/build.py), and the photos
+   drift a little slower than the page, so they sit further back. Nothing moves with reduced motion. */
+
+/* Glass header. The frost is on a layer behind the header's content, not on the header itself: a backdrop filter
+   on the header would stop the menus inside it frosting the page behind them. */
+header.site{background:transparent;border-bottom-color:rgba(94,34,19,.12);transition:box-shadow .3s}
+header.site::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header.site.stuck{box-shadow:0 12px 28px -16px rgba(40,14,6,.3)}
+/* once the page is passing under the header, it frosts over just below the header's edge */
+header.site::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;z-index:-1;pointer-events:none;display:none;
+  background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0));
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+header.site.stuck::after{display:block}
+@media(min-width:1021px){
+  nav.main .dd{background:rgba(255,255,255,.9);border-color:rgba(94,34,19,.1);
+    -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
+  /* Today card: glass over the banner photos, so each photo tints it as the photos change */
+  .hero .day{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.55);
+    -webkit-backdrop-filter:saturate(160%) blur(22px);backdrop-filter:saturate(160%) blur(22px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),var(--sh-3)}
+}
+@media(max-width:1020px){
+  header.site::before{background:rgba(255,255,255,.9)}
+  nav.main{background:rgba(255,255,255,.94);border-bottom-color:rgba(94,34,19,.12);
+    -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
+  nav.main .dd{background:transparent}
+}
+/* no glass: plain white, as before */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header.site::before{background:#fff}
+  header.site::after{content:none}
+  nav.main .dd,.hero .day{background:#fff}
+  @media(max-width:1020px){nav.main{background:#fff}nav.main .dd{background:transparent}}
+}
+@media (prefers-reduced-transparency:reduce){
+  header.site::before{background:#fff}
+  header.site::after{content:none}
+  nav.main .dd,.hero .day{background:#fff}
+  @media(max-width:1020px){nav.main{background:#fff}nav.main .dd{background:transparent}}
+}
+
+/* Events and notices: the cards stand off the page like the other cards */
+.ev{box-shadow:0 1px 1px rgba(60,25,10,.05),0 2px 4px rgba(60,25,10,.05),0 12px 22px -12px rgba(60,25,10,.22)}
+.nt{box-shadow:0 1px 2px rgba(60,25,10,.06),0 12px 24px -14px rgba(60,25,10,.24)}
+.nt:hover{box-shadow:var(--sh-2)}
+.ev-track{padding-bottom:28px;margin-bottom:-18px}   /* room for those shadows: the scrolling row clips what it holds */
+
+/* Opportunities: the photo sits in a frame it can drift inside */
+.feature-ph{position:relative;width:100%;height:100%;min-width:0;min-height:240px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;overflow:clip}
+.feature-ph img{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:cover;border-radius:0}
+@media(max-width:760px){.feature-ph{order:-1;min-height:0;height:auto;aspect-ratio:16/9}}
+
+/* Inner page headers: the photo is its own layer under the shade, so it can drift behind the words */
+.pagehead{background:#2a1d10}
+.pagehead::before,.pagehead::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pagehead::before{z-index:0;background:url(assets/slides/crater-bush-1600.webp) 50% 58%/cover}
+.pagehead::after{z-index:1;background:linear-gradient(100deg,rgba(18,10,4,.9) 0%,rgba(18,10,4,.8) 38%,rgba(18,10,4,.5) 66%,rgba(18,10,4,.18) 100%)}
+@media(max-width:760px){
+  .pagehead::before{background-image:url(assets/slides/crater-bush-800.webp);background-position:50% 60%}
+  .pagehead::after{background:linear-gradient(180deg,rgba(18,10,4,.74),rgba(18,10,4,.68))}
+}
+
+/* Motion. Keyframes give only the starting point; each block ends as it was styled. */
+@keyframes rv{from{opacity:0;transform:translate3d(0,26px,0) scale(.985);filter:blur(10px)}}   /* out of a blur */
+@keyframes rv-m{from{opacity:0;transform:translate3d(0,18px,0)}}                              /* phones: no blur */
+@keyframes rv-r{from{opacity:0;transform:translate3d(0,8px,0)}}
+@keyframes rv-p{from{opacity:0;transform:translate3d(0,12px,0)}}
+@media (prefers-reduced-motion:no-preference){
+  /* blocks arriving as the page scrolls */
+  .mo .rv:not(.in){opacity:0}
+  .mo .rv.in:not(:target){animation:rv .8s cubic-bezier(.16,1,.3,1) var(--rd,0s) backwards}
+  /* a section picked from the menu settles into place */
+  .mo .sec:not([hidden]),.mo [role=tabpanel]:not([hidden]){animation:rv-p .55s cubic-bezier(.16,1,.3,1) backwards}
+  /* the one moment at load: the banner words come out of a blur, then the Today card fills in row by row */
+  .mo .hero-text>*,.mo .pagehead .wrap>*{animation:rv 1s cubic-bezier(.16,1,.3,1) backwards}
+  .mo .hero-text>:nth-child(2),.mo .pagehead .wrap>:nth-child(2){animation-delay:.08s}
+  .mo .hero-text>:nth-child(3),.mo .pagehead .wrap>:nth-child(3){animation-delay:.16s}
+  .mo .day-head,.mo .day-list>li{animation:rv-r .6s cubic-bezier(.16,1,.3,1) .22s backwards}
+  .mo .day-list>li:nth-child(1){animation-delay:.3s}
+  .mo .day-list>li:nth-child(2){animation-delay:.36s}
+  .mo .day-list>li:nth-child(3){animation-delay:.42s}
+  .mo .day-list>li:nth-child(4){animation-delay:.48s}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:760px){
+  .mo .rv.in:not(:target),.mo .hero-text>*,.mo .pagehead .wrap>*{animation-name:rv-m;animation-duration:.7s}
+}
+
+/* Depth on scroll: photos move slower than the page. The banner photos drift down and in as they pass under the
+   header, and on laptops the banner words lift away; the Opportunities photo drifts inside its frame; the veld rises
+   into place at the foot of the page. */
+@keyframes par-zoom{to{transform:translate3d(0,14%,0) scale(1.18)}}   /* grows from the bottom edge, so no gap opens at the top */
+@keyframes par-out{0%,45%{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0)}}
+@keyframes par-ph{from{transform:translate3d(0,-6%,0) scale(1.14)}to{transform:translate3d(0,6%,0) scale(1.14)}}
+@keyframes par-rise{from{transform:translate3d(0,30%,0)}}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .hs,.hs-s,.pagehead::before{transform-origin:50% 100%}
+    .hs{animation:par-zoom linear both;animation-timeline:scroll(root);animation-range:0 900px}
+    .pagehead::before{animation:par-zoom linear both;animation-timeline:scroll(root);animation-range:0 520px}
+    .feature-ph{view-timeline:--ft}
+    .feature-ph img{animation:par-ph linear both;animation-timeline:--ft}
+    .veld{view-timeline:--veld}
+    .veld img{animation:par-rise linear both;animation-timeline:--veld;animation-range:entry 0% entry 100%}
+    @media(min-width:1021px){.hero-text{animation:par-out linear both;animation-timeline:scroll(root);animation-range:0 700px}}
+    @media(max-width:1020px){
+      .hs{animation:none}   /* the photo band: its photos drift inside it instead */
+      .hs-s{animation:par-zoom linear both;animation-timeline:scroll(root);animation-range:0 600px}
+    }
+  }
+}
+@media print{
+  .mo .rv{opacity:1!important}
+  .rv,.hs,.hs-s,.hero-text,.pagehead::before,.feature-ph img,.veld img{animation:none!important}
+  header.site::after{content:none}
+}
