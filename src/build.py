@@ -90,17 +90,20 @@ SLIDES = [  # file stem, caption, object-position
   ("sunflowers","Sunflower fields: farming feeds the local economy","50% 50%"),
   ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%")]
 
-# News photo story: photos from a public meeting, supplied by the designer (assets/news). The alt text says what
-# each photo shows and names nobody. The story wording is an example to replace (see NOTES-FOR-CLIENT.md).
-MEETING = [  # file stem, alt text, caption
-  ("meeting-1","Residents seated in rows in a full hall, with a camera operator filming at the back","A full hall for the meeting"),
-  ("meeting-2","A speaker in a green shirt holds a microphone and notes while a sign language interpreter signs on the right","Speeches were interpreted into sign language"),
-  ("meeting-3","A speaker at the head table in front of an orange North West Provincial Legislature banner","At the head table"),
-  ("meeting-4","A row of people seated against a face-brick wall, several reading the meeting papers","Following the meeting papers"),
-  ("meeting-5","People in the audience listening closely","Listening from the floor"),
-  ("meeting-6","A speaker in a grey blazer gestures while talking into a microphone","Addressing the meeting"),
-  ("meeting-7","A speaker in a gold pleated dress at the microphone, with a sign language interpreter alongside","Speaking, with sign language interpretation"),
-  ("meeting-8","A person in a navy blazer stands among the seated audience and speaks into a microphone","Speaking from the floor")]
+# Photos from a public meeting, supplied by the designer (assets/news). They are shared between the What's happening
+# cards and the news stories, one photo each. The alt text says what each photo shows and names nobody.
+MEET_ALT = {
+  "meeting-1":"Residents seated in rows in a full hall, with a camera operator filming at the back",
+  "meeting-2":"A speaker in a green shirt holds a microphone and notes while a sign language interpreter signs on the right",
+  "meeting-3":"A speaker at the head table in front of an orange North West Provincial Legislature banner",
+  "meeting-4":"A row of people seated against a face-brick wall, several reading the meeting papers",
+  "meeting-5":"People in the audience listening closely",
+  "meeting-6":"A speaker in a grey blazer gestures while talking into a microphone",
+  "meeting-7":"A speaker in a gold pleated dress at the microphone, with a sign language interpreter alongside",
+  "meeting-8":"A person in a navy blazer stands among the seated audience and speaks into a microphone"}
+def meet_img(f, sizes, lazy=True):
+    return (f'<img src="assets/news/{f}-800.webp" srcset="assets/news/{f}-800.webp 800w, assets/news/{f}-1600.webp 1600w" '
+            f'sizes="{sizes}" alt="{MEET_ALT[f]}"{" loading=\"lazy\"" if lazy else ""}>')
 MEETING_TITLE = "Residents have their say at a public meeting with the North West Provincial Legislature"
 MEETING_TEXT = "Residents filled the hall for a public meeting with the North West Provincial Legislature. People spoke from the floor, and speeches were interpreted into sign language."
 def _slide(k, s_):
@@ -109,34 +112,23 @@ def _slide(k, s_):
     if k: a = a.replace('srcset=', 'data-srcset=').replace(' src=', ' data-src=')
     return f'<img class="hs-s{" is-on" if k==0 else ""}" {a} sizes="100vw" alt="" decoding="async" style="object-position:{pos}" data-cap="{cap}">'
 HERO_SLIDES = '<div class="hs" id="hs" aria-hidden="true">' + "".join(_slide(k,x) for k,x in enumerate(SLIDES)) + '</div>'
-_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
-_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>'
-HERO_CTL = ('<div class="hs-ctl" role="group" aria-label="Photo slideshow"><div class="hs-row">'
-  '<button type="button" class="hs-b" id="hs-prev" aria-label="Previous photo">‹</button>'
-  f'<button type="button" class="hs-b" id="hs-play" aria-label="Pause slideshow"><span class="i-pause">{_PAUSE}</span><span class="i-play">{_PLAY}</span></button>'
-  '<button type="button" class="hs-b" id="hs-next" aria-label="Next photo">›</button>'
-  '<span class="hs-dots">' + "".join(f'<button type="button" class="hs-d" data-i="{k}" aria-label="Photo {k+1} of {len(SLIDES)}: {c}"{" aria-current=\"true\"" if k==0 else ""}></button>' for k,(f,c,p_) in enumerate(SLIDES)) + '</span>'
-  f'<p class="hs-cap" id="hs-cap">Photo: {SLIDES[0][1]}</p></div></div>')
+# No buttons or dots (the designer's choice): the photos change on their own every 7 seconds. The caption names
+# the photo on tablets and laptops. The slideshow holds still while someone is using the keyboard in the banner,
+# stops while the tab is in the background, and never moves for people who turn on "reduce motion".
+HERO_CTL = f'<div class="hs-ctl" aria-hidden="true"><p class="hs-cap" id="hs-cap">Photo: {SLIDES[0][1]}</p></div>'
 SLIDER_JS = '''<script>{
 const box=document.getElementById("hs");if(box){
-const S=[...box.querySelectorAll(".hs-s")],dots=[...document.querySelectorAll(".hs-d")],cap=document.getElementById("hs-cap"),
-  play=document.getElementById("hs-play"),ctl=document.querySelector(".hs-ctl"),hero=box.closest(".hero");
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;let i=0,timer=null,paused=still,busy=false,hold=false;
+const S=[...box.querySelectorAll(".hs-s")],cap=document.getElementById("hs-cap"),hero=box.closest(".hero"),still=matchMedia("(prefers-reduced-motion:reduce)");
+let i=0,timer=null,busy=false,hold=false;
 const prime=k=>{const im=S[k];if(im.dataset.src){im.srcset=im.dataset.srcset;im.src=im.dataset.src;delete im.dataset.src;delete im.dataset.srcset;}return im;};
 const ready=im=>im.complete&&im.naturalWidth?Promise.resolve():(im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r;}));
 async function go(k){if(busy)return;k=(k+S.length)%S.length;if(k===i)return;busy=true;const im=prime(k);await ready(im);
-  S[i].classList.remove("is-on");im.classList.add("is-on");dots[i].removeAttribute("aria-current");dots[k].setAttribute("aria-current","true");
-  i=k;cap.textContent="Photo: "+im.dataset.cap;prime((k+1)%S.length);busy=false;}
-const stop=()=>{clearInterval(timer);timer=null;},start=()=>{stop();if(!paused&&!hold&&!document.hidden)timer=setInterval(()=>go(i+1),7000);};
-const setPaused=p=>{paused=p;play.classList.toggle("is-paused",p);play.setAttribute("aria-label",p?"Play slideshow":"Pause slideshow");start();};
-document.getElementById("hs-prev").addEventListener("click",()=>{go(i-1);start();});
-document.getElementById("hs-next").addEventListener("click",()=>{go(i+1);start();});
-dots.forEach(d=>d.addEventListener("click",()=>{go(+d.dataset.i);start();}));
-play.addEventListener("click",()=>setPaused(!paused));
-hero.addEventListener("mouseenter",()=>{hold=true;stop();});hero.addEventListener("mouseleave",()=>{hold=false;start();});
-hero.addEventListener("focusin",()=>{hold=true;stop();});hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){hold=false;start();}});
-document.addEventListener("visibilitychange",start);
-addEventListener("load",()=>prime(1),{once:true});setPaused(paused);}
+  S[i].classList.remove("is-on");im.classList.add("is-on");i=k;cap.textContent="Photo: "+im.dataset.cap;prime((k+1)%S.length);busy=false;}
+const stop=()=>{clearInterval(timer);timer=null;},start=()=>{stop();if(S.length>1&&!still.matches&&!hold&&!document.hidden)timer=setInterval(()=>go(i+1),7000);};
+hero.addEventListener("focusin",e=>{if(e.target.matches(":focus-visible")){hold=true;stop();}});
+hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){hold=false;start();}});
+document.addEventListener("visibilitychange",start);still.addEventListener("change",start);
+addEventListener("load",()=>prime(1),{once:true});start();}
 }</script>'''
 
 MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
@@ -268,22 +260,22 @@ DOC = "https://tswaing.gov.za/images/documents/"
 
 
 # "What's happening" expanding photo cards (idea from nyc.gov)
-FX = [("offices.jpg","2026/27 budget and new tariffs",
+FX = [("meeting-2","2026/27 budget and new tariffs",
        "Council adopted the final budget. New tariffs for electricity, refuse and rates apply from 1 July.",
        "Everyone with a municipal account","See the tariffs",DOC+"2026/2026-27_Budget.pdf","Posted 2026"),
-      ("school.jpg","Supplementary valuation roll: object in time",
+      ("meeting-8","Supplementary valuation roll: object in time",
        "The supplementary valuation roll is open for inspection. If you think your property's value is wrong, you can lodge an objection.",
        "Property owners","How to object","services.html#svc-objection","Posted 2026"),
-      ("news-igr.jpg","Your new Council, 2026–2031",
+      ("meeting-6","Your new Council, 2026–2031",
        "The newly elected Council has held its first meeting. Ward councillors will be listed as results are confirmed.",
        "All residents of the 15 wards","Meet the Council","council.html","Posted 2026"),
-      ("sunflowers.jpg","Help with your municipal bill",
+      ("meeting-7","Help with your municipal bill",
        "Households with low or no income can register as indigent for free basic electricity, water and a lower bill.",
        "Households that struggle to pay","Check if you qualify","services.html#svc-indigent","Open all year")]
 def fx_card(k,c):
     img,t,what,who,cta,href,posted=c
     ext=' target="_blank" rel="noopener"' if href.startswith("http") else ""
-    return f'''<article class="fx-card{" is-open" if k==0 else ""}" style="background-image:url(assets/{img})">
+    return f'''<article class="fx-card{" is-open" if k==0 else ""}" style="background-image:url(assets/news/{img}-800.webp);background-image:image-set(url(assets/news/{img}-800.webp) 1x,url(assets/news/{img}-1600.webp) 2x)">
     <h3><button type="button" aria-expanded="{"true" if k==0 else "false"}" aria-controls="fx-{k}">{t}</button></h3>
     <div class="fx-body" id="fx-{k}"><dl><dt>What's happening?</dt><dd>{what}</dd><dt>Who's it for?</dt><dd>{who}</dd></dl>
       <a class="btn sun" href="{href}"{ext}>{cta}</a></div>
@@ -423,22 +415,21 @@ render();
 }</script>'''
 
 # ---------- HOME ----------
-# Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News).
-# The photo story comes first; its "date" slot shows the photo count until the real date is known.
-NEWS_SLIDES = [("news/meeting-1-800.webp",MEETING[0][1],f"{len(MEETING)} photos",MEETING_TITLE,"news.html#public-meeting","See the photos"),
-               ("news-igr.jpg","Councillors seated in the Tswaing council chamber","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
-               ("offices.jpg","Tswaing municipal offices in Delareyville","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
-               ("school.jpg","Phumelela School building","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
+# Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News). Each story has the same
+# photo here and on the News page. The meeting story has no date until the municipality confirms it.
+NEWS_SLIDES = [("meeting-3","",MEETING_TITLE,"news.html#public-meeting","Read more"),
+               ("meeting-1","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
+               ("meeting-4","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
+               ("meeting-5","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
-    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}"><img src="assets/{im}"'
-    + (f' srcset="assets/{im} 800w, assets/{im.replace("-800.","-1600.")} 1600w" sizes="(max-width:760px) calc(100vw - 40px), 560px"' if "-800." in im else "")
-    + f' alt="{alt}" loading="lazy"><div class="nw-t">'
-    + (f'<time class="nw-d">{d}</time>' if d.isdigit() else f'<p class="nw-d">{d}</p>') + f'<h3>{t}</h3>'
+    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
+    + meet_img(im,"(max-width:760px) calc(100vw - 40px), 560px") + '<div class="nw-t">'
+    + (f'<time class="nw-d">{d}</time>' if d else "") + f'<h3>{t}</h3>'
     + (f'<a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a>'
        if u.startswith("http") else f'<a class="btn nw-btn" href="{u}">{b}<span class="sr">: {t}</span></a>') + '</div></article>'
-    for i,(im,alt,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
+    for i,(im,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
@@ -783,36 +774,28 @@ vac = head("Vacancies","Work for Tswaing","Jobs, internships and learnerships at
 page("vacancies.html","Vacancies | Tswaing Local Municipality","vacancies.html",vac)
 
 # ---------- NEWS ----------
-def _meeting_fig(k, m):
-    f, alt, cap = m
-    return (f'<figure class="pg" aria-roledescription="slide" aria-label="{k+1} of {len(MEETING)}">'
-            f'<img src="assets/news/{f}-1600.webp" srcset="assets/news/{f}-800.webp 800w, assets/news/{f}-1600.webp 1600w" '
-            f'sizes="(max-width:1020px) calc(100vw - 64px), 660px" alt="{alt}"{"" if k==0 else " loading=\"lazy\""}>'
-            f'<figcaption>{cap}</figcaption></figure>')
-PHOTO_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" aria-labelledby="pm-h">
-  <div class="pstory-gal">
-    <div class="pg-track" id="pg-track" tabindex="0" aria-label="Photos from the public meeting, one at a time">{"".join(_meeting_fig(k,m) for k,m in enumerate(MEETING))}</div>
-    <div class="ev-nav"><button type="button" class="ev-btn" id="pg-prev" aria-label="Previous photo">←</button><span id="pg-count" aria-live="polite"></span><button type="button" class="ev-btn" id="pg-next" aria-label="Next photo">→</button></div>
-  </div>
-  <div class="pstory-body"><span class="pill g">Community</span> <span class="when">{len(MEETING)} photos</span>
+LEAD_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" aria-labelledby="pm-h">
+  <div class="pstory-ph">{meet_img("meeting-3","(max-width:1020px) calc(100vw - 64px), 660px",lazy=False)}</div>
+  <div class="pstory-body"><span class="pill g">Community</span>
     <h2 id="pm-h">{MEETING_TITLE}</h2>
     <p>{MEETING_TEXT}</p></div>
 </article></div>'''
+_card_sizes = "(max-width:760px) calc(100vw - 40px), (max-width:1020px) calc(50vw - 30px), 380px"
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
-<section class="block tight textured">{PHOTO_STORY}<div class="wrap news row3 lift">
-  <article class="story"><div class="ph">New Council<br>2026–2031</div><div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
+<section class="block tight textured">{LEAD_STORY}<div class="wrap news row3 lift">
+  <article class="story">{meet_img("meeting-1",_card_sizes)}<div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
     <h3><a href="{DOC}Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
     <p>The first meeting of the newly elected Council has been called. Read the official notice.</p></div></article>
-  <article class="story"><img src="assets/offices.jpg" alt="Tswaing municipal offices" loading="lazy"><div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
+  <article class="story">{meet_img("meeting-4",_card_sizes)}<div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
     <h3><a href="{DOC}2026/2026-27_Budget.pdf">2026/27 Budget and tariffs published</a></h3>
     <p>The final annual budget and the tariffs for the new financial year are available.</p></div></article>
-  <article class="story"><img src="assets/school.jpg" alt="Phumelela School building" loading="lazy"><div class="body"><span class="pill">Property</span> <time class="when">2026</time>
+  <article class="story">{meet_img("meeting-5",_card_sizes)}<div class="body"><span class="pill">Property</span> <time class="when">2026</time>
     <h3><a href="{DOC}2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
     <p>Property owners can inspect the supplementary roll and lodge objections.</p></div></article>
 </div>
 <div class="wrap"><nav class="pager" aria-label="News pages"><button disabled aria-label="Previous page">‹</button><button aria-current="page">1</button><button>2</button><button aria-label="Next page">›</button></nav></div>
 </section>'''
-page("news.html","News | Tswaing Local Municipality","news.html",news,'<script>{'+CAROUSEL_JS+'carousel("pg","");}</script>')
+page("news.html","News | Tswaing Local Municipality","news.html",news)
 
 # ---------- ABOUT ----------
 about = head("About","About Tswaing","A Category B municipality in the Ngaka Modiri Molema District, North West Province.") + '''
