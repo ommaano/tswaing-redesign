@@ -463,19 +463,25 @@ render();
 # Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News). The photos listed here
 # show without JavaScript; otherwise each load deals new ones (PHOTO_DEAL_JS), and the meeting story always gets a
 # meeting photo. The meeting story has no date until the municipality confirms it.
-NEWS_SLIDES = [("meeting-3","",MEETING_TITLE,"news.html#public-meeting","Read more"),
-               ("council","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
-               ("offices","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
-               ("meeting-5","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
+NEWS_SLIDES = [  # photo, category, pill colour, year, headline, link, button, one-line summary (as on the News page)
+  ("meeting-3","Community","g","",MEETING_TITLE,"news.html#public-meeting","Read more",
+   "People spoke from the floor, and speeches were interpreted into sign language."),
+  ("council","Council","o","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice",
+   "The first meeting of the newly elected Council has been called."),
+  ("offices","Budget","g","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget",
+   "The final annual budget and the tariffs for the new financial year are available."),
+  ("meeting-5","Property","","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice",
+   "Property owners can inspect the supplementary roll and lodge objections.")]
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
     f'<article class="nw" data-id="{i}" data-photo="{im}"{" data-meet" if t == MEETING_TITLE else ""} aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}">'
     + photo_img(im,"(max-width:760px) calc(100vw - 40px), 560px") + '<div class="nw-t">'
-    + (f'<time class="nw-d">{d}</time>' if d else "") + f'<h3>{t}</h3>'
+    + f'<div class="nw-meta"><span class="pill{" "+pc if pc else ""}">{cat}</span>' + (f'<time class="nw-d">{d}</time>' if d else "") + '</div>'
+    + f'<h3>{t}</h3><p class="nw-s">{sm}</p>'
     + (f'<a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a>'
        if u.startswith("http") else f'<a class="btn nw-btn" href="{u}">{b}<span class="sr">: {t}</span></a>') + '</div></article>'
-    for i,(im,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>''' + shuffle_js("nw-track",
+    for i,(im,cat,pc,d,t,u,b,sm) in enumerate(NEWS_SLIDES)) + '''</div>''' + shuffle_js("nw-track",
     'c.forEach((e,i)=>e.setAttribute("aria-label",(i+1)+" of "+c.length));'
     'if(window.tsPhotos){const r=tsPhotos(c.length),m=c.filter(e=>"meet" in e.dataset),o=c.filter(e=>!("meet" in e.dataset)),'
     'put=(e,p)=>{const g=e&&e.querySelector("img");if(!p||!g)return;if(p[2])g.srcset=p[1]+" "+p[4]+"w, "+p[2]+" "+p[3]+"w";else g.removeAttribute("srcset");'
@@ -562,14 +568,20 @@ $("wx-town").addEventListener("change",e=>load(e.target.value));
 let saved="delareyville";try{const v=localStorage.getItem("wx-town");if(v&&TOWNS[v])saved=v;}catch(e){}
 load(saved);
 }</script>"""
-# Popular services: the eight things people come to the site for most, as big tap targets.
-POPULAR = [("report.html","Report an outage or fault"),("services.html#svc-collection","Refuse collection days"),
-           ("services.html#svc-account","Pay or query my account"),("services.html#svc-indigent","Apply for indigent support"),
-           ("services.html#svc-objection","Object to a property valuation"),("services.html#svc-clearance","Rates clearance certificate"),
-           ("services.html#svc-plans","Building plan approval"),("services.html#svc-ward","Find my ward councillor")]
+# Popular services: the eight things people come to the site for most, as big tap targets. Each has an icon and a
+# short line saying what it is for (from the services list); phones show the title only, to stay compact.
+POPULAR = [("report.html","bolt","Report an outage or fault","Power, streetlights, potholes and leaks"),
+           ("services.html#svc-collection","bin","Refuse collection days","Which day refuse is collected in your area"),
+           ("services.html#svc-account","card","Pay or query my account","A bill that looks wrong or a missing payment"),
+           ("services.html#svc-indigent","heart","Apply for indigent support","Free basic services for low-income households"),
+           ("services.html#svc-objection","home","Object to a property valuation","While the valuation roll is open for inspection"),
+           ("services.html#svc-clearance","check","Rates clearance certificate","Needed to transfer a property"),
+           ("services.html#svc-plans","doc","Building plan approval","Needed before you build or extend"),
+           ("services.html#svc-ward","pin","Find my ward councillor","Tswaing has 15 wards, each with a councillor")]
 POPULAR_HOME = '''<section class="block tight popular-row textured" aria-labelledby="pop-h"><div class="wrap">
   <div class="hd"><h2 id="pop-h">Popular services</h2><a href="services.html">View all services →</a></div>
-  <ul class="pop">''' + "".join(f'<li><a href="{h}"><span>{t}</span>{svg("chev","chev")}</a></li>' for h,t in POPULAR) + '''</ul>
+  <ul class="pop">''' + "".join(f'<li><a href="{h}">{svg(i,"pop-i")}<span class="pop-t"><b>{t}</b><small>{d}</small></span>{svg("chev","chev")}</a></li>'
+                         for h,i,t,d in POPULAR) + '''</ul>
 </div></section>'''
 home = f'''{WEATHER_HOME}
 <section class="hero compact hero-day">{HERO_SLIDES}<div class="wrap">
