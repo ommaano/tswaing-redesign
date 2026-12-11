@@ -83,8 +83,9 @@ def ic(n): return svg(n)
 
 # Landscape silhouette drawn from the crest: rolling hills, a koppie, acacia trees and a farm windmill.
 blades = "".join(f'<line x1="1180" y1="50" x2="{1180+15*__import__("math").cos(a*0.5236):.1f}" y2="{50+15*__import__("math").sin(a*0.5236):.1f}"/>' for a in range(12))
-# Realistic landscape strip for page headers and the home hero (Blender render, src/blender/veld.py "head" view).
-VBAND = '<div class="vband" aria-hidden="true"><img src="assets/head-1440.jpg" srcset="assets/head-1440.jpg 1440w, assets/head-2880.jpg 2880w" sizes="100vw" width="2880" height="320" alt="" decoding="async"></div>'
+# Realistic landscape strip for page headers and the home hero (Blender render, src/blender/veld.py "head" view,
+# rendered with a transparent sky so the header colour is the sky; CSS adds the sunset glow behind it).
+VBAND = '<div class="vband" aria-hidden="true"><img src="assets/head-1440.webp" srcset="assets/head-1440.webp 1440w, assets/head-2880.webp 2880w" sizes="100vw" width="2880" height="320" alt="" decoding="async"></div>'
 
 MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
