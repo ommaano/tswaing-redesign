@@ -1,6 +1,6 @@
 # Publishes the site to GitHub Pages on every push to main.
-# Only the pages, their scripts and assets go online: the notes for the client,
-# the build scripts and the preview screenshots stay in the repository.
+# Only the pages, their scripts and assets go online: the build scripts and
+# the preview screenshots stay in the repository.
 name: Publish site to GitHub Pages
 
 on:
