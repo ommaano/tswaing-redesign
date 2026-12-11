@@ -81,15 +81,28 @@ def portrait(name, cls="portrait"):
 def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
 def ic(n): return svg(n)
 
-# Home hero photo slider. Photos: the municipality's own site (tswaing.gov.za) plus the crater photo the
-# designer supplied. Slides after the first load only when they are about to show (saves mobile data).
+# Home hero photo slider: the designer's sunset photo, sunflower fields and the crater photo. Slides after the
+# first load only when they are about to show (saves mobile data).
+# object-position: the hero (and the photo band on tablets and phones) is wider than the photos, so the y value
+# does the framing.
 SLIDES = [  # file stem, caption, object-position
-  ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%"),
+  ("sunset","Wildebeest at sunset","50% 62%"),
   ("sunflowers","Sunflower fields: farming feeds the local economy","50% 50%"),
-  ("school","A new school building in Tswaing","50% 40%"),
-  ("crater-air","Tswaing Crater from the air","50% 60%"),
-  ("chamber","Council in session","50% 35%"),
-  ("offices","Municipal head office, Delareyville","50% 45%")]
+  ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%")]
+
+# News photo story: photos from a public meeting, supplied by the designer (assets/news). The alt text says what
+# each photo shows and names nobody. The story wording is an example to replace (see NOTES-FOR-CLIENT.md).
+MEETING = [  # file stem, alt text, caption
+  ("meeting-1","Residents seated in rows in a full hall, with a camera operator filming at the back","A full hall for the meeting"),
+  ("meeting-2","A speaker in a green shirt holds a microphone and notes while a sign language interpreter signs on the right","Speeches were interpreted into sign language"),
+  ("meeting-3","A speaker at the head table in front of an orange North West Provincial Legislature banner","At the head table"),
+  ("meeting-4","A row of people seated against a face-brick wall, several reading the meeting papers","Following the meeting papers"),
+  ("meeting-5","People in the audience listening closely","Listening from the floor"),
+  ("meeting-6","A speaker in a grey blazer gestures while talking into a microphone","Addressing the meeting"),
+  ("meeting-7","A speaker in a gold pleated dress at the microphone, with a sign language interpreter alongside","Speaking, with sign language interpretation"),
+  ("meeting-8","A person in a navy blazer stands among the seated audience and speaks into a microphone","Speaking from the floor")]
+MEETING_TITLE = "Residents have their say at a public meeting with the North West Provincial Legislature"
+MEETING_TEXT = "Residents filled the hall for a public meeting with the North West Provincial Legislature. People spoke from the floor, and speeches were interpreted into sign language."
 def _slide(k, s_):
     f, cap, pos = s_
     a = f'srcset="assets/slides/{f}-800.webp 800w, assets/slides/{f}-1600.webp 1600w" src="assets/slides/{f}-1600.webp"'
@@ -411,13 +424,20 @@ render();
 
 # ---------- HOME ----------
 # Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News).
-NEWS_SLIDES = [("news-igr.jpg","Councillors seated in the Tswaing council chamber","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
+# The photo story comes first; its "date" slot shows the photo count until the real date is known.
+NEWS_SLIDES = [("news/meeting-1-800.webp",MEETING[0][1],f"{len(MEETING)} photos",MEETING_TITLE,"news.html#public-meeting","See the photos"),
+               ("news-igr.jpg","Councillors seated in the Tswaing council chamber","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice"),
                ("offices.jpg","Tswaing municipal offices in Delareyville","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget"),
                ("school.jpg","Phumelela School building","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice")]
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
-    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}"><img src="assets/{im}" alt="{alt}" loading="lazy"><div class="nw-t"><time class="nw-d">{d}</time><h3>{t}</h3><a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a></div></article>'
+    f'<article class="nw" aria-roledescription="slide" aria-label="{i+1} of {len(NEWS_SLIDES)}"><img src="assets/{im}"'
+    + (f' srcset="assets/{im} 800w, assets/{im.replace("-800.","-1600.")} 1600w" sizes="(max-width:760px) calc(100vw - 40px), 560px"' if "-800." in im else "")
+    + f' alt="{alt}" loading="lazy"><div class="nw-t">'
+    + (f'<time class="nw-d">{d}</time>' if d.isdigit() else f'<p class="nw-d">{d}</p>') + f'<h3>{t}</h3>'
+    + (f'<a class="btn nw-btn" href="{u.replace(" ","%20")}" target="_blank" rel="noopener">{b}<span class="sr">: {t} (PDF, opens in a new tab)</span></a>'
+       if u.startswith("http") else f'<a class="btn nw-btn" href="{u}">{b}<span class="sr">: {t}</span></a>') + '</div></article>'
     for i,(im,alt,d,t,u,b) in enumerate(NEWS_SLIDES)) + '''</div>
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
@@ -763,8 +783,23 @@ vac = head("Vacancies","Work for Tswaing","Jobs, internships and learnerships at
 page("vacancies.html","Vacancies | Tswaing Local Municipality","vacancies.html",vac)
 
 # ---------- NEWS ----------
+def _meeting_fig(k, m):
+    f, alt, cap = m
+    return (f'<figure class="pg" aria-roledescription="slide" aria-label="{k+1} of {len(MEETING)}">'
+            f'<img src="assets/news/{f}-1600.webp" srcset="assets/news/{f}-800.webp 800w, assets/news/{f}-1600.webp 1600w" '
+            f'sizes="(max-width:1020px) calc(100vw - 64px), 660px" alt="{alt}"{"" if k==0 else " loading=\"lazy\""}>'
+            f'<figcaption>{cap}</figcaption></figure>')
+PHOTO_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" aria-labelledby="pm-h">
+  <div class="pstory-gal">
+    <div class="pg-track" id="pg-track" tabindex="0" aria-label="Photos from the public meeting, one at a time">{"".join(_meeting_fig(k,m) for k,m in enumerate(MEETING))}</div>
+    <div class="ev-nav"><button type="button" class="ev-btn" id="pg-prev" aria-label="Previous photo">←</button><span id="pg-count" aria-live="polite"></span><button type="button" class="ev-btn" id="pg-next" aria-label="Next photo">→</button></div>
+  </div>
+  <div class="pstory-body"><span class="pill g">Community</span> <span class="when">{len(MEETING)} photos</span>
+    <h2 id="pm-h">{MEETING_TITLE}</h2>
+    <p>{MEETING_TEXT}</p></div>
+</article></div>'''
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
-<section class="block tight textured"><div class="wrap news row3 lift">
+<section class="block tight textured">{PHOTO_STORY}<div class="wrap news row3 lift">
   <article class="story"><div class="ph">New Council<br>2026–2031</div><div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
     <h3><a href="{DOC}Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
     <p>The first meeting of the newly elected Council has been called. Read the official notice.</p></div></article>
@@ -777,7 +812,7 @@ news = head("News","News from Tswaing","Council decisions, projects and communit
 </div>
 <div class="wrap"><nav class="pager" aria-label="News pages"><button disabled aria-label="Previous page">‹</button><button aria-current="page">1</button><button>2</button><button aria-label="Next page">›</button></nav></div>
 </section>'''
-page("news.html","News | Tswaing Local Municipality","news.html",news)
+page("news.html","News | Tswaing Local Municipality","news.html",news,'<script>{'+CAROUSEL_JS+'carousel("pg","");}</script>')
 
 # ---------- ABOUT ----------
 about = head("About","About Tswaing","A Category B municipality in the Ngaka Modiri Molema District, North West Province.") + '''
