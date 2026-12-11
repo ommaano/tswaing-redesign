@@ -25,6 +25,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it loads fast on phones and slow connections.
 
 - `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
+- Pages link `styles.css`, `docs.js` and `services.js` with a fingerprint of the file (`styles.css?v=…`), so visitors get a changed file at once instead of a copy their browser saved. After editing any of those three files, run `python3 src/build.py` again so the links change too.
 - `styles.css` holds all styling; the colours come from the municipal crest.
 - `docs.js` lists the documents. Each links to the file on the live site.
 - `services.js` holds every service's summary, requirements, steps and contact point.

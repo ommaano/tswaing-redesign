@@ -1,7 +1,14 @@
 # Builds every page from one shared header and footer. Run: python3 src/build.py
-import json, re
+import hashlib, json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
+# Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
+# changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
+ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js")}
+def versioned(html):
+    for n, v in ASSET_V.items():
+        html = html.replace(f'href="{n}"', f'href="{n}?v={v}"').replace(f'src="{n}"', f'src="{n}?v={v}"')
+    return html
 
 NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("supply-chain.html","Supply Chain"),("council.html","Council"),("directorates.html","Directorates"),("vacancies.html","Vacancies"),
        ("news.html","News"),("contact.html","Contact")]
@@ -304,7 +311,7 @@ def page(fname, title, current, body, scripts=""):
 </body>
 </html>
 '''
-    (ROOT/fname).write_text(html)
+    (ROOT/fname).write_text(versioned(html))
 
 def head(crumb, h1, lead):
     return f'''<section class="pagehead slim"><div class="wrap">
