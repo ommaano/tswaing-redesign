@@ -609,9 +609,6 @@ fieldset{min-width:0}
 
 /* v7: crater back as the hero photo */
 .hero{background:#203a2f url(assets/crater.jpg) center 55%/cover}
-.photo-credit{position:absolute;top:12px;right:16px;z-index:2;margin:0;font-size:12.5px;color:rgba(255,255,255,.82);background:rgba(20,8,2,.45);padding:4px 10px;border-radius:999px}
-@media (max-width:760px){.photo-credit{top:auto;bottom:66px;right:12px;font-size:11.5px}}
-@media (max-width:760px){.photo-credit{position:relative;top:auto;bottom:auto;right:auto;display:block;width:fit-content;margin:10px 12px -6px auto;font-size:11px}}
 /* v7b: let the crater's own colours show; dark only behind the text */
 .hero{background:#2f4a2a url(assets/crater.jpg) center 45%/cover}
 .hero::before{background:linear-gradient(100deg,rgba(18,10,4,.88) 0%,rgba(30,18,8,.72) 38%,rgba(30,18,8,.2) 68%,rgba(0,0,0,0) 100%)}
@@ -708,7 +705,6 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 .hero.hero-day .wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:48px;align-items:center;padding-top:56px;padding-bottom:120px}
 .hero.hero-day h1{max-width:18ch}
 .hero.festive h1{font-size:clamp(40px,5.6vw,72px);line-height:1.02;max-width:12ch}
-.hero.hero-day .photo-credit{top:auto;bottom:86px;right:auto;left:16px}
 .day{position:relative;z-index:2;background:#fff;color:var(--ink);border-radius:24px;padding:22px 24px 10px;box-shadow:var(--sh-3)}
 .day-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .day h2{margin:0;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:.005em;color:var(--ink)}
@@ -746,7 +742,6 @@ nav.main .dd a.with-ic:hover .dd-ic{color:var(--maroon)}
 @media (max-width:1020px){.hero.hero-day .wrap{grid-template-columns:1fr;gap:28px}.day{max-width:560px}}
 @media (max-width:760px){
   .hero.hero-day .wrap{padding-top:28px;padding-bottom:84px}
-  .hero.hero-day .photo-credit{position:relative;bottom:auto;left:auto}
   .day{padding:18px 16px 6px;border-radius:20px}
   .day-head{flex-wrap:wrap}
   .day h2{font-size:19px}
@@ -1051,19 +1046,35 @@ body:has(.feature-row) .veld{background:#fbeee2}
 }
 @media(max-width:640px){.ev-track{grid-auto-columns:100%}}
 
-/* v36 page headers and home hero: realistic veld strip (Blender "head" view, transparent sky).
-   The header itself is the sky; ::before paints a sunset glow behind the horizon (55% down the strip). */
-.pagehead,.hero{--vb:clamp(84px,11.12vw,300px)}
-.vband{position:absolute;left:0;right:0;bottom:0;height:var(--vb);z-index:1;pointer-events:none}
-.vband::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(34% 70% at 55% 56%,rgba(255,200,130,.6),rgba(255,170,100,0) 70%),
-             linear-gradient(to bottom,rgba(232,120,44,0) 0,rgba(232,120,44,.22) 26%,rgba(238,146,78,.58) 46%,rgba(246,182,118,.82) 56%)}
-.vband img{position:relative;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-.hero .vband::before{top:-80px;   /* start the dusk above the strip so the photo sinks into it */
-  background:radial-gradient(34% 50% at 55% calc(100% - var(--vb) * .44),rgba(255,206,140,.7),rgba(255,170,100,0) 70%),
-             linear-gradient(to bottom,rgba(36,12,4,0) 0,rgba(52,18,6,.62) calc(100% - var(--vb) * .95),rgba(168,78,30,.9) calc(100% - var(--vb) * .62),rgba(240,166,102,.97) calc(100% - var(--vb) * .45))}
-@media(max-width:760px){.hero .vband::before{top:-44px}}
-.pagehead.slim{padding:30px 0 calc(var(--vb) + 6px)}
-.hero.compact .wrap{padding-bottom:calc(var(--vb) + 6px)}
-@media(min-width:761px){.hero.hero-day .photo-credit{bottom:calc(var(--vb) + 8px)}}
-@media(max-width:760px){.vband img{object-position:56% 100%}.pagehead.slim{padding:22px 0 calc(var(--vb) + 6px)}}
+/* v37 inner page headers: the crater photo under a maroon wash (text side darkest) */
+.pagehead{background:linear-gradient(100deg,rgba(52,17,7,.95) 0%,rgba(94,34,19,.9) 40%,rgba(94,34,19,.62) 72%,rgba(94,34,19,.38) 100%),
+  #3a2a14 url(assets/slides/crater-bush-1600.webp) 50% 58%/cover}
+.pagehead.slim{padding:40px 0 46px}
+@media(max-width:760px){
+  .pagehead{background:linear-gradient(180deg,rgba(52,17,7,.88),rgba(94,34,19,.84)),#3a2a14 url(assets/slides/crater-bush-800.webp) 50% 60%/cover}
+  .pagehead.slim{padding:24px 0 30px}}
+
+/* v37 home hero photo slider: cross-fading photos under the existing dark wash, with
+   previous / pause / next, one dot per photo and a caption. Auto-advance stops on hover or
+   focus, when the tab is hidden, and never starts for people who prefer reduced motion. */
+.hero{background:#2a1d10}
+.hero::before{z-index:1}
+.hs{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hs-s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.hs-s.is-on{opacity:1}
+.hs-ctl{position:absolute;left:0;right:0;bottom:18px;z-index:4}
+.hs-row{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:8px}
+.hs-b{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(20,8,2,.5);color:#fff;font:400 24px/1 var(--sans,inherit);cursor:pointer}
+.hs-b:hover{background:rgba(20,8,2,.75)}
+.hs-b:focus-visible,.hs-d:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hs-b svg{width:15px;height:15px;display:block}
+#hs-play .i-play{display:none}#hs-play.is-paused .i-play{display:block}#hs-play.is-paused .i-pause{display:none}
+.hs-dots{display:flex;margin:0 4px}
+.hs-d{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:6px}
+.hs-d::before{content:"";width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);transition:width .3s}
+.hs-d[aria-current]::before{width:22px;background:#fff}
+.hs-cap{margin:0 0 0 8px;font-size:13.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.hero.hero-day .wrap{padding-bottom:104px}
+@media(max-width:760px){.hero.hero-day .wrap{padding-bottom:76px}.hs-ctl{bottom:16px}.hs-cap{display:none}
+  .hero::before{background:linear-gradient(180deg,rgba(18,10,4,.76),rgba(18,10,4,.84) 50%,rgba(18,10,4,.76))}}
+@media (prefers-reduced-motion:reduce){.hs-s{transition:none}.hs-d::before{transition:none}}
