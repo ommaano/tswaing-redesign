@@ -562,9 +562,10 @@ fieldset{min-width:0}
 .fx{display:flex;gap:16px;height:380px}
 .fx-card{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px 26px 24px;border-radius:24px;overflow:hidden;
   background:#1d0f05 center/cover no-repeat;color:#fff;box-shadow:var(--sh-2);transition:flex-grow .45s cubic-bezier(.2,.7,.2,1)}
-.fx-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,15,5,.55),rgba(29,15,5,.35) 45%,rgba(29,15,5,.8));transition:background .45s}
+.fx-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,4,.62),rgba(18,10,4,.5) 45%,rgba(18,10,4,.84));transition:background .45s}
+.fx-card h3,.fx-posted{text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .fx-card.is-open{flex-grow:2.6}
-.fx-card.is-open::before{background:linear-gradient(100deg,rgba(20,8,2,.94) 35%,rgba(94,34,19,.72))}
+.fx-card.is-open::before{background:linear-gradient(100deg,rgba(18,10,4,.93) 0%,rgba(18,10,4,.86) 55%,rgba(18,10,4,.52) 100%)} /* v39: neutral, no red */
 .fx-card>*{position:relative}
 .fx-card h3{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.1vw,30px);line-height:1.15;letter-spacing:.005em}
 .fx-card h3 button{all:unset;cursor:pointer;display:block}
@@ -584,7 +585,7 @@ fieldset{min-width:0}
   .fx{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:none}
   .fx::-webkit-scrollbar{display:none}
   .fx-card{flex:0 0 84%;min-height:400px;scroll-snap-align:center;padding:22px}
-  .fx-card::before{background:linear-gradient(180deg,rgba(20,8,2,.9) 40%,rgba(94,34,19,.7))}
+  .fx-card::before{background:linear-gradient(180deg,rgba(18,10,4,.9) 40%,rgba(18,10,4,.68))}
   .fx-card h3 button{cursor:default}
   .fx-body{display:block}
   .fx-card .fx-posted{margin-top:auto}
@@ -1046,35 +1047,25 @@ body:has(.feature-row) .veld{background:#fbeee2}
 }
 @media(max-width:640px){.ev-track{grid-auto-columns:100%}}
 
-/* v37 inner page headers: the crater photo under a maroon wash (text side darkest) */
-.pagehead{background:linear-gradient(100deg,rgba(52,17,7,.95) 0%,rgba(94,34,19,.9) 40%,rgba(94,34,19,.62) 72%,rgba(94,34,19,.38) 100%),
-  #3a2a14 url(assets/slides/crater-bush-1600.webp) 50% 58%/cover}
+/* v37 inner page headers: the crater photo under a dark, neutral shade (v39: no red tint, the same shade as
+   the home banner), darkest behind the text so the photo keeps its own colours on the right */
+.pagehead{background:linear-gradient(100deg,rgba(18,10,4,.9) 0%,rgba(18,10,4,.8) 38%,rgba(18,10,4,.5) 66%,rgba(18,10,4,.18) 100%),
+  #2a1d10 url(assets/slides/crater-bush-1600.webp) 50% 58%/cover}
 .pagehead.slim{padding:40px 0 46px}
 @media(max-width:760px){
-  .pagehead{background:linear-gradient(180deg,rgba(52,17,7,.88),rgba(94,34,19,.84)),#3a2a14 url(assets/slides/crater-bush-800.webp) 50% 60%/cover}
+  .pagehead{background:linear-gradient(180deg,rgba(18,10,4,.74),rgba(18,10,4,.68)),#2a1d10 url(assets/slides/crater-bush-800.webp) 50% 60%/cover}
   .pagehead.slim{padding:24px 0 30px}}
 
-/* v37 home hero photo slider: cross-fading photos under the existing dark wash, with
-   previous / pause / next, one dot per photo and a caption. Auto-advance stops on hover or
-   focus, when the tab is hidden, and never starts for people who prefer reduced motion. */
+/* v37 home hero photo slider: cross-fading photos under the existing dark wash, with a caption.
+   No buttons (v39): the photos change on their own; see SLIDER_JS in src/build.py. */
 .hero{background:#2a1d10}
 .hero::before{z-index:1}
 .hs{position:absolute;inset:0;z-index:0;overflow:hidden}
 .hs-s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .hs-s.is-on{opacity:1}
-.hs-ctl{position:absolute;left:0;right:0;bottom:18px;z-index:4}
-.hs-row{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:8px}
-.hs-b{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(20,8,2,.5);color:#fff;font:400 24px/1 var(--sans,inherit);cursor:pointer}
-.hs-b:hover{background:rgba(20,8,2,.75)}
-.hs-b:focus-visible,.hs-d:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.hs-b svg{width:15px;height:15px;display:block}
-#hs-play .i-play{display:none}#hs-play.is-paused .i-play{display:block}#hs-play.is-paused .i-pause{display:none}
-.hs-dots{display:flex;margin:0 4px}
-.hs-d{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:6px}
-.hs-d::before{content:"";width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);transition:width .3s}
-.hs-d[aria-current]::before{width:22px;background:#fff}
-.hs-cap{margin:0 0 0 8px;font-size:13.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.7)}
-.hero.hero-day .wrap{padding-bottom:104px}
+.hs-ctl{position:absolute;left:0;right:0;bottom:20px;z-index:4;pointer-events:none}
+.hs-cap{max-width:1200px;margin:0 auto;padding:0 20px;font-size:13.5px;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.hero.hero-day .wrap{padding-bottom:72px}
 /* Tablets and phones (one column): the Today card sits under the headline and would cover most of a
    full-width photo, so the photos get their own band at the top, fading into the dark background, with the
    controls on the band and the headline below it. Phones drop the caption (each dot names its photo). */
@@ -1084,25 +1075,18 @@ body:has(.feature-row) .veld{background:#fbeee2}
   .hs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(42,29,16,0),#2a1d10)}
   .hero::before{display:none}
   .hero.hero-day .wrap{padding-top:8px;padding-bottom:40px}
-  .hs-ctl{bottom:auto;top:calc(var(--hs-h) - 50px)}}
+  .hs-ctl{bottom:auto;top:calc(var(--hs-h) - 34px)}}
 @media(max-width:760px){
   .hero{--hs-h:min(54vw,300px)}
   .hero.hero-day .wrap{padding-top:4px;padding-bottom:30px}
-  .hs-cap{display:none}}
-@media (prefers-reduced-motion:reduce){.hs-s{transition:none}.hs-d::before{transition:none}}
+  .hs-ctl{display:none}}
+@media (prefers-reduced-motion:reduce){.hs-s{transition:none}}
 
-/* v38 News photo story: a featured story with a one-at-a-time photo gallery (the same paging as the other
-   carousels), the caption over the bottom of each photo. The home Latest news slide links here. */
+/* v38 News lead story: a wide card with one photo beside the headline (v39: the gallery is gone; the meeting photos
+   are shared out between the What's happening cards and the news stories). The home Latest news slide links here. */
 .pstory{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px;align-items:center;margin:0 0 24px;padding:20px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh-1);scroll-margin-top:140px}
-.pg-track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:#2a1d10}
-.pg-track::-webkit-scrollbar{display:none}
-.pg-track:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
-.pg{position:relative;margin:0;scroll-snap-align:start}
-.pg img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.pg figcaption{position:absolute;left:0;right:0;bottom:0;padding:32px 16px 12px;color:#fff;font-size:14.5px;line-height:1.35;background:linear-gradient(rgba(20,8,2,0),rgba(20,8,2,.78))}
-.pstory .ev-nav{margin-top:12px}
+.pstory-ph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:#2a1d10}
 .pstory-body h2{margin:10px 0 12px;font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.3vw,29px);line-height:1.2;color:var(--ink)}
 .pstory-body p{margin:0;color:var(--muted);font-size:16.5px}
-p.nw-d{margin-top:0}
 @media(max-width:1020px){.pstory{grid-template-columns:1fr;gap:20px}}
-@media(max-width:760px){.pstory{padding:12px 12px 18px;border-radius:16px}.pstory-body{padding:0 6px}.pg figcaption{font-size:13.5px;padding:26px 12px 10px}}
+@media(max-width:760px){.pstory{padding:12px 12px 18px;border-radius:16px}.pstory-body{padding:0 6px}}
