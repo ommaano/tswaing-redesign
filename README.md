@@ -45,6 +45,14 @@ python3 -m http.server 8000
 
   Without it, headings fall back to Noto Sans and the site still works.
 
+  The GitHub Pages copy (below) loads Clash Display from Fontshare's own servers instead, so no font file is passed on.
+
+## Publishing on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the site to https://ommaano.github.io/tswaing-redesign/ after every push to `main`. It copies only the 13 pages, `styles.css`, `docs.js`, `services.js` and `assets/`; `NOTES-FOR-CLIENT.md`, `src/` and the preview screenshots are not published. Every page carries `noindex`, so search engines leave the concept out of their results.
+
+To switch it on once: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. On GitHub's free plan the repository must be public for Pages to work; with GitHub Pro it can stay private.
+
 ## Before this goes live
 
 See `NOTES-FOR-CLIENT.md` for what must be confirmed with the municipality: councillor names after the 2026 election, office hours, which services it offers, and who updates the daily status strip. The forms send nothing yet; they need a fault-logging system and SMS service behind them.
