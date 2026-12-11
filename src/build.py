@@ -81,11 +81,50 @@ def portrait(name, cls="portrait"):
 def svg(n, cls="ic"): return f'<span class="{cls}"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">{ICON[n]}</svg></span>'
 def ic(n): return svg(n)
 
-# Landscape silhouette drawn from the crest: rolling hills, a koppie, acacia trees and a farm windmill.
-blades = "".join(f'<line x1="1180" y1="50" x2="{1180+15*__import__("math").cos(a*0.5236):.1f}" y2="{50+15*__import__("math").sin(a*0.5236):.1f}"/>' for a in range(12))
-# Realistic landscape strip for page headers and the home hero (Blender render, src/blender/veld.py "head" view,
-# rendered with a transparent sky so the header colour is the sky; CSS adds the sunset glow behind it).
-VBAND = '<div class="vband" aria-hidden="true"><img src="assets/head-1440.webp" srcset="assets/head-1440.webp 1440w, assets/head-2880.webp 2880w" sizes="100vw" width="2880" height="320" alt="" decoding="async"></div>'
+# Home hero photo slider. Photos: the municipality's own site (tswaing.gov.za) plus the crater photo the
+# designer supplied. Slides after the first load only when they are about to show (saves mobile data).
+SLIDES = [  # file stem, caption, object-position
+  ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%"),
+  ("sunflowers","Sunflower fields: farming feeds the local economy","50% 50%"),
+  ("school","A new school building in Tswaing","50% 40%"),
+  ("crater-air","Tswaing Crater from the air","50% 60%"),
+  ("chamber","Council in session","50% 35%"),
+  ("offices","Municipal head office, Delareyville","50% 45%")]
+def _slide(k, s_):
+    f, cap, pos = s_
+    a = f'srcset="assets/slides/{f}-800.webp 800w, assets/slides/{f}-1600.webp 1600w" src="assets/slides/{f}-1600.webp"'
+    if k: a = a.replace('srcset=', 'data-srcset=').replace(' src=', ' data-src=')
+    return f'<img class="hs-s{" is-on" if k==0 else ""}" {a} sizes="100vw" alt="" decoding="async" style="object-position:{pos}" data-cap="{cap}">'
+HERO_SLIDES = '<div class="hs" id="hs" aria-hidden="true">' + "".join(_slide(k,x) for k,x in enumerate(SLIDES)) + '</div>'
+_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>'
+HERO_CTL = ('<div class="hs-ctl" role="group" aria-label="Photo slideshow"><div class="hs-row">'
+  '<button type="button" class="hs-b" id="hs-prev" aria-label="Previous photo">‹</button>'
+  f'<button type="button" class="hs-b" id="hs-play" aria-label="Pause slideshow"><span class="i-pause">{_PAUSE}</span><span class="i-play">{_PLAY}</span></button>'
+  '<button type="button" class="hs-b" id="hs-next" aria-label="Next photo">›</button>'
+  '<span class="hs-dots">' + "".join(f'<button type="button" class="hs-d" data-i="{k}" aria-label="Photo {k+1} of {len(SLIDES)}: {c}"{" aria-current=\"true\"" if k==0 else ""}></button>' for k,(f,c,p_) in enumerate(SLIDES)) + '</span>'
+  f'<p class="hs-cap" id="hs-cap">Photo: {SLIDES[0][1]}</p></div></div>')
+SLIDER_JS = '''<script>{
+const box=document.getElementById("hs");if(box){
+const S=[...box.querySelectorAll(".hs-s")],dots=[...document.querySelectorAll(".hs-d")],cap=document.getElementById("hs-cap"),
+  play=document.getElementById("hs-play"),ctl=document.querySelector(".hs-ctl"),hero=box.closest(".hero");
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;let i=0,timer=null,paused=still,busy=false,hold=false;
+const prime=k=>{const im=S[k];if(im.dataset.src){im.srcset=im.dataset.srcset;im.src=im.dataset.src;delete im.dataset.src;delete im.dataset.srcset;}return im;};
+const ready=im=>im.complete&&im.naturalWidth?Promise.resolve():(im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r;}));
+async function go(k){if(busy)return;k=(k+S.length)%S.length;if(k===i)return;busy=true;const im=prime(k);await ready(im);
+  S[i].classList.remove("is-on");im.classList.add("is-on");dots[i].removeAttribute("aria-current");dots[k].setAttribute("aria-current","true");
+  i=k;cap.textContent="Photo: "+im.dataset.cap;prime((k+1)%S.length);busy=false;}
+const stop=()=>{clearInterval(timer);timer=null;},start=()=>{stop();if(!paused&&!hold&&!document.hidden)timer=setInterval(()=>go(i+1),7000);};
+const setPaused=p=>{paused=p;play.classList.toggle("is-paused",p);play.setAttribute("aria-label",p?"Play slideshow":"Pause slideshow");start();};
+document.getElementById("hs-prev").addEventListener("click",()=>{go(i-1);start();});
+document.getElementById("hs-next").addEventListener("click",()=>{go(i+1);start();});
+dots.forEach(d=>d.addEventListener("click",()=>{go(+d.dataset.i);start();}));
+play.addEventListener("click",()=>setPaused(!paused));
+hero.addEventListener("mouseenter",()=>{hold=true;stop();});hero.addEventListener("mouseleave",()=>{hold=false;start();});
+hero.addEventListener("focusin",()=>{hold=true;stop();});hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){hold=false;start();}});
+document.addEventListener("visibilitychange",start);
+addEventListener("load",()=>prime(1),{once:true});setPaused(paused);}
+}</script>'''
 
 MENU_JS = '''<script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav");mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o)});document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
@@ -210,7 +249,7 @@ def page(fname, title, current, body, scripts=""):
 def head(crumb, h1, lead):
     return f'''<section class="pagehead slim"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> / {crumb}</div><h1>{h1}</h1><p>{lead}</p>
-</div>{VBAND}</section>'''
+</div></section>'''
 
 DOC = "https://tswaing.gov.za/images/documents/"
 
@@ -444,7 +483,7 @@ POPULAR_HOME = '''<section class="block tight popular-row textured" aria-labelle
   <ul class="pop">''' + "".join(f'<li><a href="{h}"><span>{t}</span>{svg("chev","chev")}</a></li>' for h,t in POPULAR) + '''</ul>
 </div></section>'''
 home = f'''{WEATHER_HOME}
-<section class="hero compact hero-day"><p class="photo-credit">Photo: Tswaing Crater, Gauteng, which shares our name</p><div class="wrap">
+<section class="hero compact hero-day">{HERO_SLIDES}<div class="wrap">
   <div class="hero-text">
     <h1 id="hero-h1">Dumelang, Tswaing</h1>
     <p class="lead" id="hero-lead">Services, notices and council news for Delareyville, Ottosdal, Sanieshof and the villages around them.</p>
@@ -470,7 +509,7 @@ home = f'''{WEATHER_HOME}
       <li id="r-office">{svg("civic","di")}<a href="contact.html#visit">Municipal offices</a><span class="pill-s"></span></li>
     </ul>
   </section>
-</div>{VBAND}</section>
+</div>{HERO_CTL}</section>
 {NEWS_HOME}
 {POPULAR_HOME}
 {HAPPENING}
@@ -487,7 +526,7 @@ home = f'''{WEATHER_HOME}
     <img src="assets/sunflowers.jpg" alt="Sunflower fields in Tswaing" loading="lazy">
   </article>
 </div></section>'''
-page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS+WEATHER_JS)
+page("index.html","Tswaing Local Municipality | Delareyville, Ottosdal, Sanieshof","index.html",home,DAY_JS+FX_JS+EVENTS_JS+WEATHER_JS+SLIDER_JS)
 
 # ---------- EVENTS ----------
 events_pg = head("Events","Upcoming events","Community events, public meetings and Council sittings across Tswaing. Add any of them to your phone's calendar.") + '''
