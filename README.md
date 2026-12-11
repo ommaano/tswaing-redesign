@@ -38,14 +38,7 @@ python3 -m http.server 8000
 
 ## Fonts
 
-- **Noto Sans** (body text) is included in `assets/fonts/` under the SIL Open Font License (`assets/fonts/NotoSans-OFL.txt`).
-- **Clash Display** (headings) is **not included**. Its licence (ITF Free Font License) is free for commercial use but doesn't allow the files to be passed on, so whoever hosts the site must download their own copy:
-  1. Download Clash Display free from https://www.fontshare.com/fonts/clash-display
-  2. Copy `Fonts/WEB/fonts/ClashDisplay-Semibold.woff2` from the download into `assets/fonts/`, unchanged.
-
-  Without it, headings fall back to Noto Sans and the site still works.
-
-  The GitHub Pages copy (below) loads Clash Display from Fontshare's own servers instead, so no font file is passed on.
+- **Open Sans** (headings and text), the typeface lacity.gov uses, is included in `assets/fonts/` under the SIL Open Font License (`assets/fonts/OpenSans-OFL.txt`). It is one variable file per character set, covering every weight from 300 to 800: the latin file (48 KB) covers English, Setswana and Afrikaans, and the latin-ext file loads only for rarer letters.
 
 ## Publishing on GitHub Pages
 
