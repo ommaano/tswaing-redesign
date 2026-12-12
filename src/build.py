@@ -1,6 +1,8 @@
 # Builds every page from one shared header and footer. Run: python3 src/build.py
 import hashlib, json, re
 from pathlib import Path
+from urllib.parse import quote as _q, unquote as _unq
+from html import escape as _h
 ROOT = Path(__file__).resolve().parent.parent
 # Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
 # changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
@@ -82,6 +84,11 @@ ICON = {
  "check":'<path d="M9.6 15.6 5.4 11.4 4 12.8l5.6 5.6L20.4 7.6 19 6.2z"/>',
  "phone":'<path d="M7 3h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2L21 14v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2z"/>',
  "chev":'<path d="M8.6 4.6 10 3.2l8.8 8.8-8.8 8.8-1.4-1.4 7.4-7.4z"/>',
+ "down":'<path d="M4.6 8.6 3.2 10 12 18.8 20.8 10l-1.4-1.4L12 16z"/>',
+ "ext":'<path d="M7 5.5h11.5V17h-2V8.9l-9.8 9.8-1.4-1.4 9.8-9.8H7z"/>',
+ "tag":'<path d="M3 3h8.2l9.6 9.6-8.2 8.2L3 11.2zM7.5 5.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"/>',
+ "coins":'<path d="M12 2.5c4.4 0 8 1.5 8 3.4s-3.6 3.4-8 3.4-8-1.5-8-3.4 3.6-3.4 8-3.4zM4 8.9c1.5 1.3 4.5 2.2 8 2.2s6.5-.9 8-2.2v2.4c0 1.9-3.6 3.4-8 3.4s-8-1.5-8-3.4zM4 14.3c1.5 1.3 4.5 2.2 8 2.2s6.5-.9 8-2.2v2.4c0 1.9-3.6 3.4-8 3.4s-8-1.5-8-3.4z"/>',
+ "form":'<path d="M6 2h8.5L20 7.5V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM14 2v6h6zM8 11h2v2H8zM11.5 11.3H16v1.4h-4.5zM8 15h2v2H8zM11.5 15.3H16v1.4h-4.5z"/>',
  "calendar":'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h2.5v2.5H7zM11 11h2.5v2.5H11zM15 11h2.5v2.5H15zM7 15h2.5v2.5H7zM11 15h2.5v2.5H11z"/>',
 }
 PORTRAIT_SVG = '<svg viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="39" r="17"/><path d="M8 100c0-22 14-35 32-35s32 13 32 35z"/></svg>'
@@ -193,7 +200,7 @@ if(secLinks.length){syncSec();addEventListener("hashchange",syncSec);document.ad
 # time in reading order. Nothing is hidden before that first scroll, so the whole page is there at load, and nothing
 # moves at all with reduced motion (the "mo" class is only set when motion is welcome).
 REVEAL = (".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,"
-          ".person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
+          ".person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.dir .card,.faq details,.dep")
 MOTION_JS = '''<script>{const hd=document.querySelector("header.site");
 let tk=0;const stk=()=>{tk=0;hd.classList.toggle("stuck",scrollY>4&&hd.getBoundingClientRect().top<1);};
 addEventListener("scroll",()=>{tk=tk||requestAnimationFrame(stk);},{passive:true});stk();
@@ -692,60 +699,122 @@ if(!document.querySelector(".ev"))document.querySelector(".ev-grid").outerHTML='
 page("events.html","Events | Tswaing Local Municipality","events.html",events_pg,events_js)
 
 # ---------- DOCUMENTS ----------
-docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices</span>','<span id="doc-lead">Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need.</span>') + '''
-<section class="block tight textured"><div class="wrap">
-  <div class="libsearch"><label class="sr" for="dq">Search documents</label><input id="dq" type="search" placeholder="Search by title, e.g. tariffs, Section 52, objection form">
-    <label class="sr" for="cat">Category</label><select id="cat"></select>
-    <label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select>
-    <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
-  <div class="count sr" id="count" aria-live="polite"></div>
-  <div id="results"></div>
-  <nav class="pager" id="pager" aria-label="Pages"></nav>
-</div></section>'''
-docs_js = '<script src="docs.js"></script><script>{' + ESC_JS + '''
-const PER=matchMedia('(max-width:760px)').matches?5:8;
-const state={q:"",cat:"",year:"",page:1,sort:"new"};
-const cats=[...new Set(DOCS.map(d=>d.c))].sort(), years=[...new Set(DOCS.map(d=>d.y))].sort((a,b)=>b-a);
-const TITLES={"":["Documents &amp; notices","Budgets, tariffs, valuation rolls, reports, tenders, forms and public notices. Search or filter to find what you need."],
-  "Tenders":["Tenders","Open bids, tender adverts and results. Register on the Central Supplier Database before you bid."],
-  "Vacancies":["Vacancy adverts","Past and current job adverts as PDFs. For open posts and how to apply, see the <a href=\\"vacancies.html\\">Vacancies page</a>."]};
-const catBox=document.getElementById("cat");
-catBox.innerHTML=[["","All categories"],...cats.map(c=>[c,c])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
-const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
-const q=document.getElementById("dq");
-const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
-const ddLinks=[...document.querySelectorAll("#dd-docs a[data-cat]")];
-function setCat(v,push){
-  state.cat=cats.includes(v)?v:""; state.page=1;
-  catBox.value=state.cat;
-  const [h,l]=TITLES[state.cat]||[esc(state.cat),"Documents in this category. Search or filter by year to narrow the list."];
-  document.getElementById("doc-h1").innerHTML=h; document.getElementById("doc-lead").innerHTML=l;
-  document.title=(state.cat||"Documents & notices")+" | Tswaing Local Municipality";
-  ddLinks.forEach(a=>a.dataset.cat===state.cat?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  if(push) history.pushState(null,"","documents.html"+(state.cat?"?cat="+encodeURIComponent(state.cat):""));
-  render();
+# Most asked for first: six cards for the documents residents come for, then every document in one list that the
+# search and the topic buttons filter. The list is written into the page, so it works without JavaScript;
+# the script shows it a batch at a time ("Show more documents").
+_DOC_RX = re.compile(r'\{t:"([^"]*)",\s*c:"([^"]*)",\s*y:(\d+),\s*f:"([^"]*)"([^}]*)\}')
+DOC_LIST = [dict(t=t, c=c, y=int(y), f=f, tender="tender:true" in rest, ext=f.rsplit(".", 1)[-1].lower())
+            for t, c, y, f, rest in _DOC_RX.findall(_DOCS_JS)]
+assert len(DOC_LIST) == _DOCS_JS.count("{t:"), "docs.js entry the Documents page could not read"
+for _d in DOC_LIST: _d["url"] = "https://tswaing.gov.za" + _q(_unq(_d["f"]), safe=";,/?:@&=+$-_.!~*'()#")
+DOC_LIST.sort(key=lambda d: -d["y"])          # newest first; docs.js order is kept within a year
+DOC_TYPE = {"pdf": "PDF", "xlsx": "Excel spreadsheet", "docx": "Word document"}
+# Topic buttons, in the order residents need them, with the words people use for each topic (matched by the search).
+DOC_TOPICS = [("Budget & finance", "budget money spending tariff tariffs prices deposits recovery plan financial"),
+              ("Property rates & valuation", "rates value valuation objection property land GVR"),
+              ("Indigent support", "free basic services poor low income indigent subsidy"),
+              ("Tenders", "tender bid bids procurement supply quotation"),
+              ("Council & notices", "council notice meeting public participation mayor"),
+              ("IDP & performance", "IDP report reports performance SDBIP quarterly annual oversight MPAC"),
+              ("Vacancies", "job jobs work vacancy post advert")]
+assert {c for c, _ in DOC_TOPICS} == set(DOC_CATS), "a docs.js category has no topic button"
+DOC_TIPS = {"Tenders": 'Bids that are open now, and how to bid, are on the <a href="supply-chain.html#tenders">Supply Chain page</a>. Register on the Central Supplier Database before you bid.',
+            "Vacancies": 'For open posts and how to apply, see the <a href="vacancies.html">Vacancies page</a>.'}
+_doc_by_title = {d["t"]: d for d in DOC_LIST}
+# (title in docs.js, shorter card title, icon, what it is for)
+DOC_KEY = [("Tariffs for the 2026/27 financial year", "Tariffs 2026/27", "tag", "What you pay for electricity, water, refuse and rates from 1 July 2026."),
+           ("Final Annual Budget 2026/27", None, "coins", "How the municipality plans to raise and spend its money this year."),
+           ("General Valuation Roll 2025–2030", None, "home", "Look up the municipal value of your property."),
+           ("Valuation objection form: residential", "Objection form: residential property", "form", "Disagree with your property value? Fill in this form."),
+           ("Indigent support application form 2024/25", "Indigent support application form", "heart", "Apply for free basic services if your household income is low.")]
+def _dmeta(d, cat=True):
+    parts = ([d["c"]] if cat else []) + ([str(d["y"])] if cat else []) + ([DOC_TYPE[d["ext"]]] if d["ext"] != "pdf" else []) + ([] if cat else [str(d["y"])])
+    return "".join(f"<span>{_h(p)}</span>" for p in parts) + ('<span class="dc-open">Open for bids</span>' if d["tender"] else "")
+def doc_key(t, short, icon, what):
+    d = _doc_by_title[t]
+    return (f'<li><a class="dc-key" href="{d["url"]}" target="_blank" rel="noopener">{svg(icon, "dc-ki")}<span class="dc-kt"><b>{_h(short or t)}</b>'
+            f'<span class="dc-kd">{_h(what)}</span><span class="dc-meta">{_dmeta(d, False)}</span></span>'
+            f'<span class="sr">({DOC_TYPE[d["ext"]]}, opens in a new tab)</span></a></li>')
+DOC_KEYS = ("".join(doc_key(*k) for k in DOC_KEY)
+            + f'<li><a class="dc-key" href="supply-chain.html#tenders">{svg("case", "dc-ki")}<span class="dc-kt"><b>Open tenders</b>'
+              '<span class="dc-kd">Invitations to bid that are open now, and how to bid.</span></span></a></li>')
+def doc_row(d):
+    icon = "form" if d["ext"] == "docx" or re.search(r"\bform\b", d["t"], re.I) else "doc"
+    return (f'<li data-c="{_h(d["c"])}"><a class="dc-row" href="{d["url"]}" target="_blank" rel="noopener">{svg(icon, "dc-i")}'
+            f'<span class="dc-rt"><b>{_h(d["t"])}</b><span class="dc-meta">{_dmeta(d)}</span></span>{svg("ext", "dc-go")}'
+            f'<span class="sr">({DOC_TYPE[d["ext"]]}, opens in a new tab)</span></a></li>')
+DOC_CHIPS = ('<a href="documents.html" data-cat="" aria-current="true">All topics</a>'
+             + "".join(f'<a href="documents.html?cat={_enc(c)}" data-cat="{_h(c)}">{_h(c)}</a>' for c, _ in DOC_TOPICS))
+DOCS_JS_PAGE = '<script>{' + ESC_JS + '''
+const sec=document.getElementById("dc"),rows=[...document.querySelectorAll("#dc-list>li")],q=document.getElementById("dq"),
+ more=document.getElementById("dc-more"),none=document.getElementById("dc-none"),tip=document.getElementById("dc-tip"),
+ status=document.getElementById("dc-status"),head=document.getElementById("dc-all-h"),site=document.getElementById("dc-site"),
+ chips=[...document.querySelectorAll(".dc-topics a")],dd=[...document.querySelectorAll("#dd-docs a[data-cat]")];
+const STEP=matchMedia("(max-width:760px)").matches?6:8, K=''' + json.dumps(dict(DOC_TOPICS)) + ''', TIPS=''' + json.dumps(DOC_TIPS) + ''';
+const STOP=new Set("and the of to for a an in on at is it i how do what where can me my get want need".split(" "));
+// Titles and the topic, year and type first; a topic's everyday words only when no title matches ("free basic services").
+const HAY=rows.map(li=>li.textContent.toLowerCase()), KW=rows.map(li=>(K[li.dataset.c]||"").toLowerCase());
+const has=(h,x)=>{for(let i=h.indexOf(x);i>-1;i=h.indexOf(x,i+1))if(!i||!/[a-z0-9]/.test(h[i-1]))return true;return false;};   // x at the start of a word
+// The longest search hint that fits the box (phones get a shorter one)
+const PH=["Search documents, e.g. Section 52, 2024, objection form","Search, e.g. Section 52, 2024","Search, e.g. Section 52","Search documents"],cv=document.createElement("canvas").getContext("2d");
+function fit(){const cs=getComputedStyle(q),room=q.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;cv.font=cs.fontSize+" "+cs.fontFamily;q.placeholder=PH.find(t=>cv.measureText(t).width<=room)||PH[PH.length-1];}
+fit();document.fonts&&document.fonts.ready.then(fit);let ft=0;addEventListener("resize",()=>{clearTimeout(ft);ft=setTimeout(fit,150);});
+let cat="",shown=STEP,said=0,last=[];
+function apply(){
+  const w=q.value.toLowerCase().split(/\\s+/).filter(x=>x&&!STOP.has(x));
+  const inTopic=rows.map((li,i)=>i).filter(i=>!cat||rows[i].dataset.c===cat);
+  let hit=inTopic.filter(i=>w.every(x=>has(HAY[i],x)));
+  if(!hit.length&&w.length)hit=inTopic.filter(i=>w.every(x=>has(HAY[i]+" "+KW[i],x)));
+  last=hit.map(i=>rows[i]);
+  rows.forEach(li=>li.hidden=true); last.slice(0,shown).forEach(li=>li.hidden=false);
+  more.hidden=last.length<=shown; none.hidden=last.length>0;
+  site.href="search.html"+(q.value.trim()?"?q="+encodeURIComponent(q.value.trim()):"");
 }
-function render(){
-  const w=state.q.toLowerCase().split(/\\s+/).filter(Boolean);
-  const list=DOCS.filter(d=>(!state.cat||d.c===state.cat)&&(!state.year||d.y==state.year)&&w.every(x=>(d.t+" "+d.c).toLowerCase().includes(x))).sort(sorters[state.sort]);
-  const pages=Math.max(1,Math.ceil(list.length/PER)); state.page=Math.min(state.page,pages);
-  const from=(state.page-1)*PER, shown=list.slice(from,from+PER);
-  document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} ${list.length===1?"document":"documents"}`+(state.cat?` in ${state.cat}`:""):"";
-  document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<a class="doc" href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><span class="t"><b>${esc(d.t)}</b><span class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></span></span><span class="dl hide-m">Open ↗</span></a>`).join(""):`<div class="empty">No documents match. Try a different word, <a href="search.html?q=${encodeURIComponent(state.q)}">search the whole site</a>, or <a href="contact.html">ask us</a>.</div>`;
-  const pg=document.getElementById("pager");
-  pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""}><span aria-hidden="true">‹</span> Previous</button><button data-p="${state.page+1}" ${state.page===pages?"disabled":""}>Next <span aria-hidden="true">›</span></button>`;
+function say(){clearTimeout(said);said=setTimeout(()=>{status.textContent=last.length?"Matching documents are listed below.":"No document matches that.";},600);}
+function setCat(c,push){
+  cat=K[c]!==undefined?c:""; shown=STEP;
+  chips.forEach(a=>a.dataset.cat===cat?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current"));
+  const on=chips.find(a=>a.dataset.cat===cat),bar=on.parentNode;   // on phones the topics scroll sideways: keep the chosen one in view
+  if(bar.scrollWidth>bar.clientWidth&&(on.offsetLeft<bar.scrollLeft||on.offsetLeft+on.offsetWidth>bar.scrollLeft+bar.clientWidth))bar.scrollLeft=on.offsetLeft-20;
+  dd.forEach(a=>a.dataset.cat===cat?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  tip.innerHTML=TIPS[cat]||""; tip.hidden=!TIPS[cat];
+  document.title=(cat?cat+" | Documents":"Documents & notices")+" | Tswaing Local Municipality";
+  if(push){const p=new URLSearchParams();if(cat)p.set("cat",cat);if(q.value.trim())p.set("q",q.value.trim());history.pushState(null,"","documents.html"+(p.size?"?"+p:""));}
+  apply();
 }
-catBox.addEventListener("change",e=>setCat(e.target.value,true));
-ddLinks.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);closeDD();document.getElementById("nav").classList.remove("open");document.querySelector(".menu-btn").setAttribute("aria-expanded","false");scrollTo({top:0});}));
-addEventListener("popstate",()=>setCat(new URLSearchParams(location.search).get("cat")||"",false));
-document.getElementById("pager").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&!b.disabled){state.page=+b.dataset.p;render();scrollTo({top:Math.max(0,document.getElementById("results").getBoundingClientRect().top+scrollY-150)});}});
-ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});
-document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render();});
-q.addEventListener("input",e=>{state.q=e.target.value;state.page=1;render();});
-const params=new URLSearchParams(location.search); state.q=params.get("q")||""; q.value=state.q;
-setCat(params.get("cat")||"",false);
+function reveal(focus){
+  const r=head.getBoundingClientRect();
+  if(focus)head.focus({preventScroll:true});
+  if(r.top<60||r.top>innerHeight*.6)head.scrollIntoView({behavior:document.documentElement.classList.contains("mo")?"smooth":"auto",block:"start"});
+}
+chips.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();setCat(a.dataset.cat,true);say();}));
+dd.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  if(window.closeDD)closeDD();document.getElementById("nav").classList.remove("open");document.querySelector(".menu-btn")?.setAttribute("aria-expanded","false");
+  q.value="";setCat(a.dataset.cat,true);reveal(true);}));
+more.addEventListener("click",()=>{const first=last[shown];shown+=STEP;apply();if(first)first.querySelector("a").focus();});
+q.addEventListener("input",()=>{shown=STEP;apply();say();});
+document.getElementById("dc-find").addEventListener("submit",e=>{e.preventDefault();q.blur();say();});
+addEventListener("popstate",()=>{const p=new URLSearchParams(location.search);q.value=p.get("q")||"";setCat(p.get("cat")||"",false);});
+const P=new URLSearchParams(location.search); q.value=P.get("q")||"";
+setCat(P.get("cat")||"",false);
+if(P.get("cat")||P.get("q"))reveal(false);
 }</script>'''
-page("documents.html","Documents &amp; notices | Tswaing Local Municipality","documents.html",docs,docs_js)
+docs = head("Documents &amp; notices", "Documents &amp; notices", "The documents people ask for most, then everything else. Search to find any document.") + f'''
+<section class="block tight dc" id="dc"><div class="wrap">
+  <h2 class="dc-h" id="dc-top-h">Most asked for</h2>
+  <ul class="dc-keys" aria-labelledby="dc-top-h">{DOC_KEYS}</ul>
+  <h2 class="dc-h" id="dc-all-h" tabindex="-1">All documents</h2>
+  <form class="sv-find dc-find" id="dc-find" role="search" action="documents.html">{svg("search", "sv-fi")}<label class="sr" for="dq">Search documents</label><input id="dq" name="q" type="search" placeholder="Search documents" autocomplete="off" enterkeyhint="search"></form>
+  <nav class="dc-topics" aria-label="Document topics">{DOC_CHIPS}</nav>
+  <p class="dc-tip" id="dc-tip" hidden></p>
+  <ul class="dc-list" id="dc-list">{"".join(doc_row(d) for d in DOC_LIST)}</ul>
+  <p class="sv-none dc-none" id="dc-none" hidden>No document matches that. Try another word, <a id="dc-site" href="search.html">search the whole site</a> or <a href="contact.html">ask us</a>.</p>
+  <button class="dc-more" id="dc-more" type="button" hidden>Show more documents{svg("down", "dc-mi")}</button>
+  <p class="fine dc-fine">Documents open in a new tab, as PDFs unless they say otherwise.</p>
+  <p class="sr" id="dc-status" role="status"></p>
+</div></section>
+{DOCS_JS_PAGE}'''
+page("documents.html","Documents &amp; notices | Tswaing Local Municipality","documents.html",docs,"")
 
 # ---------- COUNCIL ----------
 people = [("NM","Cllr Norah Mahlangu","Mayor","Leads the executive and tables the IDP and budget."),
