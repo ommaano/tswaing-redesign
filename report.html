@@ -122,10 +122,20 @@ if(document.documentElement.classList.contains("mo")&&"IntersectionObserver" in 
 <script>{const mb=document.querySelector(".menu-btn"),nv=document.getElementById("nav"),hd=document.querySelector("header.site");
 /* phones: the open menu hangs below the sticky header, so it is given the rest of the screen and scrolls on its own */
 const fit=()=>{if(nv.classList.contains("open"))nv.style.setProperty("--nav-top",Math.max(0,Math.round(hd.getBoundingClientRect().bottom))+"px");};
-mb.addEventListener("click",()=>{const o=nv.classList.toggle("open");mb.setAttribute("aria-expanded",o);if(o){nv.scrollTop=0;fit();}});
+/* while the phone menu is open, the page behind it is set inert: Tab, screen readers and taps stay in the header and menu */
+const behind=[...document.body.children].filter(el=>el.tagName!=="SCRIPT"&&hd.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING);
+const setNav=o=>{nv.classList.toggle("open",o);mb.setAttribute("aria-expanded",o);behind.forEach(el=>el.inert=o);if(o){nv.scrollTop=0;fit();}};
+const closeNav=()=>setNav(false);window.closeNav=closeNav;
+mb.addEventListener("click",()=>setNav(!nv.classList.contains("open")));
+/* Tab from the Menu button goes back to the first menu link instead of out to the browser */
+mb.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey&&nv.classList.contains("open")){const f=nv.querySelector("a,button");if(f){e.preventDefault();f.focus();}}});
+/* Escape closes the menu (after any open dropdown), and a tap on the page below a short menu closes it too */
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.ddClosed&&nv.classList.contains("open")){closeNav();mb.focus();}});
+document.addEventListener("click",e=>{if(nv.classList.contains("open")&&!hd.contains(e.target))closeNav();});
+/* if the screen widens out of the phone layout with the menu open, close it so the page is not left inert */
+addEventListener("resize",()=>{if(nv.classList.contains("open")&&!mb.offsetWidth)closeNav();});
 addEventListener("scroll",fit,{passive:true});addEventListener("resize",fit);document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b))));
 const hov=matchMedia("(hover:hover) and (min-width:1021px)"),dds=[...document.querySelectorAll(".has-dd")];
-const closeNav=()=>{nv.classList.remove("open");mb.setAttribute("aria-expanded","false");};
 const setDD=(dd,o)=>{clearTimeout(dd._t);dd.classList.toggle("open",o);dd.querySelector(".dd-btn").setAttribute("aria-expanded",o);if(o)dds.forEach(x=>x!==dd&&setDD(x,false));};
 dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
   db.addEventListener("click",()=>{setDD(dd,Date.now()-hT<700||db.getAttribute("aria-expanded")!=="true");
@@ -133,7 +143,7 @@ dds.forEach(dd=>{const db=dd.querySelector(".dd-btn");let hT=0;
       if(r.bottom>n.bottom)nv.scrollBy({top:Math.min(r.bottom-n.bottom+8,r.top-n.top),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});});});
   dd.addEventListener("mouseenter",()=>{if(hov.matches&&!dd.classList.contains("open")){hT=Date.now();setDD(dd,true);}});
   dd.addEventListener("mouseleave",()=>{if(hov.matches)dd._t=setTimeout(()=>setDD(dd,false),180);});
-  dd.addEventListener("keydown",e=>{if(e.key==="Escape"){setDD(dd,false);db.focus();}});
+  dd.addEventListener("keydown",e=>{if(e.key==="Escape"){if(dd.classList.contains("open"))e.ddClosed=true;setDD(dd,false);db.focus();}});
   dd.addEventListener("focusout",e=>{if(!dd.contains(e.relatedTarget))setDD(dd,false);});
   dd.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{setDD(dd,false);closeNav();if(a.dataset.hash!==undefined&&a.getAttribute("href").split("#")[0]===(location.pathname.split("/").pop()||"index.html"))scrollTo({top:0});}));});
 document.addEventListener("click",e=>dds.forEach(dd=>{if(!dd.contains(e.target))setDD(dd,false);}));
