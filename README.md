@@ -7,7 +7,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 | Page | What it does |
 |---|---|
 | `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices (the ones residents may need to act on first, each with its next step, then the rest as a list), open tenders, report-a-problem box |
-| `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents. The main menu's Services item drops down to the six groups |
+| `services.html` | Asks two questions: what the need is about (six topics), then which service. A search box above matches service names and the everyday words people use ("bins", "power cut"). Each service opens a panel: what you need, how it works, where to go, forms. The main menu's Services item drops down to the six topics |
 | `documents.html` | Every public document: search, a category filter (Tenders and Vacancies included), a year filter and Previous / Next pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories, except Vacancies, which has its own menu item. No counts are shown |
 | `supply-chain.html` | Supply Chain, in the main menu with a dropdown: open tenders (the real 2026 bids), tender results, open quotations, quotation results, supplier registration, procurement plan, SCM policies |
 | `council.html` | One section at a time (leadership with portrait placeholders, the 15 wards, the yearly IDP and budget cycle), picked from the Council dropdown, with Previous / Next links |
@@ -29,7 +29,7 @@ Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it
 - `styles.css` holds all styling; the colours come from the municipal crest.
 - `docs.js` lists the documents. Each links to the file on the live site.
 - The home page's latest notices are the documents marked `featured:true` in `docs.js`. To show one at the top with its next step, add it to `NOTICE_ACT` in `src/build.py`, and take it out again when its closing date has passed.
-- `services.js` holds every service's summary, requirements, steps and contact point.
+- `services.js` holds every service's summary, requirements, steps and contact point. Its `k` field lists the everyday words residents use for each service; the Services search and the site search match them.
 - `assets/` holds the crest and photos, taken from the current site.
 
 To view it, open `index.html` in a browser, or serve the folder:
