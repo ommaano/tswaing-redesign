@@ -6,7 +6,7 @@ A redesign concept for [tswaing.gov.za](https://tswaing.gov.za/), the website of
 
 | Page | What it does |
 |---|---|
-| `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices, open tenders, report-a-problem box |
+| `index.html` | Search and a "Today in Tswaing" panel with a date picker (status by date, public holidays, seasonal greeting), "What's happening" cards, service tiles, latest notices (the ones residents may need to act on first, each with its next step, then the rest as a list), open tenders, report-a-problem box |
 | `services.html` | All services named as tasks, with a filter box. Each opens a panel: what you need, steps, where to go, related documents. The main menu's Services item drops down to the six groups |
 | `documents.html` | Every public document: search, a category filter (Tenders and Vacancies included), a year filter and Previous / Next pages of 8 (5 on phones). The main menu's Documents item drops down to the same categories, except Vacancies, which has its own menu item. No counts are shown |
 | `supply-chain.html` | Supply Chain, in the main menu with a dropdown: open tenders (the real 2026 bids), tender results, open quotations, quotation results, supplier registration, procurement plan, SCM policies |
@@ -28,6 +28,7 @@ Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it
 - Pages link `styles.css`, `docs.js` and `services.js` with a fingerprint of the file (`styles.css?v=…`), so visitors get a changed file at once instead of a copy their browser saved. After editing any of those three files, run `python3 src/build.py` again so the links change too.
 - `styles.css` holds all styling; the colours come from the municipal crest.
 - `docs.js` lists the documents. Each links to the file on the live site.
+- The home page's latest notices are the documents marked `featured:true` in `docs.js`. To show one at the top with its next step, add it to `NOTICE_ACT` in `src/build.py`, and take it out again when its closing date has passed.
 - `services.js` holds every service's summary, requirements, steps and contact point.
 - `assets/` holds the crest and photos, taken from the current site.
 

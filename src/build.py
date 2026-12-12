@@ -408,31 +408,43 @@ const upd=()=>{const c=cards(),n=c.length,s=step(),first=Math.round(tr.scrollLef
   cnt.textContent=n?(last>first+1?`${first+1} – ${last} of ${n}`:`${first+1} of ${n}`):empty;pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;};
 pv.addEventListener("click",()=>tr.scrollBy({left:-page(),behavior:"smooth"}));nx.addEventListener("click",()=>tr.scrollBy({left:page(),behavior:"smooth"}));
 tr.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});addEventListener("resize",upd);upd();};'''
-EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nt","No notices");carousel("nw","No news");carousel("fx","");}</script>'''
+EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No upcoming events");carousel("nw","No news");carousel("fx","");}</script>'''
 
-# Latest notices: the same card row as Upcoming events, built from the featured documents in docs.js.
+# Latest notices. Notices that ask something of residents go first, each in its own box with the next step;
+# the rest follow as a plain list. To put a notice in the top boxes, add it to NOTICE_ACT, keyed by its title
+# in docs.js: (icon, heading, what to do, main button, second link). A link of "PDF" opens the notice itself.
+# Take it out of NOTICE_ACT when its closing date has passed. With nothing in NOTICE_ACT the section is just the list.
 from urllib.parse import quote as _q
-NOTICE_BLURB = {
- "Notice of the inaugural meeting of the newly elected Council":"When and where the new Council sits for the first time. The public may attend.",
- "Supplementary Valuation Roll 2025–2030":"New and changed property values added to the 2025–2030 roll.",
- "Public notice: Supplementary Valuation Roll open for inspection":"Check your property's value and lodge an objection before the closing date.",
- "Power interruption notice":"Planned electricity outage: affected areas, date and times.",
- "Final Annual Budget 2026/27":"The budget Council approved for the 2026/27 financial year.",
- "Tariffs for the 2026/27 financial year":"Water, electricity, refuse, sewer and rates tariffs from 1 July."}
+NOTICE_ACT = {
+ "Public notice: Supplementary Valuation Roll open for inspection": ("home",
+   "Supplementary Valuation Roll open for inspection",
+   "Check your property's new value. If you disagree with it, lodge an objection before the closing date in the notice.",
+   ("How to object","services.html#svc-objection"), ("Read the notice","PDF")),
+ "Power interruption notice": ("bolt",
+   "Power interruption planned",
+   "Electricity will be off in some areas for planned work. The notice lists the areas, the date and the times.",
+   ("See the affected areas","PDF"), ("Not listed? Report it","report.html"))}
 NOTICES = [dict(t=m.group(1), c=m.group(2), y=m.group(3), f=m.group(4)) for m in re.finditer(r'\{t:"([^"]+)", c:"([^"]+)", y:(\d+), f:"([^"]+)", featured:true', _DOCS_JS)]
-def notice_card(n):
-    url = "https://tswaing.gov.za" + _q(n["f"])
-    ext = n["f"].rsplit(".",1)[-1].upper()
-    kind = {"Council & notices":"k-council","Property rates & valuation":"k-rates","Budget & finance":"k-budget"}.get(n["c"],"k-other")
-    return (f'<article class="ev nt {kind}"><div class="nt-top"><span class="nt-cat">{n["c"].replace("&","&amp;")}</span><span class="nt-yr">{n["y"]}</span></div>'
-            f'<h3><a href="{url}" target="_blank" rel="noopener">{n["t"]}<span class="sr"> ({ext}, opens in a new tab)</span></a></h3>'
-            f'<p class="ev-d">{NOTICE_BLURB.get(n["t"],"")}</p>'
-            f'<span class="nt-open" aria-hidden="true">{svg("doc","mi")}Open {ext} ↗</span></article>')
-NOTICES_HOME = '''<section class="block tight notices-row" aria-labelledby="nt-h"><div class="wrap">
-  <div class="hd"><h2 id="nt-h">Latest notices</h2><a href="documents.html">View all notices →</a></div>
-  <div class="ev-track" id="nt-track" tabindex="0" aria-label="Latest notices, scroll sideways">''' + "".join(notice_card(n) for n in NOTICES) + '''</div>
-  <div class="ev-nav"><button type="button" class="ev-btn" id="nt-prev" aria-label="Previous notices">←</button><span id="nt-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="nt-next" aria-label="Next notices">→</button></div>
-</div></section>'''
+def _pdf(n): return "https://tswaing.gov.za" + _q(n["f"])
+def _new_tab(n): return f'<span class="sr"> ({n["f"].rsplit(".",1)[-1].upper()}, opens in a new tab)</span>'
+def _link(n, label, href, cls):
+    if href == "PDF":
+        return f'<a class="{cls}" href="{_pdf(n)}" target="_blank" rel="noopener">{label} <span aria-hidden="true">↗</span>{_new_tab(n)}</a>'
+    return f'<a class="{cls}" href="{href}">{label}</a>'
+def notice_act(n):
+    icon, h, what, do, also = NOTICE_ACT[n["t"]]
+    return (f'<li class="nt-card">{svg(icon,"nt-ic")}<div class="nt-tx"><h4>{h}</h4><p>{what}</p>'
+            f'<div class="nt-btns">{_link(n,*do,"nt-do")}{_link(n,*also,"nt-also")}</div></div></li>')
+def notice_row(n):
+    return (f'<li><a class="nt-row" href="{_pdf(n)}" target="_blank" rel="noopener"><b>{n["t"]}</b> '
+            f'<span class="nt-c">{n["c"].replace("&","&amp;")}</span><span class="nt-go" aria-hidden="true">↗</span>{_new_tab(n)}</a></li>')
+_ACT = [n for n in NOTICES if n["t"] in NOTICE_ACT]
+_REST = [n for n in NOTICES if n["t"] not in NOTICE_ACT]
+NOTICES_HOME = ('<section class="block tight notices-row" aria-labelledby="nt-h"><div class="wrap">\n'
+  '  <div class="hd"><h2 id="nt-h">Latest notices</h2><a href="documents.html">View all notices →</a></div>\n  '
+  + (('<h3 class="nt-sub">You may need to act on these</h3><ul class="nt-act">' + "".join(notice_act(n) for n in _ACT) + '</ul>\n  '
+      '<h3 class="nt-sub">Also published</h3>') if _ACT else '')
+  + '<ul class="nt-list">' + "".join(notice_row(n) for n in _REST) + '</ul>\n</div></section>')
 
 # "Today in Tswaing" panel: pick any date to see refuse, office and outage status (public holidays included).
 SA_HOLIDAYS = {
