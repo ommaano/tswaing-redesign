@@ -20,8 +20,8 @@ DOC_CATS = sorted(_counts)
 _enc = lambda c: c.replace("&","%26").replace(" ","%20")
 DROPDOWNS = {
  "documents.html": ("dd-docs",
-   [("documents.html","All documents",sum(_counts.values()),' data-cat=""',False)] +
-   [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), _counts[c], f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS]),
+   [("documents.html","All documents","",' data-cat=""',False)] +
+   [("documents.html?cat="+_enc(c), c.replace("&","&amp;"), "", f' data-cat="{c.replace("&","&amp;")}"', c=="Tenders") for c in DOC_CATS if c!="Vacancies"]),
  "services.html": ("dd-services", [
    ("services.html#report","Report a problem","Power, streetlights, potholes, refuse, leaks",' data-anchor="report"',False,"megaphone"),
    ("services.html#pay","Accounts &amp; payments","Tariffs, billing, indigent support, clearance",' data-anchor="pay"',False,"card"),
@@ -249,7 +249,7 @@ def page(fname, title, current, body, scripts=""):
             return f'<li><a href="{h}"{" aria-current=\"page\"" if h==current else ""}>{l}</a></li>'
         did, links = DROPDOWNS[h]
         def li(u, label, extra, attrs, sep, icon=None):
-            inner = f'{label} <span class="n">{extra}</span>' if isinstance(extra, int) else f'{label} <span class="go" aria-hidden="true">→</span>' if extra == "→" else f'{label}' if extra == "" else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
+            inner = f'{label} <span class="go" aria-hidden="true">→</span>' if extra == "→" else f'{label}' if extra == "" else f'<span class="dd-t"><b>{label}</b><small>{extra}</small></span>'
             if icon: inner = svg(icon, "dd-ic") + inner
             return f'<li{" class=\"sep\"" if sep else ""}><a href="{u}"{attrs}{" class=\"with-ic\"" if icon else ""}>{inner}</a></li>'
         lis = "".join(li(*x) for x in links)
@@ -360,7 +360,7 @@ HAPPENING = '''<section class="block tight happening" aria-labelledby="fx-h"><di
     'c.forEach((e,i)=>{e.classList.toggle("is-open",i===0);e.querySelector("h3 button").setAttribute("aria-expanded",i===0);});'
     'if(window.tsPhotos)tsShuffle(tsPhotos(c.length)).forEach((p,i)=>{const e=c[i];if(!p||!e)return;'
     'e.style.backgroundImage="url("+p[1]+")";if(p[2])e.style.backgroundImage="image-set(url("+p[1]+") 1x,url("+p[2]+") 2x)";e.dataset.photo=p[0];});') + '''
-  <div class="ev-nav fx-nav"><button type="button" class="ev-btn" id="fx-prev" aria-label="Previous story">←</button><span id="fx-count" aria-live="polite"></span><button type="button" class="ev-btn" id="fx-next" aria-label="Next story">→</button></div>
+  <div class="ev-nav fx-nav"><button type="button" class="ev-btn" id="fx-prev" aria-label="Previous story">←</button><span id="fx-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="fx-next" aria-label="Next story">→</button></div>
 </div></section>'''
 FX_JS = '''<script>{
 const fx=document.querySelector(".fx"), cards=[...fx.querySelectorAll(".fx-card")];
@@ -398,7 +398,7 @@ def ev_card(e, page=False):
 EVENTS_HOME = '''<section class="block tight events-row" aria-labelledby="ev-h"><div class="wrap">
   <div class="hd"><h2 id="ev-h">Upcoming events</h2><a href="events.html">View all events →</a></div>
   <div class="ev-track" id="ev-track" tabindex="0" aria-label="Upcoming events, scroll sideways">''' + "".join(ev_card(e) for e in EVENTS) + '''</div>
-  <div class="ev-nav"><button type="button" class="ev-btn" id="ev-prev" aria-label="Previous events">←</button><span id="ev-count" aria-live="polite"></span><button type="button" class="ev-btn" id="ev-next" aria-label="Next events">→</button></div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="ev-prev" aria-label="Previous events">←</button><span id="ev-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="ev-next" aria-label="Next events">→</button></div>
 </div></section>'''
 EV_HIDE_PAST = '''const evToday=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(new Date());
 document.querySelectorAll(".ev[data-date]").forEach(e=>{if(e.dataset.date<evToday)e.remove();});'''
@@ -431,7 +431,7 @@ def notice_card(n):
 NOTICES_HOME = '''<section class="block tight notices-row" aria-labelledby="nt-h"><div class="wrap">
   <div class="hd"><h2 id="nt-h">Latest notices</h2><a href="documents.html">View all notices →</a></div>
   <div class="ev-track" id="nt-track" tabindex="0" aria-label="Latest notices, scroll sideways">''' + "".join(notice_card(n) for n in NOTICES) + '''</div>
-  <div class="ev-nav"><button type="button" class="ev-btn" id="nt-prev" aria-label="Previous notices">←</button><span id="nt-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nt-next" aria-label="Next notices">→</button></div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="nt-prev" aria-label="Previous notices">←</button><span id="nt-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="nt-next" aria-label="Next notices">→</button></div>
 </div></section>'''
 
 # "Today in Tswaing" panel: pick any date to see refuse, office and outage status (public holidays included).
@@ -518,7 +518,7 @@ NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class
     'if(window.tsPhotos){const r=tsPhotos(c.length),m=c.filter(e=>"meet" in e.dataset),o=c.filter(e=>!("meet" in e.dataset)),'
     'put=(e,p)=>{const g=e&&e.querySelector("img");if(!p||!g)return;if(p[2])g.srcset=p[1]+" "+p[4]+"w, "+p[2]+" "+p[3]+"w";else g.removeAttribute("srcset");'
     'g.src=p[1];g.alt=p[5];e.dataset.photo=p[0];};put(m[0],r[0]);tsShuffle(r.slice(1)).forEach((p,i)=>put(o[i],p));}') + '''
-  <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
+  <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
 EMERGENCY = [  # class, icon, name, what it is for, the short version phones show, tag, number shown, number dialled
@@ -686,7 +686,7 @@ docs = head("Documents &amp; notices",'<span id="doc-h1">Documents &amp; notices
     <label class="sr" for="cat">Category</label><select id="cat"></select>
     <label class="sr" for="year">Year</label><select id="year"><option value="">All years</option></select>
     <label class="sr" for="sort">Sort</label><select id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A to Z</option></select></div>
-  <div class="count" id="count" aria-live="polite"></div>
+  <div class="count sr" id="count" aria-live="polite"></div>
   <div id="results"></div>
   <nav class="pager" id="pager" aria-label="Pages"></nav>
 </div></section>'''
@@ -698,7 +698,7 @@ const TITLES={"":["Documents &amp; notices","Budgets, tariffs, valuation rolls, 
   "Tenders":["Tenders","Open bids, tender adverts and results. Register on the Central Supplier Database before you bid."],
   "Vacancies":["Vacancy adverts","Past and current job adverts as PDFs. For open posts and how to apply, see the <a href=\\"vacancies.html\\">Vacancies page</a>."]};
 const catBox=document.getElementById("cat");
-catBox.innerHTML=[["","All categories",DOCS.length],...cats.map(c=>[c,c,DOCS.filter(d=>d.c===c).length])].map(([v,l,n])=>`<option value="${esc(v)}">${esc(l)} (${n})</option>`).join("");
+catBox.innerHTML=[["","All categories"],...cats.map(c=>[c,c])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
 const ySel=document.getElementById("year"); ySel.innerHTML+=years.map(y=>`<option>${y}</option>`).join("");
 const q=document.getElementById("dq");
 const sorters={new:(a,b)=>b.y-a.y,old:(a,b)=>a.y-b.y,az:(a,b)=>a.t.localeCompare(b.t)};
@@ -721,12 +721,12 @@ function render(){
   document.getElementById("count").textContent=list.length?`Showing ${from+1}–${from+shown.length} of ${list.length} ${list.length===1?"document":"documents"}`+(state.cat?` in ${state.cat}`:""):"";
   document.getElementById("results").innerHTML=shown.length?shown.map(d=>`<a class="doc" href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span><span class="t"><b>${esc(d.t)}</b><span class="meta"><span class="pill">${esc(d.c)}</span><span>${d.y}</span></span></span><span class="dl hide-m">Open ↗</span></a>`).join(""):`<div class="empty">No documents match. Try a different word, <a href="search.html?q=${encodeURIComponent(state.q)}">search the whole site</a>, or <a href="contact.html">ask us</a>.</div>`;
   const pg=document.getElementById("pager");
-  pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""} aria-label="Previous page">‹</button>`+Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" ${i+1===state.page?'aria-current="page"':""}>${i+1}</button>`).join("")+`<button data-p="${state.page+1}" ${state.page===pages?"disabled":""} aria-label="Next page">›</button>`;
+  pg.innerHTML=pages<2?"":`<button data-p="${state.page-1}" ${state.page===1?"disabled":""}><span aria-hidden="true">‹</span> Previous</button><button data-p="${state.page+1}" ${state.page===pages?"disabled":""}>Next <span aria-hidden="true">›</span></button>`;
 }
 catBox.addEventListener("change",e=>setCat(e.target.value,true));
 ddLinks.forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();setCat(a.dataset.cat,true);closeDD();document.getElementById("nav").classList.remove("open");document.querySelector(".menu-btn").setAttribute("aria-expanded","false");scrollTo({top:0});}));
 addEventListener("popstate",()=>setCat(new URLSearchParams(location.search).get("cat")||"",false));
-document.getElementById("pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){state.page=+p;render();document.getElementById("count").scrollIntoView({block:"center"});}});
+document.getElementById("pager").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&!b.disabled){state.page=+b.dataset.p;render();scrollTo({top:Math.max(0,document.getElementById("results").getBoundingClientRect().top+scrollY-150)});}});
 ySel.addEventListener("change",e=>{state.year=e.target.value;state.page=1;render();});
 document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render();});
 q.addEventListener("input",e=>{state.q=e.target.value;state.page=1;render();});
@@ -916,7 +916,7 @@ news = head("News","News from Tswaing","Council decisions, projects and communit
     <h3><a href="{DOC}2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
     <p>Property owners can inspect the supplementary roll and lodge objections.</p></div></article>
 </div>
-<div class="wrap"><nav class="pager" aria-label="News pages"><button disabled aria-label="Previous page">‹</button><button aria-current="page">1</button><button>2</button><button aria-label="Next page">›</button></nav></div>
+<div class="wrap"><nav class="pager" aria-label="News pages"><button disabled><span aria-hidden="true">‹</span> Previous</button><button>Next <span aria-hidden="true">›</span></button></nav></div>
 </section>'''
 page("news.html","News | Tswaing Local Municipality","news.html",news)
 
@@ -1014,13 +1014,13 @@ report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b>
     <div class="rp">
     <form class="rp-form" id="reportform" novalidate>
       <fieldset class="rp-step" id="st-kind">
-        <legend><span class="rp-n" aria-hidden="true">1</span>What is the problem?</legend>
+        <legend>What is the problem?</legend>
         <p class="rp-err" id="e-kind" hidden>Choose what the problem is.</p>
         <div class="rp-pickrow"><div class="rp-kinds">{kinds}</div><button type="button" class="rp-change" hidden>Change</button></div>
         <p class="rp-note" id="kind-note" aria-live="polite" hidden></p>
       </fieldset>
       <fieldset class="rp-step">
-        <legend><span class="rp-n" aria-hidden="true">2</span>Where is it?</legend>
+        <legend>Where is it?</legend>
         <div class="rp-two">
           <div><label for="w">Town</label><select id="w"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
           <div><label for="loc">Street address or landmark</label><input id="loc" autocomplete="street-address" required aria-describedby="h-loc e-loc">
@@ -1029,7 +1029,7 @@ report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b>
         </div>
       </fieldset>
       <fieldset class="rp-step">
-        <legend><span class="rp-n" aria-hidden="true">3</span>How can we reach you?</legend>
+        <legend>How can we reach you?</legend>
         <div class="rp-two">
           <div><label for="ph">Cellphone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="h-ph e-ph">
             <p class="rp-hint" id="h-ph">We send your reference number to this number by SMS.</p>
@@ -1038,7 +1038,7 @@ report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b>
         </div>
       </fieldset>
       <fieldset class="rp-step">
-        <legend><span class="rp-n" aria-hidden="true">4</span>Anything else? <span class="opt">(optional)</span></legend>
+        <legend>Anything else? <span class="opt">(optional)</span></legend>
         <label for="msg">What is wrong, and since when?</label><textarea id="msg" placeholder="Tell us what is wrong"></textarea>
         <div class="rp-photo"><input type="file" id="pic" accept="image/*"><label for="pic" class="rp-pick">{svg("camera","rp-cam")}Add a photo</label>
           <div class="rp-thumb" hidden><img alt="The photo you chose"><span class="rp-fn"></span><button type="button" class="rp-rm">Remove</button></div></div>
@@ -1169,8 +1169,8 @@ function run(){const q=inp.value.trim();const words=q.toLowerCase().split(/\\s+/
   const rank=(arr,f)=>arr.map(x=>[x,score(f(x),words)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   const S=rank(SERVICES,s=>s.t+" "+s.t+" "+s.s+" "+s.need.join(" ")+" "+s.where),D=rank(DOCS,d=>d.t+" "+d.c),F=rank(FAQ,f=>f.q+" "+f.a),P=rank(PAGES,p=>p.t+" "+p.k);
   const total=S.length+D.length+F.length+P.length;
-  document.getElementById("scount").textContent=total?`${total} result${total>1?"s":""} for “${q}”`:"";
-  const grp=(title,items,fn,more)=>items.length?`<div class="sgroup"><h2>${title} <span class="n">${items.length}</span></h2><ul>${items.slice(0,5).map(fn).join("")}</ul>${items.length>5&&more?`<a class="more" href="${more}">See all ${items.length} →</a>`:""}</div>`:"";
+  document.getElementById("scount").textContent=total?`Results for “${q}”`:"";
+  const grp=(title,items,fn,more)=>items.length?`<div class="sgroup"><h2>${title}</h2><ul>${items.slice(0,5).map(fn).join("")}</ul>${items.length>5&&more?`<a class="more" href="${more}">See all →</a>`:""}</div>`:"";
   document.getElementById("sres").innerHTML=total?
     grp("Services",S,s=>`<li><a href="services.html#svc-${s.id}"><b>${hl(s.t,words)}</b><span>${hl(s.s,words)}</span></a></li>`)+
     grp("Questions",F,f=>`<li><a href="${f.l}"><b>${hl(f.q,words)}</b><span>${hl(f.a,words)}</span></a></li>`)+
