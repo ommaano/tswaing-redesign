@@ -883,27 +883,9 @@ nav.main .dd a .go{color:var(--muted);font-weight:600}
 .lead-tag{position:static;align-self:center;margin:-4px 0 8px;order:0}
 /* v26: Latest notices is a card row like Upcoming events; the dash keeps services and tenders */
 section.block.notices-row{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.nt{--k:var(--maroon);background:var(--paper);border-left:5px solid var(--k);box-shadow:none;padding:16px 18px 16px 20px}
-.nt.k-rates{--k:var(--green)}.nt.k-budget{--k:var(--sun)}
-.nt:hover{box-shadow:var(--sh-1)}
-.nt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.nt-cat{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--k)}
-.nt.k-budget .nt-cat{color:#a8501a}
-.nt-yr{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 8px}
-.nt h3{font-size:18px}
-.nt h3 a:hover{text-decoration:underline}
-.nt .ev-d{color:var(--muted);margin-bottom:16px}
-.nt-open{margin-top:auto;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;color:var(--green)}
-.nt-open .mi{display:grid}.nt-open svg{width:17px;height:17px}
 .dash{grid-template-columns:1.45fr 1fr}
 @media(max-width:1020px){.dash{grid-template-columns:1fr}.dash>:first-child{grid-column:auto}}
 /* v27: taller notice cards */
-.nt{min-height:330px;padding:24px 22px 22px 26px}
-.nt-top{margin-bottom:18px}
-.nt h3{font-size:20px;line-height:1.3;margin-bottom:12px}
-.nt .ev-d{font-size:15.5px;line-height:1.55;margin-bottom:22px}
-.nt-open{padding-top:16px;border-top:1px solid var(--line);width:100%}
-@media(max-width:640px){.nt{min-height:300px}}
 /* v28: Popular services tiles after Upcoming events; bottom row is tenders + report */
 .pop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .pop a{display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%;min-height:96px;padding:18px 18px 18px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--sh-1);color:var(--ink);text-decoration:none;font-weight:600;font-size:18.5px;line-height:1.3;transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -1233,8 +1215,6 @@ header.site.stuck::after{display:block}
 
 /* Events and notices: the cards stand off the page like the other cards */
 .ev{box-shadow:0 1px 1px rgba(60,25,10,.05),0 2px 4px rgba(60,25,10,.05),0 12px 22px -12px rgba(60,25,10,.22)}
-.nt{box-shadow:0 1px 2px rgba(60,25,10,.06),0 12px 24px -14px rgba(60,25,10,.24)}
-.nt:hover{box-shadow:var(--sh-2)}
 .ev-track{padding-bottom:28px;margin-bottom:-18px}   /* room for those shadows: the scrolling row clips what it holds */
 
 /* Opportunities: the photo sits in a frame it can drift inside */
@@ -1423,3 +1403,32 @@ header.site.stuck::after{display:block}
   .timeline li{border-top:0;border-left:4px solid var(--line);padding:4px 0 12px 14px}
   form.track .btn{justify-content:center}
 }
+
+/* ===== v47: Latest notices. What residents may need to act on first, then the rest as a list ===== */
+.nt-sub{margin:0 0 12px;font-size:16px;font-weight:600;line-height:1.4;color:var(--muted)}
+.nt-act{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:1fr;gap:16px}
+.nt-card{display:flex;gap:16px;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-1)}
+.nt-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#fff}
+.nt-ic svg{width:23px;height:23px}
+.nt-tx{flex:1;min-width:0}
+.nt-tx h4{margin:0 0 4px;font-size:18.5px;line-height:1.3;color:var(--ink)}
+.nt-tx p{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:var(--muted)}
+.nt-btns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.nt-do{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--maroon);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.nt-do:hover{background:var(--maroon-2);color:#fff}
+.nt-also{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:15px;color:var(--green-2)}
+.nt-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
+.nt-list li{border-bottom:1px solid var(--line)}
+.nt-row{display:flex;align-items:baseline;gap:14px;height:100%;padding:14px 6px;text-decoration:none;color:var(--ink)}
+.nt-row b{flex:1;min-width:0;font-size:16px;line-height:1.4}
+.nt-c{flex:none;font-size:13.5px;font-weight:600;color:var(--green-2)}
+.nt-go{flex:none;font-weight:600;color:var(--maroon)}
+@media (hover:hover){.nt-row:hover{background:var(--paper)}.nt-row:hover b{color:var(--maroon);text-decoration:underline;text-underline-offset:3px}}
+@media (min-width:860px){.nt-act{grid-template-columns:1fr 1fr;gap:24px}.nt-list{grid-template-columns:1fr 1fr;column-gap:40px}}
+@media (max-width:600px){
+  .nt-card{padding:16px;gap:12px}
+  .nt-ic{width:40px;height:40px}.nt-ic svg{width:21px;height:21px}
+  .nt-tx h4{font-size:17px}.nt-tx p{font-size:15px}
+  .nt-row{flex-wrap:wrap;gap:2px 10px;padding:13px 4px}
+  .nt-row b{flex-basis:calc(100% - 30px)}
+  .nt-c{order:3;flex-basis:100%}}
