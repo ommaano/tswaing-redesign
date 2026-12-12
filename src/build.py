@@ -193,7 +193,7 @@ if(secLinks.length){syncSec();addEventListener("hashchange",syncSec);document.ad
 # time in reading order. Nothing is hidden before that first scroll, so the whole page is there at load, and nothing
 # moves at all with reduced motion (the "mo" class is only set when motion is welcome).
 REVEAL = (".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,"
-          ".svc,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
+          ".person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep")
 MOTION_JS = '''<script>{const hd=document.querySelector("header.site");
 let tk=0;const stk=()=>{tk=0;hd.classList.toggle("stuck",scrollY>4&&hd.getBoundingClientRect().top<1);};
 addEventListener("scroll",()=>{tk=tk||requestAnimationFrame(stk);},{passive:true});stk();
@@ -947,47 +947,120 @@ about = head("About","About Tswaing","A Category B municipality in the Ngaka Mod
 page("about.html","About | Tswaing Local Municipality","about.html",about)
 
 # ---------- SERVICES ----------
-services = head("Services","All services","Everything the municipality does, named by what you need to do. Choose a service to see what you need and the steps.") + '''
-<section class="block tight textured"><div class="wrap">
-  <div class="libsearch"><label class="sr" for="sq">Filter services</label><input id="sq" type="search" placeholder="Filter services, e.g. pothole, tender, valuation"></div>
-  <div class="svc-grid lift" id="svc-grid"></div>
-  <p class="empty" id="svc-empty" hidden>No service matches. <a href="search.html" id="svc-search">Search the whole site</a> or <a href="contact.html">ask us</a>.</p>
+# Two questions: what is it about (a topic), then what do you need (a service in that topic). A service opens its
+# details panel. The search box above both matches service names and summaries, and the everyday words people use
+# for them (the k field in services.js, e.g. "bins" for refuse). The topics, their order and their short descriptions
+# come from the Services menu (DROPDOWNS) and must match SERVICE_GROUPS in services.js. The lists are written into the
+# page, so it still shows every service if its script does not run.
+from html import escape as _h
+SVC_TOPICS = [(u.split("#")[1], name, desc, icon) for u, name, desc, _a, _s, icon in DROPDOWNS["services.html"][1] if "#" in u]
+_SVC_SRC = (ROOT/"services.js").read_text(encoding="utf-8")
+SVC_LIST = re.findall(r'\{id:"([^"]+)",\s*g:"([^"]+)",\s*t:"([^"]+)",\s*s:"([^"]+)"', _SVC_SRC)
+assert len(SVC_LIST) == _SVC_SRC.count('{id:"') and {x[1] for x in SVC_LIST} == {x[0] for x in SVC_TOPICS}, "services.js and the Services menu disagree"
+def svc_row(i, t, s):
+    return f'<li><a class="sv-row" href="#svc-{i}"><span class="sv-rt"><b>{_h(t)}</b><small>{_h(s)}</small></span>{svg("chev", "sv-go")}</a></li>'
+def svc_topic(n, g, name, desc, icon):
+    cur = ' aria-current="true"' if n == 0 else ""
+    return f'<li><a class="sv-topic" href="#{g}"{cur}>{svg(icon, "sv-ti")}<span class="sv-tt"><b>{name}</b><small>{desc}</small></span></a></li>'
+def svc_list(n, g, name):
+    rows = "".join(svc_row(i, t, s) for i, gg, t, s in SVC_LIST if gg == g)
+    return f'<div class="sv-q2{" on" if n == 0 else ""}" data-g="{g}"><h2 class="sv-h" tabindex="-1">{name}: what do you need?</h2><ul class="sv-list">{rows}</ul></div>'
+# Shows the topic named in the address (#pay, or the topic of #svc-indigent) before the page is first drawn.
+SVC_FIRST = '''<script>{const s=document.getElementById("sv");let h="";try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+const r=h.startsWith("svc-")&&s.querySelector('.sv-row[href="#'+CSS.escape(h)+'"]'),g=r?r.closest(".sv-q2").dataset.g:h,q=g&&s.querySelector('.sv-q2[data-g="'+CSS.escape(g)+'"]');
+s.classList.add("sv-js");if(q){s.querySelectorAll(".sv-q2").forEach(e=>e.classList.toggle("on",e===q));
+s.querySelectorAll(".sv-topic").forEach(a=>{if(a.getAttribute("href")==="#"+g)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}}</script>'''
+services = head("Services", "All services", "Search for a service, or choose a topic and then the service you need. Each one shows what you need, how it works and where to go.") + f'''
+<section class="block tight sv" id="sv"><div class="wrap">
+  <form class="sv-find" id="sv-find" role="search" action="search.html">{svg("search", "sv-fi")}<label class="sr" for="sq">Search services</label><input id="sq" name="q" type="search" placeholder="Search, e.g. bins, power cut" autocomplete="off" enterkeyhint="search"></form>
+  <div id="sv-ask">
+    <h2 class="sv-h" id="sv-q1">What is it about?</h2>
+    <ul class="sv-topics" aria-labelledby="sv-q1">{"".join(svc_topic(n, *t) for n, t in enumerate(SVC_TOPICS))}</ul>
+    {"".join(svc_list(n, g, name) for n, (g, name, _d, _i) in enumerate(SVC_TOPICS))}
+    <p class="sv-more">Not sure where it belongs? <a href="contact.html">Ask us</a> and we will point you to the right office.</p>
+  </div>
+  <div class="sv-res" id="sv-res" hidden>
+    <div class="sv-res-hd"><h2 class="sv-h" id="sv-res-h" tabindex="-1">Results for “<span id="sv-res-q"></span>”</h2><button type="button" class="sv-clear" id="sv-clear">Clear search</button></div>
+    <ul class="sv-list" id="sv-res-list"></ul>
+    <p class="sv-none" id="svc-empty" hidden>No service matches that. Try another word, <a href="search.html" id="svc-search">search the whole site</a> or <a href="contact.html">ask us</a>.</p>
+  </div>
+  <p class="sr" id="sv-status" role="status"></p>
 </div></section>
+{SVC_FIRST}
 <div class="drawer-back" id="drawer-back" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden>
   <button class="drawer-x" id="drawer-x" aria-label="Close">×</button>
   <div id="drawer-body"></div>
 </aside>'''
+_SVC_IC = json.dumps({k: '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">' + ICON[k] + '</svg>' for k in ("check", "pin", "doc", "chev")})
 svc_js = '<script src="services.js"></script><script src="docs.js"></script><script>{' + ESC_JS + '''
-const GICON='''+__import__("json").dumps({k:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">'+ICON[v]+"</svg>" for k,v in {'report': 'megaphone', 'pay': 'card', 'property': 'home', 'business': 'case', 'community': 'people', 'council-g': 'civic'}.items()})+''';
-const grid=document.getElementById("svc-grid");
-grid.innerHTML=SERVICE_GROUPS.map(([g,t])=>`<div class="svc" id="${g}"><h2><span class="gi">${GICON[g]||""}</span>${esc(t)}</h2><ul>${SERVICES.filter(s=>s.g===g).map(s=>`<li><a href="#svc-${s.id}" data-id="${s.id}">${esc(s.t)}</a></li>`).join("")}</ul></div>`).join("");
+const IC=''' + _SVC_IC + ''';
+const S=document.getElementById("sv"),G=SERVICE_GROUPS.map(x=>x[0]),GN=Object.fromEntries(SERVICE_GROUPS);
+const lists=[...S.querySelectorAll(".sv-q2")],topics=[...S.querySelectorAll(".sv-topic")];
+const sq=document.getElementById("sq"),ask=document.getElementById("sv-ask"),res=document.getElementById("sv-res"),rl=document.getElementById("sv-res-list"),none=document.getElementById("svc-empty"),st=document.getElementById("sv-status");
+const mo=document.documentElement.classList.contains("mo");
+let topic=(S.querySelector(".sv-q2.on")||lists[0]).dataset.g,want=false;
+// First question: which topic is shown
+function setTopic(g){topic=g;lists.forEach(e=>e.classList.toggle("on",e.dataset.g===g));
+  topics.forEach(a=>{if(a.getAttribute("href")==="#"+g)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}
+function reveal(focus,smooth){const h=S.querySelector(".sv-q2.on .sv-h");if(!h)return;if(focus)h.focus({preventScroll:true});
+  const t=h.getBoundingClientRect().top;if(t<60||t>innerHeight*.7)h.scrollIntoView({block:"start",behavior:smooth&&mo?"smooth":"instant"});}
+// Search: every word must start a word in the name, the everyday words or the summary. A whole-word match counts
+// for more than the start of a longer word ("grave" before "gravel"), and the name counts for more than the rest.
+const row=s=>`<li><a class="sv-row" href="#svc-${s.id}"><span class="sv-rt"><b>${esc(s.t)}</b><small>${esc(s.s)}</small></span><span class="sv-go">${IC.chev}</span></a></li>`;
+const STOP=new Set("and the of to for a an in on at is it i how do what where can me my get want need".split(" "));
+const HAY=SERVICES.map(s=>[s,s.t.toLowerCase(),(s.k||"").toLowerCase(),(s.s+" "+GN[s.g]).toLowerCase()]);
+const wordRx=w=>{const e=w.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&");return [new RegExp("\\\\b"+e+"\\\\b"),new RegExp("\\\\b"+e)];};
+function find(q){const ws=q.toLowerCase().split(/[\\s,.;:!?()&\\/"“”]+/).filter(w=>w.length>1&&!STOP.has(w));if(!ws.length)return null;const R=ws.map(wordRx);
+  return HAY.map(([s,t,k,r])=>{let n=0;for(const [x,p] of R){const v=x.test(t)?6:p.test(t)?5:x.test(k)?4:p.test(k)?3:x.test(r)?2:p.test(r)?1:0;if(!v)return null;n+=v;}return [s,n];})
+    .filter(Boolean).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
+let tm=0;
+function search(){const q=sq.value.trim(),f=find(q);clearTimeout(tm);
+  if(!f){ask.hidden=false;res.hidden=true;st.textContent="";return;}
+  ask.hidden=true;res.hidden=false;document.getElementById("sv-res-q").textContent=q;
+  rl.innerHTML=f.map(row).join("");rl.hidden=!f.length;none.hidden=!!f.length;
+  document.getElementById("svc-search").href="search.html?q="+encodeURIComponent(q);
+  tm=setTimeout(()=>{st.textContent=f.length?"Matching services are listed below the search box.":"No service matches that."},600);}
+sq.addEventListener("input",search);
+document.getElementById("sv-find").addEventListener("submit",e=>{e.preventDefault();search();if(!res.hidden)document.getElementById("sv-res-h").focus();});
+document.getElementById("sv-clear").addEventListener("click",()=>{sq.value="";search();sq.focus();});
+// Second answer: the service's details panel
 const drawer=document.getElementById("drawer"),back=document.getElementById("drawer-back"),body=document.getElementById("drawer-body");
-let lastFocus=null;
-function open(id){const s=SERVICES.find(x=>x.id===id);if(!s)return;lastFocus=document.activeElement;
+let lastFocus=null,pushed=false;
+function open(s,inPage){
+  if(drawer.hidden){lastFocus=document.activeElement;if(!lastFocus||lastFocus===document.body)lastFocus=S.querySelector('.sv-q2.on .sv-row[href="#svc-'+s.id+'"]');}
+  pushed=inPage;
   const docs=s.q?DOCS.filter(d=>(d.t+" "+d.c).toLowerCase().includes(s.q.toLowerCase())).slice(0,3):[];
-  const grp=SERVICE_GROUPS.find(g=>g[0]===s.g)[1];
-  body.innerHTML=`<span class="eyebrow">${esc(grp)}</span><h2 id="dr-title">${esc(s.t)}</h2><p class="lead">${esc(s.s)}</p>
-   ${s.need.length?`<h3>What you need</h3><ul class="ticks">${s.need.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`:""}
-   ${s.steps.length?`<h3>Steps</h3><ol class="steps">${s.steps.map(n=>`<li>${esc(n)}</li>`).join("")}</ol>`:""}
-   <h3>Where</h3><p>${esc(s.where)}</p>
-   ${s.note?`<p class="callout">${esc(s.note)}</p>`:""}
-   ${docs.length?`<h3>Documents</h3><ul class="dlist">${docs.map(d=>`<li><a href="${d.url}" target="_blank" rel="noopener"><span class="ft ${d.ext}">${d.ext.toUpperCase()}</span>${esc(d.t)}</a></li>`).join("")}</ul>`:""}
-   <p><a class="btn" href="${s.a[1]}">${esc(s.a[0])} →</a></p>
+  body.innerHTML=`<p class="dr-grp">${esc(GN[s.g])}</p><h2 id="dr-title">${esc(s.t)}</h2><p class="lead">${esc(s.s)}</p>
+   ${s.need.length?`<h3>What you need</h3><ul class="dr-ticks">${s.need.map(n=>`<li>${IC.check}${esc(n)}</li>`).join("")}</ul>`:""}
+   ${s.steps.length?`<h3>How it works</h3><ol class="dr-steps">${s.steps.map(n=>`<li>${esc(n)}</li>`).join("")}</ol>`:""}
+   <h3>Where to go</h3><p class="dr-where">${IC.pin}<span>${esc(s.where)}</span></p>
+   ${s.note?`<p class="dr-note">${esc(s.note)}</p>`:""}
+   ${docs.length?`<h3>Forms and documents</h3><ul class="dr-docs">${docs.map(d=>`<li><a href="${esc(d.url)}" target="_blank" rel="noopener">${IC.doc}<span class="dr-dt">${esc(d.t)}</span><span class="dr-nt" aria-hidden="true">↗</span><span class="sr"> (${esc(d.ext.toUpperCase())}, opens in a new tab)</span></a></li>`).join("")}</ul>`:""}
+   <p class="dr-go"><a class="dr-btn" href="${esc(s.a[1])}">${esc(s.a[0])}</a></p>
    <p class="fine">Requirements shown are typical and are being confirmed with the municipality.</p>`;
-  drawer.hidden=back.hidden=false;requestAnimationFrame(()=>{drawer.classList.add("open");back.classList.add("open");});
-  document.body.style.overflow="hidden";document.getElementById("drawer-x").focus();}
-function close(){drawer.classList.remove("open");back.classList.remove("open");document.body.style.overflow="";
-  setTimeout(()=>{drawer.hidden=back.hidden=true;},200);if(location.hash.startsWith("#svc-"))history.replaceState(null,"",location.pathname+location.search);if(lastFocus)lastFocus.focus();}
-const fromHash=()=>{const h=location.hash;if(h.startsWith("#svc-"))open(h.slice(5));else if(!drawer.hidden)close();};
-addEventListener("hashchange",fromHash);fromHash();
+  if(drawer.hidden){drawer.hidden=back.hidden=false;requestAnimationFrame(()=>{drawer.classList.add("open");back.classList.add("open");});document.body.style.overflow="hidden";}
+  drawer.scrollTop=0;document.getElementById("drawer-x").focus();}
+function shut(){if(drawer.hidden)return;drawer.classList.remove("open");back.classList.remove("open");document.body.style.overflow="";
+  setTimeout(()=>{if(!drawer.classList.contains("open"))drawer.hidden=back.hidden=true;},200);
+  const f=lastFocus;lastFocus=null;if(f&&document.contains(f))f.focus();}
+function close(){if(pushed){pushed=false;history.back();}else{history.replaceState(null,"",location.pathname+location.search+"#"+topic);shut();}}
 document.getElementById("drawer-x").addEventListener("click",close);back.addEventListener("click",close);
-document.addEventListener("keydown",e=>{if(drawer.hidden)return;if(e.key==="Escape")close();
+document.addEventListener("keydown",e=>{if(drawer.hidden||!drawer.classList.contains("open"))return;if(e.key==="Escape")close();
   if(e.key==="Tab"){const f=[...drawer.querySelectorAll("a,button")];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
-const sq=document.getElementById("sq");
-sq.addEventListener("input",()=>{const w=sq.value.toLowerCase().trim();let any=false;
-  document.querySelectorAll(".svc").forEach(g=>{let n=0;g.querySelectorAll("li").forEach(li=>{const s=SERVICES.find(x=>x.id===li.firstChild.dataset.id);const m=!w||(s.t+" "+s.s).toLowerCase().includes(w);li.hidden=!m;if(m)n++;});g.hidden=!n;if(n)any=true;});
-  document.getElementById("svc-empty").hidden=any;document.getElementById("svc-search").href="search.html?q="+encodeURIComponent(sq.value);});
+// The address says what to show: #pay is a topic, #svc-indigent a service
+function route(load){let h="";try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+  if(h.startsWith("svc-")){const s=SERVICES.find(x=>x.id===h.slice(4));if(s){setTopic(s.g);open(s,!load);want=false;return;}}
+  shut();
+  if(G.includes(h)){if(h!==topic)setTopic(h);if(load)reveal(false,false);else if(want)reveal(true,true);}
+  else if(!h&&!load&&topic!==G[0])setTopic(G[0]);
+  want=false;}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const u=new URL(a.href,location.href),g=u.hash.slice(1);if(u.pathname!==location.pathname||!G.includes(g))return;
+  if(sq.value){sq.value="";search();}
+  if(u.hash===location.hash){e.preventDefault();setTopic(g);reveal(true,true);}else want=true;});
+addEventListener("hashchange",()=>route(false));
+search();route(true);
 }</script>'''
 page("services.html","Services | Tswaing Local Municipality","services.html",services,svc_js)
 
@@ -1179,7 +1252,7 @@ const hl=(t,words)=>{let h=esc(t);for(const w of words){if(w.length>1)h=h.replac
 function run(){const q=inp.value.trim();const words=q.toLowerCase().split(/\\s+/).filter(Boolean);
   if(!words.length){document.getElementById("scount").textContent="";document.getElementById("sres").innerHTML='<p class="fine">Try: <a href="?q=water">water</a> · <a href="?q=tender">tender</a> · <a href="?q=valuation">valuation</a> · <a href="?q=indigent">indigent</a> · <a href="?q=budget">budget</a></p>';return;}
   const rank=(arr,f)=>arr.map(x=>[x,score(f(x),words)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  const S=rank(SERVICES,s=>s.t+" "+s.t+" "+s.s+" "+s.need.join(" ")+" "+s.where),D=rank(DOCS,d=>d.t+" "+d.c),F=rank(FAQ,f=>f.q+" "+f.a),P=rank(PAGES,p=>p.t+" "+p.k);
+  const S=rank(SERVICES,s=>s.t+" "+s.t+" "+s.s+" "+(s.k||"")+" "+s.need.join(" ")+" "+s.where),D=rank(DOCS,d=>d.t+" "+d.c),F=rank(FAQ,f=>f.q+" "+f.a),P=rank(PAGES,p=>p.t+" "+p.k);
   const total=S.length+D.length+F.length+P.length;
   document.getElementById("scount").textContent=total?`Results for “${q}”`:"";
   const grp=(title,items,fn,more)=>items.length?`<div class="sgroup"><h2>${title}</h2><ul>${items.slice(0,5).map(fn).join("")}</ul>${items.length>5&&more?`<a class="more" href="${more}">See all →</a>`:""}</div>`:"";
