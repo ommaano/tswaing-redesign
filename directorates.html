@@ -9,7 +9,7 @@
 <meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
 <script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
-<link rel="stylesheet" href="styles.css?v=7aa86a9bc7">
+<link rel="stylesheet" href="styles.css?v=a77b80e835">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -59,7 +59,7 @@ if(document.documentElement.classList.contains("mo")&&"IntersectionObserver" in 
   .forEach((e,i)=>{const t=e.target;t.style.setProperty("--rd",Math.min(i*60,300)+"ms");t.classList.add("in");io.unobserve(t);
    const end=ev=>{if(ev.target===t){t.classList.remove("rv","in");t.style.removeProperty("--rd");t.removeEventListener("animationend",end);}};t.addEventListener("animationend",end);});},{rootMargin:"0px 0px -8% 0px"});
  const arm=()=>{const vh=innerHeight,seen=new Set();
-  document.querySelectorAll(".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.doc,.dir .card,.faq details,.dep").forEach(el=>{let t=el;const p=el.parentElement;
+  document.querySelectorAll(".hd,.ev-nav,.nw-track,.pop>li,.fx-card,.ev-track,.em-head,.em-main,.em-list,.em-how,.em-not,.feature,.person,.ward,.pcard,.job,.story,.pstory,.ev-grid>.ev,.fact,.photo-stack,.tbl-wrap,.dir .card,.faq details,.dep").forEach(el=>{let t=el;const p=el.parentElement;
    if(p&&p.scrollWidth>p.clientWidth+2&&getComputedStyle(p).overflowX!=="visible")t=p;
    if(seen.has(t))return;seen.add(t);const r=t.getBoundingClientRect();
    if(!r.height||r.top<vh||getComputedStyle(t).position==="sticky")return;
