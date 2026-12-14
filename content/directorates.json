@@ -1,0 +1,218 @@
+[
+  {
+    "key": "mm",
+    "name": "Office of the Municipal Manager",
+    "description": "Leads the administration. Planning, performance and economic development.",
+    "people": [
+      {
+        "name": "Mr Borman Phutiyagae",
+        "role": "Acting Municipal Manager",
+        "unit": "Head of the administration and accounting officer",
+        "phone": ""
+      },
+      {
+        "name": "Mr Edward Maano",
+        "role": "Manager",
+        "unit": "Integrated Development Planning",
+        "phone": ""
+      },
+      {
+        "name": "Mr Staff Mopalami",
+        "role": "Manager",
+        "unit": "Local Economic Development",
+        "phone": ""
+      },
+      {
+        "name": "Ms Agreenet Monnapula",
+        "role": "M&amp;E Officer",
+        "unit": "Performance management",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Internal audit and risk",
+        "phone": ""
+      }
+    ]
+  },
+  {
+    "key": "corporate",
+    "name": "Corporate Services",
+    "description": "Administration, people and support to Council.",
+    "people": [
+      {
+        "name": "",
+        "role": "Director",
+        "unit": "Corporate Services",
+        "phone": ""
+      },
+      {
+        "name": "Ms Ouma Tlhale",
+        "role": "Manager",
+        "unit": "Corporate administration",
+        "phone": ""
+      },
+      {
+        "name": "Mr Lebogang Letlakane",
+        "role": "Manager",
+        "unit": "Human resources",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Council secretariat and records",
+        "phone": ""
+      }
+    ]
+  },
+  {
+    "key": "community",
+    "name": "Community Services",
+    "description": "Refuse, parks, cemeteries, libraries and traffic.",
+    "people": [
+      {
+        "name": "",
+        "role": "Director",
+        "unit": "Community Services",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Waste removal and landfill sites",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Parks, cemeteries and halls",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Libraries",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Chief Traffic Officer",
+        "unit": "Traffic services",
+        "phone": ""
+      }
+    ]
+  },
+  {
+    "key": "finance",
+    "name": "Finance",
+    "description": "Money in, money out, and accountability.",
+    "people": [
+      {
+        "name": "",
+        "role": "Chief Financial Officer",
+        "unit": "Finance",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Billing, accounts and the indigent register",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Property rates and valuation",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Budget and reporting",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Supply chain management",
+        "phone": ""
+      }
+    ]
+  },
+  {
+    "key": "technical",
+    "name": "Technical Services",
+    "description": "Roads, electricity, building control and infrastructure projects.",
+    "people": [
+      {
+        "name": "Mr Kutlwano Dikgwatlhe",
+        "role": "Acting Director",
+        "unit": "Technical Services",
+        "phone": ""
+      },
+      {
+        "name": "Mr Thabang Mathabatha",
+        "role": "Manager",
+        "unit": "Roads &amp; stormwater",
+        "phone": "053 948 0074"
+      },
+      {
+        "name": "",
+        "role": "Manager",
+        "unit": "Electricity &amp; mechanical",
+        "phone": "053 948 1630"
+      },
+      {
+        "name": "Mr Kutlwano Dikgwatlhe",
+        "role": "Manager",
+        "unit": "Project Management Unit",
+        "phone": ""
+      },
+      {
+        "name": "",
+        "role": "Coordinator",
+        "unit": "Water &amp; sanitation, with Ngaka Modiri Molema District",
+        "phone": ""
+      }
+    ]
+  },
+  {
+    "key": "council-offices",
+    "name": "Offices of Council",
+    "description": "Staff who support the Mayor, the Speaker and oversight. For the councillors themselves, see <a href=\"council.html\">Council</a>.",
+    "people": [
+      {
+        "name": "Mr Thabang Lehana",
+        "role": "Manager",
+        "unit": "Office of the Mayor",
+        "phone": ""
+      },
+      {
+        "name": "Ms Lerato Mosella",
+        "role": "Secretary",
+        "unit": "Office of the Mayor",
+        "phone": ""
+      },
+      {
+        "name": "Mr Tumelo Skosana",
+        "role": "Acting Manager",
+        "unit": "Office of the Speaker",
+        "phone": ""
+      },
+      {
+        "name": "Ms Dikeledi Molete",
+        "role": "Secretary",
+        "unit": "Office of the Speaker",
+        "phone": ""
+      },
+      {
+        "name": "Mr Mokao Letsoalo",
+        "role": "Manager",
+        "unit": "MPAC",
+        "phone": ""
+      }
+    ]
+  }
+]

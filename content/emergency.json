@@ -1,0 +1,42 @@
+[
+  {
+    "style": "k-fire",
+    "icon": "flame",
+    "name": "Fire, rescue or any emergency",
+    "what": "Fires, accidents, rescues and anything life-threatening. Call it from any cellphone.",
+    "short": "",
+    "tag": "",
+    "shown": "112",
+    "dialled": "112"
+  },
+  {
+    "style": "k-police",
+    "icon": "shield",
+    "name": "Police (SAPS)",
+    "what": "Crimes in progress, break-ins, violence and suspicious activity.",
+    "short": "Crime, break-ins and violence",
+    "tag": "24 hours",
+    "shown": "10111",
+    "dialled": "10111"
+  },
+  {
+    "style": "k-amb",
+    "icon": "ambulance",
+    "name": "Ambulance",
+    "what": "Medical emergencies, injuries and anyone who needs urgent care.",
+    "short": "Injuries and medical emergencies",
+    "tag": "24 hours",
+    "shown": "10177",
+    "dialled": "10177"
+  },
+  {
+    "style": "k-elec",
+    "icon": "bolt",
+    "name": "Electricity faults",
+    "what": "Power outages, fallen lines and sparking cables, in the areas the municipality supplies.",
+    "short": "Outages, fallen or sparking lines",
+    "tag": "Municipal line",
+    "shown": "053 948 1630",
+    "dialled": "0539481630"
+  }
+]
