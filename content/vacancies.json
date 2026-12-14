@@ -1,5 +1,33 @@
 [
   {
+    "title": "IT Internship",
+    "directorate": "Information Technology",
+    "town": "Ottosdal",
+    "type": "Permanent",
+    "closes": "20/11/2026",
+    "reference": "654656654",
+    "requirements": [
+      "Entrutech is seeking an experienced Systems Administrator to manage and support client servers, network and Microsoft cloud environments.",
+      "This is a hands-on technical role within a managed IT services environment. You will work across multiple client environments, take ownership of escalated technical issues, maintain critical infrastructure, and assist with migrations, implementations and infrastructure improvement projects.",
+      "We are looking for someone who can troubleshoot confidently, work independently, communicate well with clients and take ownership from problem through to resolution.",
+      "The successful candidate will be responsible for supporting and improving client infrastructure across a range of on-premises, cloud and hybrid environments.",
+      "This will include:",
+      "Managing and maintaining Windows Server, Active Directory and Entra ID environments",
+      "Administering Microsoft 365, including Exchange Online, SharePoint, Teams, identity and security configurations",
+      "Managing local and cloud backup systems, retention policies and recovery procedures, including regular documented restore testing",
+      "Managing virtualisation platforms, servers, storage, system resources and performance",
+      "Administering and troubleshooting firewalls, networks, VPNs and wireless infrastructure",
+      "Monitoring infrastructure health, security alerts, system availability, capacity and backup status",
+      "Resolving escalated server, network, Microsoft 365, backup and infrastructure incidents",
+      "Planning and implementing server, Microsoft 365, cloud and infrastructure migrations",
+      "Assisting with new client onboarding, infrastructure deployments and technology improvement projects",
+      "Maintaining accurate technical documentation, system records and network diagrams",
+      "Identifying opportunities for automation, standardisation, improved security and risk reduction",
+      "Communicating professionally with clients, vendors and internal technical teams"
+    ],
+    "example": true
+  },
+  {
     "title": "Electrician",
     "directorate": "Technical Services · Electricity",
     "town": "Delareyville",
