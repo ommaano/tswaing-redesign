@@ -249,3 +249,400 @@ content:
                 label: Example only
                 type: boolean
                 default: false
+
+      - name: news
+        label: News
+        type: file
+        path: content/news.json
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{headline}'
+        fields:
+          - name: headline
+            label: Headline
+            type: string
+            required: true
+          - name: category
+            label: Category
+            type: string
+            required: true
+            description: One word on the label, for example Council, Budget or Community
+          - name: colour
+            label: Label colour
+            type: select
+            options:
+              values:
+                - { value: '', label: Plain }
+                - { value: g, label: Green }
+                - { value: o, label: Orange }
+          - name: year
+            label: Year
+            type: string
+            description: Leave empty if the date isn't confirmed
+          - name: photo
+            label: Photo on the home page
+            type: select
+            required: true
+            options:
+              values: [meeting-1, meeting-2, meeting-3, meeting-4, meeting-5, meeting-6, meeting-7, meeting-8, chamber, council, offices, school, sunflowers]
+          - name: link
+            label: Link
+            type: string
+            required: true
+            description: A page on this site (for example news.html#public-meeting) or a full address to a PDF
+          - name: button
+            label: Button text
+            type: string
+            required: true
+          - name: summary
+            label: One-line summary
+            type: text
+            required: true
+          - name: lead
+            label: Lead story (top of the News page)
+            type: boolean
+            default: false
+            description: Exactly one story must be the lead story.
+          - name: text
+            label: Lead story text
+            type: text
+            description: Only for the lead story
+          - name: page_photo
+            label: Photo on the News page
+            type: select
+            description: Not needed for the lead story
+            options:
+              values: [meeting-1, meeting-2, meeting-3, meeting-4, meeting-5, meeting-6, meeting-7, meeting-8, chamber, council, offices, school, sunflowers]
+          - name: page_summary
+            label: Summary on the News page
+            type: text
+            description: Not needed for the lead story
+
+      - name: happening
+        label: What's happening (home page)
+        type: file
+        path: content/happening.json
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: what
+            label: What's happening?
+            type: text
+            required: true
+          - name: who
+            label: Who's it for?
+            type: string
+            required: true
+          - name: button
+            label: Button text
+            type: string
+            required: true
+          - name: link
+            label: Link
+            type: string
+            required: true
+          - name: posted
+            label: Posted
+            type: string
+            required: true
+            description: For example Posted 2026 or Open all year
+          - name: photo
+            label: Photo
+            type: select
+            required: true
+            options:
+              values: [meeting-1, meeting-2, meeting-3, meeting-4, meeting-5, meeting-6, meeting-7, meeting-8, chamber, council, offices, school, sunflowers]
+
+      - name: home
+        label: Home page picks
+        type: file
+        path: content/home.json
+        fields:
+          - name: notice_steps
+            label: Notices with a next step (top of Latest notices)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{heading}'
+            description: Take a notice out when its closing date has passed.
+            fields:
+              - name: document
+                label: Document title, exactly as in Documents and notices
+                type: string
+                required: true
+              - name: icon
+                label: Icon
+                type: select
+                required: true
+                options:
+                  values: &icons [ambulance, bin, bolt, calendar, camera, card, case, chat, check, civic, coins, doc, drop, flame, form, heart, home, lamp, megaphone, people, phone, pin, road, search, shield, tag, track]
+              - name: heading
+                label: Heading
+                type: string
+                required: true
+              - name: what
+                label: What to do
+                type: text
+                required: true
+              - name: button
+                label: Main button
+                type: object
+                description: For the link, PDF opens the notice itself.
+                fields:
+                  - { name: label, label: Text, type: string, required: true }
+                  - { name: link, label: Link, type: string, required: true }
+              - name: second
+                label: Second link
+                type: object
+                fields:
+                  - { name: label, label: Text, type: string, required: true }
+                  - { name: link, label: Link, type: string, required: true }
+          - name: most_asked
+            label: Most asked for documents (Documents page)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{document}'
+            fields:
+              - name: document
+                label: Document title, exactly as in Documents and notices
+                type: string
+                required: true
+              - name: short_title
+                label: Shorter title on the card
+                type: string
+              - name: icon
+                label: Icon
+                type: select
+                required: true
+                options:
+                  values: *icons
+              - name: what
+                label: What it's for
+                type: text
+                required: true
+          - name: popular
+            label: Popular services (home page)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: Short line, type: string, required: true }
+              - { name: link, label: Link, type: string, required: true }
+              - name: icon
+                label: Icon
+                type: select
+                required: true
+                options:
+                  values: *icons
+          - name: slides
+            label: Home page banner photos
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{caption}'
+            fields:
+              - name: photo
+                label: Photo
+                type: select
+                required: true
+                options:
+                  values: [sunset, sunflowers, crater-bush]
+              - { name: caption, label: Caption, type: string, required: true }
+              - name: position
+                label: Framing
+                type: string
+                required: true
+                description: Which part of the photo stays in view, for example 50% 55%
+
+      - name: council
+        label: Council
+        type: file
+        path: content/council.json
+        fields:
+          - name: leadership
+            label: Leadership
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{name}'
+            fields:
+              - { name: name, label: Name, type: string, required: true }
+              - { name: role, label: Role, type: string, required: true }
+              - { name: description, label: What they do, type: text, required: true }
+              - { name: initials, label: Initials, type: string }
+          - name: wards
+            label: Wards
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: 'Ward {number}'
+            fields:
+              - { name: number, label: Ward number, type: number, required: true }
+              - name: councillor
+                label: Ward councillor
+                type: string
+                description: Leave empty to show "Councillor to be confirmed"
+          - name: year
+            label: The year in Council
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{month}: {title}'
+            fields:
+              - { name: month, label: Month, type: string, required: true, description: 'Three letters, for example Jul' }
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: What happens, type: text, required: true }
+              - { name: link_label, label: Link text, type: string, description: Leave empty for no link }
+              - { name: link, label: Link, type: string }
+
+      - name: directorates
+        label: Directorates and staff
+        type: file
+        path: content/directorates.json
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{name}'
+        fields:
+          - name: key
+            label: Short name used in links
+            type: string
+            readonly: true
+          - { name: name, label: Directorate, type: string, required: true }
+          - { name: description, label: What it does, type: text, required: true }
+          - name: people
+            label: People (the first is marked Head)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{role}: {name}'
+            fields:
+              - name: name
+                label: Name
+                type: string
+                description: Leave empty to show "To be confirmed"
+              - { name: role, label: Role, type: string, required: true }
+              - { name: unit, label: Section, type: string, required: true }
+              - name: phone
+                label: Phone
+                type: string
+                description: Official number only, for example 053 948 0074
+
+      - name: emergency
+        label: Emergency numbers
+        type: file
+        path: content/emergency.json
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{name}: {shown}'
+        description: The first number is shown largest on the home page.
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: what, label: What it's for, type: text, required: true }
+          - { name: short, label: Short version for phones, type: string }
+          - { name: tag, label: Tag, type: string, description: 'For example 24 hours' }
+          - { name: shown, label: Number as shown, type: string, required: true }
+          - name: dialled
+            label: Number to dial
+            type: string
+            required: true
+            description: Digits only, no spaces
+            pattern:
+              regex: '^[0-9+]+$'
+              message: Use digits only, no spaces.
+          - name: style
+            label: Colour
+            type: select
+            required: true
+            options:
+              values:
+                - { value: k-fire, label: Red }
+                - { value: k-police, label: Blue }
+                - { value: k-amb, label: Green }
+                - { value: k-elec, label: Orange }
+          - name: icon
+            label: Icon
+            type: select
+            required: true
+            options:
+              values: *icons
+
+      - name: services
+        label: Services
+        type: file
+        path: content/services.json
+        fields:
+          - name: services
+            label: Services
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields:
+              - name: id
+                label: Short name for the link
+                type: string
+                required: true
+                description: Lower-case letters, numbers and dashes, unique
+                pattern:
+                  regex: '^[a-z0-9-]+$'
+                  message: Use lower-case letters, numbers and dashes only.
+              - name: group
+                label: Topic
+                type: select
+                required: true
+                options:
+                  values:
+                    - { value: report, label: Report a problem }
+                    - { value: pay, label: Accounts & payments }
+                    - { value: property, label: Property & land }
+                    - { value: business, label: Business & work }
+                    - { value: community, label: Community }
+                    - { value: council-g, label: Council & participation }
+              - { name: title, label: Service, type: string, required: true }
+              - { name: summary, label: Summary, type: text, required: true }
+              - { name: words, label: Everyday words people search with, type: text, description: 'Separated by commas, in any language' }
+              - { name: need, label: What you need, type: string, list: true }
+              - { name: steps, label: Steps, type: string, list: true }
+              - { name: where, label: Where to go, type: text, required: true }
+              - { name: note, label: Note, type: text }
+              - { name: documents_search, label: Related documents search, type: string }
+              - name: action
+                label: Main button
+                type: object
+                fields:
+                  - { name: label, label: Text, type: string, required: true }
+                  - { name: link, label: Link, type: string, required: true }
+
+      - name: faq
+        label: Common questions
+        type: file
+        path: content/faq.json
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{question}'
+        fields:
+          - { name: question, label: Question, type: string, required: true }
+          - { name: answer, label: Answer, type: text, required: true }
+          - { name: link, label: More link, type: string, required: true }

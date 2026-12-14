@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Who do I call about water or sewer problems?",
+    "answer": "Water and sanitation are provided by Ngaka Modiri Molema District Municipality. Report the problem to us and we pass it on to the district, or contact the district directly.",
+    "link": "services.html#svc-water"
+  },
+  {
+    "question": "My electricity is off. Is it planned?",
+    "answer": "Check Today in Tswaing on the home page and the power interruption notices. If nothing is planned, report it on 053 948 1630 or online. If Eskom supplies your area directly, call Eskom on 08600 37566.",
+    "link": "services.html#svc-electricity"
+  },
+  {
+    "question": "How do I apply for indigent support?",
+    "answer": "Complete the indigent application form, attach your ID, proof of income (or an affidavit) and your municipal account, and hand it in at any municipal office. Apply again every financial year.",
+    "link": "services.html#svc-indigent"
+  },
+  {
+    "question": "How do I object to my property's value?",
+    "answer": "While the valuation roll is open for inspection, complete the objection form for your property type and hand it in before the closing date in the public notice.",
+    "link": "services.html#svc-objection"
+  },
+  {
+    "question": "How do I become a municipal supplier?",
+    "answer": "Register on the national Central Supplier Database (csd.gov.za), then quote your CSD number on every bid or quotation.",
+    "link": "services.html#svc-supplier"
+  },
+  {
+    "question": "When are the municipal offices open?",
+    "answer": "Monday to Friday, 07:30 to 16:30. The head office is on the corner of General Delarey and Government Street, Delareyville.",
+    "link": "contact.html#visit"
+  },
+  {
+    "question": "How do I find my ward councillor?",
+    "answer": "See the Wards tab on the Council page. Councillor details are being updated after the 2026 election.",
+    "link": "council.html#wards"
+  },
+  {
+    "question": "When can I comment on the budget?",
+    "answer": "The draft IDP and budget are tabled in March, and public participation meetings follow in April. See The year in Council.",
+    "link": "council.html#year"
+  }
+]

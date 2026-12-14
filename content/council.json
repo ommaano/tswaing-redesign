@@ -1,0 +1,147 @@
+{
+  "leadership": [
+    {
+      "initials": "NM",
+      "name": "Cllr Norah Mahlangu",
+      "role": "Mayor",
+      "description": "Leads the executive and tables the IDP and budget."
+    },
+    {
+      "initials": "SL",
+      "name": "Cllr Sam Letlakane",
+      "role": "Speaker",
+      "description": "Chairs Council meetings and oversees ward committees."
+    },
+    {
+      "initials": "ZM",
+      "name": "Cllr Zein Molehabangwe",
+      "role": "Chief Whip",
+      "description": "Keeps Council business running between parties."
+    },
+    {
+      "initials": "PM",
+      "name": "Cllr Papi Molatudi",
+      "role": "Chairperson, MPAC",
+      "description": "Leads oversight of how public money was spent."
+    },
+    {
+      "initials": "BP",
+      "name": "Mr Borman Phutiyagae",
+      "role": "Acting Municipal Manager",
+      "description": "Heads the administration and is the accounting officer."
+    }
+  ],
+  "wards": [
+    {
+      "number": 1,
+      "councillor": ""
+    },
+    {
+      "number": 2,
+      "councillor": ""
+    },
+    {
+      "number": 3,
+      "councillor": ""
+    },
+    {
+      "number": 4,
+      "councillor": ""
+    },
+    {
+      "number": 5,
+      "councillor": ""
+    },
+    {
+      "number": 6,
+      "councillor": ""
+    },
+    {
+      "number": 7,
+      "councillor": ""
+    },
+    {
+      "number": 8,
+      "councillor": ""
+    },
+    {
+      "number": 9,
+      "councillor": ""
+    },
+    {
+      "number": 10,
+      "councillor": ""
+    },
+    {
+      "number": 11,
+      "councillor": ""
+    },
+    {
+      "number": 12,
+      "councillor": ""
+    },
+    {
+      "number": 13,
+      "councillor": ""
+    },
+    {
+      "number": 14,
+      "councillor": ""
+    },
+    {
+      "number": 15,
+      "councillor": ""
+    }
+  ],
+  "year": [
+    {
+      "month": "Jul",
+      "title": "New financial year starts",
+      "text": "The budget and the Service Delivery and Budget Implementation Plan (SDBIP) take effect.",
+      "link_label": "",
+      "link": ""
+    },
+    {
+      "month": "Aug",
+      "title": "Process plan tabled",
+      "text": "The Mayor tables the timetable for preparing next year's IDP and budget.",
+      "link_label": "",
+      "link": ""
+    },
+    {
+      "month": "Jan",
+      "title": "Mid-year check",
+      "text": "The mid-year budget and performance assessment, and the annual report, are tabled.",
+      "link_label": "Mid-year assessment 2025/26",
+      "link": "https://tswaing.gov.za/images/documents/2026/MIDTERM_PERFOMANCE_ASSESSMENT_REPORT_2025_2026_SIGNED.pdf"
+    },
+    {
+      "month": "Mar",
+      "title": "Drafts tabled and oversight",
+      "text": "The draft IDP and budget are tabled. MPAC reports on the annual report.",
+      "link_label": "MPAC Oversight Report 2024/25",
+      "link": "https://tswaing.gov.za/images/documents/2026/MPAC_Oversight_Report_2024-2025.pdf"
+    },
+    {
+      "month": "Apr",
+      "title": "Your say",
+      "text": "Public participation meetings on the draft IDP and budget are held across the wards.",
+      "link_label": "IDP Executive Summary",
+      "link": "https://tswaing.gov.za/images/documents/2026/Tswaing_IDP_Executive_Summary.pdf"
+    },
+    {
+      "month": "May",
+      "title": "Final budget adopted",
+      "text": "Council adopts the final IDP, budget and tariffs for the new year.",
+      "link_label": "Final Budget 2026/27",
+      "link": "https://tswaing.gov.za/images/documents/2026/2026-27_Budget.pdf"
+    },
+    {
+      "month": "Jun",
+      "title": "Plan for delivery",
+      "text": "The Mayor approves the SDBIP, which sets quarterly delivery targets.",
+      "link_label": "",
+      "link": ""
+    }
+  ]
+}

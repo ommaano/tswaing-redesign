@@ -1,0 +1,53 @@
+[
+  {
+    "headline": "Residents have their say at a public meeting with the North West Provincial Legislature",
+    "category": "Community",
+    "colour": "g",
+    "year": "",
+    "photo": "meeting-3",
+    "link": "news.html#public-meeting",
+    "button": "Read more",
+    "summary": "People spoke from the floor, and speeches were interpreted into sign language.",
+    "lead": true,
+    "text": "Residents filled the hall for a public meeting with the North West Provincial Legislature. People spoke from the floor, and speeches were interpreted into sign language."
+  },
+  {
+    "headline": "Newly elected Council holds its inaugural meeting",
+    "category": "Council",
+    "colour": "o",
+    "year": "2026",
+    "photo": "council",
+    "link": "https://tswaing.gov.za/images/documents/Notice of Inaugural Council Meeting copy.pdf",
+    "button": "Read the notice",
+    "summary": "The first meeting of the newly elected Council has been called.",
+    "lead": false,
+    "page_photo": "chamber",
+    "page_summary": "The first meeting of the newly elected Council has been called. Read the official notice."
+  },
+  {
+    "headline": "2026/27 Budget and tariffs published",
+    "category": "Budget",
+    "colour": "g",
+    "year": "2026",
+    "photo": "offices",
+    "link": "https://tswaing.gov.za/images/documents/2026/2026-27_Budget.pdf",
+    "button": "Read the budget",
+    "summary": "The final annual budget and the tariffs for the new financial year are available.",
+    "lead": false,
+    "page_photo": "offices",
+    "page_summary": "The final annual budget and the tariffs for the new financial year are available."
+  },
+  {
+    "headline": "Supplementary Valuation Roll open for inspection",
+    "category": "Property",
+    "colour": "",
+    "year": "2026",
+    "photo": "meeting-5",
+    "link": "https://tswaing.gov.za/images/documents/2026/Public Notice - Supplementary Valuation Roll.pdf",
+    "button": "Read the notice",
+    "summary": "Property owners can inspect the supplementary roll and lodge objections.",
+    "lead": false,
+    "page_photo": "school",
+    "page_summary": "Property owners can inspect the supplementary roll and lodge objections."
+  }
+]

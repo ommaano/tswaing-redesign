@@ -27,10 +27,10 @@ Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it
 - `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
 - Pages link `styles.css`, `docs.js` and `services.js` with a fingerprint of the file (`styles.css?v=…`), so visitors get a changed file at once instead of a copy their browser saved. After editing any of those three files, run `python3 src/build.py` again so the links change too.
 - `styles.css` holds all styling; the colours come from the municipal crest.
-- `content/` holds what staff will update, as JSON files a content management system can edit: `documents.json` (every document, with its topic, year and file), `events.json`, `vacancies.json` and `tenders.json` (open tenders, tender results, quotations and quotation results). Edit a file there, then run `python3 src/build.py`. Items marked `"example": true` show an Example tag.
-- `docs.js` is written by the build from `content/documents.json`, because the Documents and Search pages read it in the browser. Don't edit it by hand: the next build overwrites it. Each document links to the file on the live site. The six "most asked for" cards and the everyday words for each topic are `DOC_KEY` and `DOC_TOPICS` in `src/build.py`.
-- The home page's latest notices are the documents marked `"featured": true` in `content/documents.json`. To show one at the top with its next step, add it to `NOTICE_ACT` in `src/build.py`, and take it out again when its closing date has passed.
-- `services.js` holds every service's summary, requirements, steps and contact point. Its `k` field lists the everyday words residents use for each service; the Services search and the site search match them.
+- `content/` holds what staff will update, as JSON files a content management system can edit: `documents.json` (every document, with its topic, year and file), `events.json`, `vacancies.json`, `tenders.json` (open tenders, tender results, quotations and quotation results), `news.json`, `happening.json` (the home page's What's happening cards), `home.json` (banner photos, popular services, the most-asked documents and the notices with a next step), `council.json` (leadership, wards, the year in Council), `directorates.json`, `emergency.json`, `services.json` and `faq.json`. Edit a file there, then run `python3 src/build.py`. Items marked `"example": true` show an Example tag.
+- `docs.js` is written by the build from `content/documents.json`, because the Documents and Search pages read it in the browser. Don't edit it by hand: the next build overwrites it. Each document links to the file on the live site. The "most asked for" cards are `most_asked` in `content/home.json`; the everyday words for each topic are `DOC_TOPICS` in `src/build.py`.
+- The home page's latest notices are the documents marked `"featured": true` in `content/documents.json`. To show one at the top with its next step, add it to `notice_steps` in `content/home.json`, and take it out again when its closing date has passed.
+- `services.js` is written by the build from `content/services.json`, like `docs.js`, because the Services and Search pages read it in the browser. Each service's `words` are the everyday words residents use for it; the Services search and the site search match them.
 - `assets/` holds the crest and photos, taken from the current site.
 
 To view it, open `index.html` in a browser, or serve the folder:
@@ -41,7 +41,7 @@ python3 -m http.server 8000
 
 ## Editing content with Pages CMS
 
-`.pages.yml` tells [Pages CMS](https://pagescms.org) which files in `content/` staff can edit and what each form looks like: documents and notices, events, vacancies, and supply chain (open tenders, tender results, quotations and quotation results). Every save is a commit to this repository, recorded under the editor's name, and the publish workflow then rebuilds and publishes the site.
+`.pages.yml` tells [Pages CMS](https://pagescms.org) which files in `content/` staff can edit and what each form looks like: documents and notices, events, vacancies, supply chain, news, What's happening, home page picks, Council, directorates and staff, emergency numbers, services and common questions. Still in `src/build.py`: the office address and hours on the Contact page, its staff directory, the About page and the menus. Every save is a commit to this repository, recorded under the editor's name, and the publish workflow then rebuilds and publishes the site.
 
 To connect it: sign in to Pages CMS with GitHub, install its GitHub app on this repository, and open the repository there. Editors can then be invited by email and don't need a GitHub account.
 
