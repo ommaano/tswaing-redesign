@@ -43,7 +43,7 @@ def _doc_js(d):
 (ROOT/"docs.js").write_text(_DOCS_HEAD + "".join(_doc_js(d) for d in DOCS) + _DOCS_TAIL, encoding="utf-8")
 # Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
 # changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
-ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js")}
+ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js","reports.js","staff.js")}
 def versioned(html):
     for n, v in ASSET_V.items():
         html = html.replace(f'href="{n}"', f'href="{n}?v={v}"').replace(f'src="{n}"', f'src="{n}?v={v}"')
@@ -70,7 +70,7 @@ DROPDOWNS = {
    ("services.html","All services","Search or browse every service",' data-anchor=""',True,"search")]),
  "report.html": ("dd-report", [
    ("report.html#report","Report a problem","Power, streetlights, potholes, leaks, refuse",' data-hash="report"',False,"megaphone"),
-   ("report.html#track","Track my report","Follow progress with your SMS reference",' data-hash="track"',False,"track")]),
+   ("report.html#track","Track my report","Follow progress with your reference number",' data-hash="track"',False,"track")]),
  "contact.html": ("dd-contact", [
    ("contact.html#visit","Visit us","Head office address, phone and hours",' data-hash="visit"',False),
    ("contact.html#questions","Common questions","Quick answers before you call",' data-hash="questions"',False),
@@ -316,14 +316,14 @@ def page(fname, title, current, body, scripts=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Official website of Tswaing Local Municipality, North West Province: services, notices, tenders, vacancies, budgets and council information.">
+<meta name="description" content="Design concept for a new Tswaing Local Municipality website, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
 <script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website, and forms here send nothing. Official site: tswaing.gov.za</div>
+<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website. Reports sent here go to a test system, not to the municipality. Official site: tswaing.gov.za</div>
 <div class="utility"><div class="wrap">
   <div class="emerg">
     <a href="tel:0539480900"><span>Switchboard</span> 053 948 0900</a>
@@ -1117,7 +1117,7 @@ report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b>
         <legend>How can we reach you?</legend>
         <div class="rp-two">
           <div><label for="ph">Cellphone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="h-ph e-ph">
-            <p class="rp-hint" id="h-ph">We send your reference number to this number by SMS.</p>
+            <p class="rp-hint" id="h-ph">Only used to contact you about this report.</p>
             <p class="rp-err" id="e-ph" hidden>Enter a South African cellphone number, like 072 123 4567.</p></div>
           <div><label for="nm">Your name <span class="opt">(optional)</span></label><input id="nm" autocomplete="name"></div>
         </div>
@@ -1128,27 +1128,29 @@ report = f'''<p class="rp-urgent">{svg("phone","rp-uic")}<span><b>In danger?</b>
         <div class="rp-photo"><input type="file" id="pic" accept="image/*"><label for="pic" class="rp-pick">{svg("camera","rp-cam")}Add a photo</label>
           <div class="rp-thumb" hidden><img alt="The photo you chose"><span class="rp-fn"></span><button type="button" class="rp-rm">Remove</button></div></div>
       </fieldset>
-      <div class="rp-send"><button class="btn rp-btn" type="submit">Send report</button><p class="fine">Design concept: nothing is sent.</p></div>
+      <div class="rp-send"><button class="btn rp-btn" type="submit">Send report</button><p class="fine">Test system: your report is saved for the design review and does not reach the municipality. For a real fault, call <a href="tel:0539480900">053 948 0900</a>.</p></div>
+      <p class="rp-err rp-senderr" id="e-send" role="alert" hidden></p>
     </form>
     <div class="rp-done" id="rp-done" tabindex="-1" hidden>
       <h3 class="rp-ok"><span class="rp-okic" aria-hidden="true">{TICK}</span>Report sent</h3>
       <p class="rp-refl">Your reference number</p>
-      <p class="rp-ref" id="rp-ref">TSW-2026-01482</p>
-      <p>We have sent it by SMS to <b id="rp-phone"></b>. Keep it to follow progress.</p>
-      <dl class="rp-sum"><dt>Problem</dt><dd id="rp-s-kind"></dd><dt>Where</dt><dd id="rp-s-loc"></dd></dl>
+      <p class="rp-ref" id="rp-ref"></p>
+      <p>Write it down or take a screenshot. You need it to track your report.</p>
+      <p class="rp-note" id="rp-photonote" hidden>Your photo did not upload, but the report was sent without it.</p>
+      <dl class="rp-sum"><dt>Problem</dt><dd id="rp-s-kind"></dd><dt>Where</dt><dd id="rp-s-loc"></dd><dt>Phone</dt><dd id="rp-phone"></dd></dl>
       <div class="rp-acts"><a class="btn" href="#track" id="rp-track">Track this report</a><button type="button" class="btn ghost" id="rp-again">Report another problem</button></div>
-      <p class="fine">Design concept: an example reference, nothing was sent.</p>
+      <p class="fine">Test system: saved for the design review, not sent to the municipality.</p>
     </div>
     <aside class="rp-next" aria-labelledby="rp-next-h"><h3 id="rp-next-h">What happens next</h3>
       <ol class="rp-flow">
-        <li><b>You get an SMS</b><span>It has your reference number, like TSW-2026-01482.</span></li>
+        <li><b>You get a reference number</b><span>It shows on screen as soon as you send the report, like TSW-2026-01482.</span></li>
         <li><b>A team is assigned</b><span>Water and sewer reports go to Ngaka Modiri Molema District, which runs those services.</span></li>
         <li><b>You follow progress</b><span>Enter your reference under <a href="#track">Track my report</a> to see it go from logged to resolved.</span></li>
       </ol>
       <p class="rp-call">Rather phone? Call <a href="tel:0539480900">053 948 0900</a>, Monday to Friday, 07:30–16:30.</p>
     </aside>
     </div>'''
-track = '''<form class="f track" id="trackform"><div><label for="ref">Reference number (from your SMS)</label><input id="ref" placeholder="e.g. TSW-2026-01482" required autocapitalize="characters"></div>
+track = '''<form class="f track" id="trackform"><div><label for="ref">Reference number</label><input id="ref" placeholder="e.g. TSW-2026-01482" required autocapitalize="characters"></div>
       <button class="btn" type="submit">Check status</button></form>
     <div id="trackresult" aria-live="polite"></div>'''
 directory = '<div class="dir three lift">' + "".join(f'<div class="card"><h3>{n}</h3>' + "".join(f"<p>{l}</p>" for l in ls) + "</div>" for n,ls in dirs) + '</div>'
@@ -1161,7 +1163,7 @@ subscribe = '''<form class="f grid2" onsubmit="event.preventDefault();this.inner
       <div><label for="st">Town</label><select id="st"><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other</option></select></div>
       <p class="full"><button class="btn" type="submit">Sign up for notices</button></p>
     </form>'''
-reportpg = head("Report","Report it, track it","Power cuts, streetlights, potholes, leaks and missed refuse. You get an SMS reference number so you can track it.") + f'''
+reportpg = head("Report","Report it, track it","Power cuts, streetlights, potholes, leaks and missed refuse. You get a reference number so you can track it.") + f'''
 <section class="block tight textured"><div class="wrap">
   {sections([("report","Report a problem",report),("track","Track my report",track)])}
 </div></section>'''
@@ -1169,16 +1171,16 @@ contact = head("Contact","Contact the municipality","Visit or call us, find a qu
 <section class="block tight textured"><div class="wrap">
   {sections([("visit","Visit us",visit),("questions","Common questions",faq_html),("subscribe","Get notices",subscribe)])}
 </div></section>'''
-report_js = SECTIONS_JS + r'''<script>{
+report_js = SECTIONS_JS + '<script src="reports.js"></script>' + r'''<script>{
 const f=document.getElementById("reportform"),st=document.getElementById("st-kind"),kinds=[...f.querySelectorAll("[name=kind]")];
 const note=document.getElementById("kind-note"),chg=st.querySelector(".rp-change"),msg=document.getElementById("msg");
-const loc=document.getElementById("loc"),ph=document.getElementById("ph"),town=document.getElementById("w");
-const done=document.getElementById("rp-done"),REF="TSW-2026-01482";
+const loc=document.getElementById("loc"),ph=document.getElementById("ph"),town=document.getElementById("w"),nm=document.getElementById("nm");
+const done=document.getElementById("rp-done"),sendBtn=f.querySelector(".rp-btn"),sendErr=document.getElementById("e-send");
 const notes={electricity:'A fallen line or sparks? Keep away and call <a href="tel:0539481630">053 948 1630</a> now. If Eskom supplies your area directly, report the fault to Eskom on <a href="tel:0860037566">08600 37566</a>.',
   water:"Water and sanitation are run by Ngaka Modiri Molema District. We log your report and pass it on.",
   account:"Have your municipal account number ready, and add it under step 4."};
 const cur=()=>kinds.find(k=>k.checked);
-const err=(id,on)=>{document.getElementById("e-"+id).hidden=!on;const el=document.getElementById(id);if(el)el.setAttribute("aria-invalid",on?"true":"false");};
+const err=(id,on,text)=>{const e=document.getElementById("e-"+id);if(text)e.textContent=text;e.hidden=!on;const el=document.getElementById(id);if(el)el.setAttribute("aria-invalid",on?"true":"false");};
 const mark=()=>{kinds.forEach(k=>k.closest(".rp-kind").classList.toggle("on",k.checked));const k=cur(),n=k&&notes[k.value];
   note.innerHTML=n||"";note.hidden=!n;if(k){msg.placeholder=k.dataset.ph;err("kind",false);}};
 const fold=on=>{st.classList.toggle("is-set",on);chg.hidden=!on;};
@@ -1189,39 +1191,134 @@ kinds.forEach(k=>{k.addEventListener("change",mark);
 st.addEventListener("focusout",e=>{if(!ptr&&cur()&&!st.contains(e.relatedTarget))fold(true);});
 chg.addEventListener("click",()=>{st.classList.remove("is-set");(cur()||kinds[0]).focus();chg.hidden=true;});
 const phOk=v=>/^(\+27|0)\d{9}$/.test(v.replace(/[\s()-]/g,""));
-loc.addEventListener("input",()=>{if(loc.value.trim())err("loc",false);});
+const LOC_ERR=document.getElementById("e-loc").textContent,PH_ERR=document.getElementById("e-ph").textContent;
+loc.addEventListener("input",()=>{if(loc.value.trim().length>=3)err("loc",false);});
 ph.addEventListener("input",()=>{if(phOk(ph.value))err("ph",false);});
 const pic=document.getElementById("pic"),th=f.querySelector(".rp-thumb"),pick=f.querySelector(".rp-pick");
 pic.addEventListener("change",()=>{const p=pic.files[0];if(!p)return;th.querySelector("img").src=URL.createObjectURL(p);
   th.querySelector(".rp-fn").textContent=p.name;th.hidden=false;pick.hidden=true;pic.tabIndex=-1;});
 const clearPic=()=>{pic.value="";th.hidden=true;pick.hidden=false;pic.tabIndex=0;};
 f.querySelector(".rp-rm").addEventListener("click",()=>{clearPic();pic.focus();});
-f.addEventListener("submit",e=>{e.preventDefault();const bad=[];
+let busy=false;
+f.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;const bad=[];sendErr.hidden=true;
   if(!cur()){err("kind",true);fold(false);bad.push(kinds[0]);}
-  const l=!loc.value.trim();err("loc",l);if(l)bad.push(loc);
-  const p=!phOk(ph.value);err("ph",p);if(p)bad.push(ph);
+  const l=loc.value.trim().length<3;err("loc",l,LOC_ERR);if(l)bad.push(loc);
+  const p=!phOk(ph.value);err("ph",p,PH_ERR);if(p)bad.push(ph);
   if(bad.length){bad[0].focus();return;}
-  let d=ph.value.replace(/\D/g,"");if(d.startsWith("27"))d="0"+d.slice(2);
-  document.getElementById("rp-phone").textContent=d.slice(0,3)+" *** **"+d.slice(-2);
-  document.getElementById("rp-s-kind").textContent=cur().closest(".rp-kind").querySelector("b").textContent;
-  document.getElementById("rp-s-loc").textContent=loc.value.trim()+", "+town.value;
-  f.hidden=true;done.hidden=false;done.focus({preventScroll:true});
-  scrollTo({top:Math.max(0,done.getBoundingClientRect().top+scrollY-140)});});
+  busy=true;sendBtn.disabled=true;sendBtn.textContent=pic.files[0]?"Sending photo and report…":"Sending…";
+  try{
+    const r=await TSW.send({kind:cur().value,town:town.value,location:loc.value.trim(),phone:ph.value,name:nm.value.trim(),details:msg.value.trim(),photo:pic.files[0]||null});
+    let d=ph.value.replace(/\D/g,"");if(d.startsWith("27"))d="0"+d.slice(2);
+    document.getElementById("rp-ref").textContent=r.ref;
+    document.getElementById("rp-phone").textContent=d.slice(0,3)+" *** **"+d.slice(-2);
+    document.getElementById("rp-s-kind").textContent=cur().closest(".rp-kind").querySelector("b").textContent;
+    document.getElementById("rp-s-loc").textContent=loc.value.trim()+", "+town.value;
+    document.getElementById("rp-photonote").hidden=!r.photoFailed;
+    f.hidden=true;done.hidden=false;done.focus({preventScroll:true});
+    scrollTo({top:Math.max(0,done.getBoundingClientRect().top+scrollY-140)});
+  }catch(x){
+    if(x.hint==="phone"){err("ph",true,x.message);ph.focus();}
+    else if(x.hint==="location"){err("loc",true,x.message);loc.focus();}
+    else if(x.hint==="kind"){err("kind",true);fold(false);kinds[0].focus();}
+    else{sendErr.textContent=x.message+(x.offline||!x.hint?" If it keeps failing, call 053 948 0900.":"");sendErr.hidden=false;}
+  }finally{busy=false;sendBtn.disabled=false;sendBtn.textContent="Send report";}});
 document.getElementById("rp-again").addEventListener("click",()=>{f.reset();clearPic();fold(false);mark();
   ["loc","ph"].forEach(i=>err(i,false));done.hidden=true;f.hidden=false;kinds[0].focus({preventScroll:true});
   scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY-140)});});
-const tf=document.getElementById("trackform"),ref=document.getElementById("ref");
-document.getElementById("rp-track").addEventListener("click",()=>{ref.value=REF;tf.requestSubmit();});
-tf.addEventListener("submit",e=>{e.preventDefault();
-  const r=ref.value.trim().toUpperCase().replace(/[<>&"]/g,""),mine=r===REF&&!done.hidden;
-  const what=mine?document.getElementById("rp-s-kind").textContent:"Streetlight not working";
-  const steps=mine?[["Logged","Report received just now"],["Assigned",""],["In progress",""],["Resolved",""]]
-    :[["Logged","Report received from 072 *** **18"],["Assigned","Electricity section, Delareyville"],["In progress","Team on site"],["Resolved",""]];
-  const at=mine?0:2;
-  document.getElementById("trackresult").innerHTML=`<div class="card" style="padding:18px;margin-top:16px"><h3 style="margin:0 0 4px">${r}: ${what.replace(/[<>&"]/g,"")}</h3><p class="meta" style="margin:0 0 12px">Example result for the design concept. The live version reads from the fault-logging system.</p><ol class="timeline">${steps.map(([t,d],i)=>`<li class="${i<=at?"done":""}${i===at?" now":""}"><b>${t}</b>${d?`<span>${d}</span>`:""}</li>`).join("")}</ol></div>`;});
+const tf=document.getElementById("trackform"),ref=document.getElementById("ref"),out=document.getElementById("trackresult"),tbtn=tf.querySelector("button");
+document.getElementById("rp-track").addEventListener("click",()=>{ref.value=document.getElementById("rp-ref").textContent;setTimeout(()=>tf.requestSubmit(),0);});
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+tf.addEventListener("submit",async e=>{e.preventDefault();const r=ref.value.trim().toUpperCase().replace(/\s/g,"");
+  out.replaceChildren();if(!r){ref.focus();return;}
+  tbtn.disabled=true;tbtn.textContent="Checking…";
+  try{
+    const t=await TSW.track(r),card=el("div","card trk");
+    if(!t){card.append(el("h3",null,"No report with that number"),el("p",null,"Check the number and try again. It looks like TSW-2026-01482."));out.append(card);return;}
+    const at=TSW.STEPS.findIndex(s=>s[0]===t.status),last={};
+    t.updates.forEach(u=>{last[u.status]=u.at;});
+    card.append(el("h3",null,t.ref+": "+(TSW.KINDS[t.kind]||"Report")),el("p","meta",t.town+" · sent "+TSW.when(t.created_at)));
+    const ol=el("ol","timeline");
+    TSW.STEPS.forEach(([k,label],i)=>{const li=el("li",(i<=at?"done":"")+(i===at?" now":""));li.append(el("b",null,label));
+      if(i<=at&&last[k])li.append(el("span",null,TSW.when(last[k])));if(i===at)li.setAttribute("aria-current","step");ol.append(li);});
+    card.append(ol);
+    const said=t.updates.filter(u=>u.note).reverse();
+    if(said.length){const ul=el("ul","trk-notes");said.forEach(u=>{const li=el("li");li.append(el("small",null,TSW.when(u.at)),el("span",null,u.note));ul.append(li);});
+      card.append(el("h4",null,"Updates from the team"),ul);}
+    card.append(el("p","fine","Test system: this report is not being worked on by the municipality."));
+    out.append(card);
+  }catch(x){const p=el("p","rp-err",x.message+" If it keeps failing, call 053 948 0900.");p.setAttribute("role","alert");out.append(p);}
+  finally{tbtn.disabled=false;tbtn.textContent="Check status";}});
 }</script>'''
 page("report.html","Report a problem | Tswaing Local Municipality","report.html",reportpg,report_js)
 page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,SECTIONS_JS)
+
+# ---------- STAFF ----------
+# staff.html: municipal staff sign in to see reported problems and move them on. It has its own plain header,
+# is left out of the menus and the search, and asks search engines to skip it. staff.js does the work.
+_kind_opts = "".join(f'<option value="{v}">{l}</option>' for v,_i,l,_h,_p in KINDS)
+staff = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff: reported problems | Tswaing Local Municipality</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="staffpg">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website. Reports here come from a test system.</div>
+<header class="site st-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Reported problems · staff only</small></span></a>
+</div></header>
+<main id="main" class="st-main"><div class="wrap">
+  <section id="signin" class="st-signin" hidden>
+    <h1>Staff sign-in</h1>
+    <p>For staff who handle problems residents report on the website.</p>
+    <form class="f" id="loginform">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <p class="rp-err" id="e-login" role="alert" hidden></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="fine">Forgotten your password, or need an account? Ask the website administrator.</p>
+  </section>
+  <section id="desk" hidden>
+    <div class="st-top"><h1>Reported problems</h1><p class="st-who"><span id="who"></span><button type="button" class="st-link" id="signout">Sign out</button></p></div>
+    <div class="st-tools">
+      <div class="st-chips" role="group" aria-label="Show">
+        <button type="button" data-f="open" aria-pressed="true">Open <span></span></button>
+        <button type="button" data-f="logged" aria-pressed="false">Logged <span></span></button>
+        <button type="button" data-f="assigned" aria-pressed="false">Assigned <span></span></button>
+        <button type="button" data-f="in_progress" aria-pressed="false">In progress <span></span></button>
+        <button type="button" data-f="resolved" aria-pressed="false">Resolved <span></span></button>
+        <button type="button" data-f="all" aria-pressed="false">All <span></span></button>
+      </div>
+      <div class="st-filters">
+        <div><label for="q">Search</label><input id="q" type="search" placeholder="Reference, street, name or phone"></div>
+        <div><label for="fk">Problem</label><select id="fk"><option value="">All problems</option>{_kind_opts}</select></div>
+        <div><label for="ft">Town</label><select id="ft"><option value="">All towns</option><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
+        <button type="button" class="btn ghost" id="reload">Refresh</button>
+      </div>
+    </div>
+    <p id="st-msg" class="fine" aria-live="polite"></p>
+    <div class="st-grid">
+      <div class="st-list">
+        <table class="st-table"><thead><tr><th scope="col">Reference</th><th scope="col">Received</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead><tbody id="rows"></tbody></table>
+        <p id="st-empty" class="fine" hidden></p>
+      </div>
+      <div class="st-detail" id="detail" aria-live="polite" hidden></div>
+    </div>
+  </section>
+</div></main>
+<script src="reports.js"></script>
+<script src="staff.js"></script>
+</body>
+</html>
+'''
+(ROOT/"staff.html").write_text(versioned(staff))
 
 # ---------- SEARCH ----------
 PAGES = [("Report a problem","report.html","report fault complaint outage power streetlight pothole leak sewer refuse"),
