@@ -15,7 +15,7 @@ TENDERS = _content("tenders")
 # Edit the JSON file, not docs.js: docs.js is rewritten every time the build runs.
 _DOCS_HEAD = ('// Document library: every file currently linked from the old homepage "Latest Notices" list,\n'
   '// given a clean title, a category, a year and a file type. Links point at the live files on tswaing.gov.za.\n'
-  '// In the real build this list would come from the CMS, and every item would get an exact publish date.\n'
+  '// Written by src/build.py from content/documents.json. Edit that file, not this one: the next build overwrites it.\n'
   'const BASE = "https://tswaing.gov.za";\nconst DOCS = [\n')
 _DOCS_TAIL = '];\nDOCS.forEach(d => { d.ext = d.f.split(".").pop().toLowerCase(); d.url = BASE + encodeURI(decodeURI(d.f)); });\n'
 def _doc_js(d):
