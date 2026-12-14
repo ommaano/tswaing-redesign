@@ -39,6 +39,14 @@ To view it, open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
+## Editing content with Pages CMS
+
+`.pages.yml` tells [Pages CMS](https://pagescms.org) which files in `content/` staff can edit and what each form looks like: documents and notices, events, vacancies, and supply chain (open tenders, tender results, quotations and quotation results). Every save is a commit to this repository, recorded under the editor's name, and the publish workflow then rebuilds and publishes the site.
+
+To connect it: sign in to Pages CMS with GitHub, install its GitHub app on this repository, and open the repository there. Editors can then be invited by email and don't need a GitHub account.
+
+Saves go straight to `main`, so they publish within a few minutes. Before staff edit the live site, add a review step (for example, editors save to a separate branch and one person merges it).
+
 ## Fonts
 
 - **Open Sans** (headings and text), the typeface lacity.gov uses, is included in `assets/fonts/` under the SIL Open Font License (`assets/fonts/OpenSans-OFL.txt`). It is one variable file per character set, covering every weight from 300 to 800: the latin file (48 KB) covers English, Setswana and Afrikaans, and the latin-ext file loads only for rarer letters.
