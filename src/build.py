@@ -422,7 +422,8 @@ EVENTS = [(e["id"], e["title"], e["description"], e["date"], e["start"], e["end"
           for e in _content("events")]
 import datetime as _dt
 def _when(d,a,b):
-    x=_dt.date.fromisoformat(d); return f'{x.strftime("%A")} {x.day} {x.strftime("%B")}, {a} to {b}'
+    # An end time earlier than the start means the event runs past midnight.
+    x=_dt.date.fromisoformat(d); return f'{x.strftime("%A")} {x.day} {x.strftime("%B")}, {a} to {b}{" the next day" if b <= a else ""}'
 def ev_card(e, page=False):
     k,t,d,date,a,b,place,tag=e
     href = f'events.html#ev-{k}'
@@ -693,9 +694,9 @@ events_pg = head("Events","Upcoming events","Community events, public meetings a
 EV_DATA = json.dumps({k:{"t":t,"d":d,"date":date,"a":a,"b":b,"p":place} for k,t,d,date,a,b,place,tag in EVENTS})
 events_js = '''<script>{''' + EV_HIDE_PAST + '''
 const EV=''' + EV_DATA + ''';
-const z=(d,t)=>{const [h,m]=t.split(":").map(Number);const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),h-2,m));return x.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";};
+const z=(d,t,n=0)=>{const [h,m]=t.split(":").map(Number);const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)+n,h-2,m));return x.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";};
 document.querySelectorAll(".ics").forEach(b=>b.addEventListener("click",()=>{const e=EV[b.dataset.k];
-  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tswaing LM//Events//EN","BEGIN:VEVENT","UID:"+b.dataset.k+"@tswaing.gov.za","DTSTAMP:"+z(e.date,e.a),"DTSTART:"+z(e.date,e.a),"DTEND:"+z(e.date,e.b),"SUMMARY:"+e.t,"LOCATION:"+e.p,"DESCRIPTION:"+e.d,"END:VEVENT","END:VCALENDAR"].join("\\r\\n");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tswaing LM//Events//EN","BEGIN:VEVENT","UID:"+b.dataset.k+"@tswaing.gov.za","DTSTAMP:"+z(e.date,e.a),"DTSTART:"+z(e.date,e.a),"DTEND:"+z(e.date,e.b,e.b<=e.a?1:0),"SUMMARY:"+e.t,"LOCATION:"+e.p,"DESCRIPTION:"+e.d,"END:VEVENT","END:VCALENDAR"].join("\\r\\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=b.dataset.k+".ics";a.click();}));
 if(!document.querySelector(".ev"))document.querySelector(".ev-grid").outerHTML='<p class="empty">No upcoming events. Check back soon.</p>';
 }</script>'''
