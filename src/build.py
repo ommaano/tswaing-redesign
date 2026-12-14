@@ -43,7 +43,7 @@ def _doc_js(d):
 (ROOT/"docs.js").write_text(_DOCS_HEAD + "".join(_doc_js(d) for d in DOCS) + _DOCS_TAIL, encoding="utf-8")
 # Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
 # changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
-ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js","reports.js","staff.js")}
+ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js","reports.js")}
 def versioned(html):
     for n, v in ASSET_V.items():
         html = html.replace(f'href="{n}"', f'href="{n}?v={v}"').replace(f'src="{n}"', f'src="{n}?v={v}"')
@@ -1251,74 +1251,6 @@ tf.addEventListener("submit",async e=>{e.preventDefault();const r=ref.value.trim
 }</script>'''
 page("report.html","Report a problem | Tswaing Local Municipality","report.html",reportpg,report_js)
 page("contact.html","Contact | Tswaing Local Municipality","contact.html",contact,SECTIONS_JS)
-
-# ---------- STAFF ----------
-# staff.html: municipal staff sign in to see reported problems and move them on. It has its own plain header,
-# is left out of the menus and the search, and asks search engines to skip it. staff.js does the work.
-_kind_opts = "".join(f'<option value="{v}">{l}</option>' for v,_i,l,_h,_p in KINDS)
-staff = f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff: reported problems | Tswaing Local Municipality</title>
-<meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="assets/crest.png">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body class="staffpg">
-<a class="skip" href="#main">Skip to main content</a>
-<div class="concept">Design concept for review. This is not the official Tswaing Local Municipality website. Reports here come from a test system.</div>
-<header class="site st-head"><div class="wrap">
-  <a class="brand" href="index.html"><img src="assets/crest.png" alt="Tswaing Local Municipality crest"><span><b>Tswaing Local Municipality</b><small>Reported problems · staff only</small></span></a>
-</div></header>
-<main id="main" class="st-main"><div class="wrap">
-  <section id="signin" class="st-signin" hidden>
-    <h1>Staff sign-in</h1>
-    <p>For staff who handle problems residents report on the website.</p>
-    <form class="f" id="loginform">
-      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
-      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-      <p class="rp-err" id="e-login" role="alert" hidden></p>
-      <button class="btn" type="submit">Sign in</button>
-    </form>
-    <p class="fine">Forgotten your password, or need an account? Ask the website administrator.</p>
-  </section>
-  <section id="desk" hidden>
-    <div class="st-top"><h1>Reported problems</h1><p class="st-who"><span id="who"></span><button type="button" class="st-link" id="signout">Sign out</button></p></div>
-    <div class="st-tools">
-      <div class="st-chips" role="group" aria-label="Show">
-        <button type="button" data-f="open" aria-pressed="true">Open <span></span></button>
-        <button type="button" data-f="logged" aria-pressed="false">Logged <span></span></button>
-        <button type="button" data-f="assigned" aria-pressed="false">Assigned <span></span></button>
-        <button type="button" data-f="in_progress" aria-pressed="false">In progress <span></span></button>
-        <button type="button" data-f="resolved" aria-pressed="false">Resolved <span></span></button>
-        <button type="button" data-f="all" aria-pressed="false">All <span></span></button>
-      </div>
-      <div class="st-filters">
-        <div><label for="q">Search</label><input id="q" type="search" placeholder="Reference, street, name or phone"></div>
-        <div><label for="fk">Problem</label><select id="fk"><option value="">All problems</option>{_kind_opts}</select></div>
-        <div><label for="ft">Town</label><select id="ft"><option value="">All towns</option><option>Delareyville</option><option>Ottosdal</option><option>Sanieshof</option><option>Other village or farm</option></select></div>
-        <button type="button" class="btn ghost" id="reload">Refresh</button>
-      </div>
-    </div>
-    <p id="st-msg" class="fine" aria-live="polite"></p>
-    <div class="st-grid">
-      <div class="st-list">
-        <table class="st-table"><thead><tr><th scope="col">Reference</th><th scope="col">Received</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead><tbody id="rows"></tbody></table>
-        <p id="st-empty" class="fine" hidden></p>
-      </div>
-      <div class="st-detail" id="detail" aria-live="polite" hidden></div>
-    </div>
-  </section>
-</div></main>
-<script src="reports.js"></script>
-<script src="staff.js"></script>
-</body>
-</html>
-'''
-(ROOT/"staff.html").write_text(versioned(staff))
 
 # ---------- SEARCH ----------
 PAGES = [("Report a problem","report.html","report fault complaint outage power streetlight pothole leak sewer refuse"),

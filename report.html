@@ -8,7 +8,7 @@
 <meta name="description" content="Design concept for a new Tswaing Local Municipality website, North West Province: services, notices, tenders, vacancies, budgets and council information.">
 <link rel="icon" href="assets/crest.png">
 <script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
-<link rel="stylesheet" href="styles.css?v=c271641928">
+<link rel="stylesheet" href="styles.css?v=be81a0950b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -160,7 +160,7 @@ const show=(focus)=>{const h=location.hash.slice(1);const t=secs.find(s=>s.datas
   secs.forEach(s=>s.hidden=s!==t);
   if(focus&&secs.some(s=>s.dataset.sec===h)){const hd=t.querySelector(".sec-h");hd.focus({preventScroll:true});scrollTo({top:Math.max(0,t.closest(".block").getBoundingClientRect().top+scrollY-90)});}};
 show(false);addEventListener("hashchange",()=>show(true));
-}</script><script src="reports.js?v=7fca3523dd"></script><script>{
+}</script><script src="reports.js?v=4a0a6e3bbf"></script><script>{
 const f=document.getElementById("reportform"),st=document.getElementById("st-kind"),kinds=[...f.querySelectorAll("[name=kind]")];
 const note=document.getElementById("kind-note"),chg=st.querySelector(".rp-change"),msg=document.getElementById("msg");
 const loc=document.getElementById("loc"),ph=document.getElementById("ph"),town=document.getElementById("w"),nm=document.getElementById("nm");

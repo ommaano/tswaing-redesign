@@ -1,6 +1,6 @@
-// Connects Report a problem, Track my report and the staff page to the reports test system (a Supabase project).
+// Connects Report a problem and Track my report to the reports test system (a Supabase project).
 // The key below is a publishable key, made to sit in a web page: on its own it can only send a report,
-// add its photo, and look a report up by its reference number. Reading the reports needs a staff sign-in.
+// add its photo, and look a report up by its reference number. Staff read the reports in the website admin.
 // The database rules that enforce this are in supabase/migrations/.
 window.TSW = (() => {
   const URL = "https://guqtzsguojmpqfllbvgy.supabase.co";
@@ -76,5 +76,5 @@ window.TSW = (() => {
 
   const when = iso => new Date(iso).toLocaleString("en-ZA", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
 
-  return {URL, KEY, KINDS, STEPS, call, rpc, send, track, when};
+  return {KINDS, STEPS, send, track, when};
 })();

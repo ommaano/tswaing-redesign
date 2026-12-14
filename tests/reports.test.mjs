@@ -1,4 +1,4 @@
-// Browser tests for Report a problem, Track my report and the staff page.
+// Browser tests for Report a problem and Track my report.
 // The reports test system is faked: every request to it is answered here, so nothing is sent anywhere.
 // Run: node --test tests/*.test.mjs  (needs Playwright)
 import {test, before, after} from "node:test";
@@ -30,7 +30,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // A fake reports system. `calls` records what the page sent.
 function fake(page, opts = {}) {
-  const calls = [], reports = opts.reports || [];
+  const calls = [];
   const json = (route, body, status = 200) => route.fulfill({status, contentType: "application/json", body: body === undefined ? "" : JSON.stringify(body)});
   page.route("https://guqtzsguojmpqfllbvgy.supabase.co/**", async route => {
     const req = route.request(), url = new URL(req.url()), p = url.pathname, h = req.headers();
@@ -44,20 +44,6 @@ function fake(page, opts = {}) {
     }
     if (p.startsWith("/storage/v1/object/report-photos/")) return opts.photoFails ? json(route, {message: "nope"}, 500) : json(route, {Key: "report-photos/x"});
     if (p === "/rest/v1/rpc/track_report") return json(route, (opts.track || {})[call.body.p_ref] ?? null);
-    if (p === "/auth/v1/token") {
-      if (call.body.password !== "right") return json(route, {code: "invalid_credentials", msg: "Invalid login credentials"}, 400);
-      return json(route, {access_token: "tok", refresh_token: "ref", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: {id: opts.uid || "u1"}});
-    }
-    if (p === "/auth/v1/logout") return route.fulfill({status: 204});
-    if (p === "/rest/v1/staff") return json(route, [{user_id: "u1", full_name: "Thandi Officer", role: "editor"}]);
-    if (p === "/rest/v1/reports") return json(route, reports);
-    if (p === "/rest/v1/report_updates") return json(route, opts.updates || []);
-    if (p.startsWith("/storage/v1/object/sign/")) return json(route, {signedURL: "/object/sign/report-photos/a/photo.jpg?token=t"});
-    if (p.startsWith("/storage/v1/object/sign")) return route.fulfill({status: 200, contentType: "image/png", body: PNG});
-    if (p === "/rest/v1/rpc/set_report_status") {
-      const r = reports.find(x => x.id === call.body.p_report_id); if (r) r.status = call.body.p_status;
-      return route.fulfill({status: 204});
-    }
     return json(route, {message: "unexpected"}, 404);
   });
   return calls;
@@ -158,57 +144,4 @@ test("tracking: an unknown number, and staff notes shown as plain text", async (
   assert.equal(await page.evaluate(() => window.hit), undefined);
   assert.deepEqual(errors, []);
   await page.close();
-});
-
-const REPORTS = () => [
-  {id: 2, ref: "TSW-2026-00002", kind: "water", town: "Delareyville", location: "Next to the clinic", phone: "+27731234567", name: null, details: "Burst pipe", photo_path: "a/photo.jpg", status: "logged", created_at: "2026-12-14T09:00:00Z", updated_at: "2026-12-14T09:00:00Z"},
-  {id: 1, ref: "TSW-2026-00001", kind: "refuse", town: "Ottosdal", location: "5 Kerk Street", phone: "0821234567", name: "Sipho", details: null, photo_path: null, status: "resolved", created_at: "2026-12-13T09:00:00Z", updated_at: "2026-12-14T08:00:00Z"}];
-
-test("staff sign in, open a report and move it on", async () => {
-  const {page, calls, errors} = await open("staff.html", {reports: REPORTS(), updates: [{status: "logged", note: null, created_at: "2026-12-14T09:00:00Z", created_by: null}]});
-  await page.fill("#em", "officer@example.org"); await page.fill("#pw", "wrong"); await page.click("#loginform button");
-  await page.waitForSelector("#e-login:not([hidden])");
-  assert.equal(await page.textContent("#e-login"), "Wrong email or password.");
-  await page.fill("#pw", "right"); await page.click("#loginform button");
-  await page.waitForSelector("#desk:not([hidden])");
-  assert.equal(await page.textContent("#who"), "Thandi Officer · editor");
-  assert.equal(await page.locator("#rows tr").count(), 1, "open reports only, at first");
-  assert.equal(await page.textContent('[data-f="all"] span'), "2");
-  await page.click('[data-f="all"]');
-  assert.equal(await page.locator("#rows tr").count(), 2);
-  await page.fill("#q", "073 123"); assert.equal(await page.locator("#rows tr").count(), 1, "search by phone");
-  await page.fill("#q", "");
-  await page.click("text=TSW-2026-00002");
-  await page.waitForSelector(".st-facts");
-  assert.equal(await page.getAttribute('.st-facts a[href^="tel:"]', "href"), "tel:0731234567");
-  assert.match(await page.getAttribute(".st-photo img", "src"), /\/storage\/v1\/object\/sign\/report-photos\/a\/photo\.jpg\?token=t$/);
-  await page.selectOption("#us", "assigned"); await page.fill("#un", "Sent to the water team");
-  await page.click(".st-upd .btn");
-  await page.waitForSelector(".st-saved:not(:empty)");
-  const set = calls.find(c => c.path === "/rest/v1/rpc/set_report_status");
-  assert.deepEqual(set.body, {p_report_id: 2, p_status: "assigned", p_note: "Sent to the water team"});
-  assert.equal(set.auth, "Bearer tok");
-  for (const c of calls.filter(c => c.path.startsWith("/rest/"))) assert.equal(c.auth, "Bearer tok");
-  assert.equal(await page.textContent("#rows tr.on .st-badge"), "Assigned");
-  await page.click("#signout");
-  await page.waitForSelector("#signin:not([hidden])");
-  assert.equal(await page.evaluate(() => sessionStorage.getItem("tsw-staff")), null);
-  assert.deepEqual(errors, []);
-  await page.close();
-});
-
-test("someone not on the staff list is turned away", async () => {
-  const {page} = await open("staff.html", {uid: "stranger", reports: REPORTS()});
-  await page.fill("#em", "x@example.org"); await page.fill("#pw", "right"); await page.click("#loginform button");
-  await page.waitForSelector("#e-login:not([hidden])");
-  assert.match(await page.textContent("#e-login"), /not on the staff list/);
-  assert.equal(await page.isVisible("#desk"), false);
-  await page.close();
-});
-
-test("the staff page is kept out of search engines and the site menus", async () => {
-  const html = await readFile(join(ROOT, "staff.html"), "utf8");
-  assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
-  for (const f of ["index.html", "report.html", "search.html", "contact.html"])
-    assert.doesNotMatch(await readFile(join(ROOT, f), "utf8"), /staff\.html/, f);
 });

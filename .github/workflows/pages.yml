@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir _site
-          cp *.html styles.css docs.js services.js reports.js staff.js _site/
+          cp *.html styles.css docs.js services.js reports.js _site/
           cp -r assets _site/assets
           rm -f _site/assets/logo.png
 
