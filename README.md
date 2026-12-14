@@ -45,7 +45,18 @@ python3 -m http.server 8000
 
 To connect it: sign in to Pages CMS with GitHub, install its GitHub app on this repository, and open the repository there. Editors can then be invited by email and don't need a GitHub account.
 
-Saves go straight to `main`, so they publish within a few minutes. Before staff edit the live site, add a review step (for example, editors save to a separate branch and one person merges it).
+### Review before publishing
+
+Staff edit on the **drafts** branch, never on `main`. In Pages CMS, open the repository on the `drafts` branch and invite editors there.
+
+1. An editor saves a change in Pages CMS. It lands on `drafts`, which is not published.
+2. `.github/workflows/drafts.yml` opens one pull request from `drafts` to `main` called "Content changes waiting for approval", or adds the change to the one already open. It also checks the pages still build.
+3. The approver reads the changed files and merges the pull request with **Create a merge commit**. That publishes the change.
+4. When `main` changes, the same workflow merges `main` back into `drafts`, so editors start from the live content.
+
+To make this binding, protect `main` in Settings, Branches, with "Require a pull request before merging". Then a save made on `main` by mistake is refused instead of going live.
+
+The workflow needs one setting turned on once: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". The `drafts` branch is created the first time `main` changes after this is merged.
 
 ## Fonts
 
