@@ -10,6 +10,16 @@
     "tag": "Free"
   },
   {
+    "id": "all-white",
+    "title": "All White Youth Experience Music Festival",
+    "description": "Outdoor youth music festival featuring EDM, hip-hop, and amapiano with Kabza De Small, A-Reece, Reason, Usimamane, Zee Nxumalo, and Young Stunna.",
+    "date": "2026-12-16",
+    "start": "12:01",
+    "end": "06:51",
+    "place": "Trimpark, 4 Arend St, Potchefstroom",
+    "tag": "Trimpark"
+  },
+  {
     "id": "reading-club",
     "title": "Holiday reading club",
     "description": "Stories, crafts and a reading challenge for children aged 6 to 12 during the school holidays.",
