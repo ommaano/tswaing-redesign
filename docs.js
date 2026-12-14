@@ -1,6 +1,6 @@
 // Document library: every file currently linked from the old homepage "Latest Notices" list,
 // given a clean title, a category, a year and a file type. Links point at the live files on tswaing.gov.za.
-// In the real build this list would come from the CMS, and every item would get an exact publish date.
+// Written by src/build.py from content/documents.json. Edit that file, not this one: the next build overwrites it.
 const BASE = "https://tswaing.gov.za";
 const DOCS = [
   {t:"Notice of the inaugural meeting of the newly elected Council", c:"Council & notices", y:2026, f:"/images/documents/Notice of Inaugural Council Meeting copy.pdf", featured:true},
