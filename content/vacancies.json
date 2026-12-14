@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Electrician",
+    "directorate": "Technical Services · Electricity",
+    "town": "Delareyville",
+    "type": "Permanent",
+    "closes": "23 January 2027",
+    "reference": "TLM/TS/01/2027",
+    "requirements": [
+      "N3 and a trade test certificate as an electrician",
+      "Code EB driving licence",
+      "Two years' experience on low and medium voltage networks"
+    ],
+    "example": true
+  },
+  {
+    "title": "Finance interns (2 posts)",
+    "directorate": "Finance",
+    "town": "Delareyville",
+    "type": "24-month internship",
+    "closes": "30 January 2027",
+    "reference": "TLM/FIN/INT/2027",
+    "requirements": [
+      "Degree or diploma in accounting or finance",
+      "Unemployed South African, aged 18 to 35",
+      "No previous finance internship"
+    ],
+    "example": true
+  },
+  {
+    "title": "General workers: parks (3 posts)",
+    "directorate": "Community Services",
+    "town": "Ottosdal",
+    "type": "12-month contract",
+    "closes": "16 January 2027",
+    "reference": "TLM/CS/03/2027",
+    "requirements": [
+      "Able to read and write",
+      "Live in Ottosdal or nearby",
+      "Physically fit for outdoor work"
+    ],
+    "example": true
+  }
+]

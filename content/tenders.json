@@ -1,0 +1,60 @@
+{
+  "open": [
+    {
+      "title": "Supply and delivery of meter seals and uPVC pipes",
+      "file": "INVITATION_TO_BID_1.pdf"
+    },
+    {
+      "title": "Supply and delivery of water saddles",
+      "file": "Notices/INVITATION_TO_BID_2.pdf"
+    },
+    {
+      "title": "Supply and delivery of water",
+      "file": "Notices/INVITATION_TO_BID_3.pdf"
+    }
+  ],
+  "results": [
+    {
+      "bid": "TLM/SCM/04/2026: Road marking paint",
+      "awarded_to": "Example Trading (Pty) Ltd",
+      "amount": "R 412 300.00",
+      "bbbee": "Level 1",
+      "example": true
+    },
+    {
+      "bid": "TLM/SCM/02/2026: Security services",
+      "awarded_to": "Sample Security CC",
+      "amount": "R 1 284 000.00",
+      "bbbee": "Level 2",
+      "example": true
+    }
+  ],
+  "quotations": [
+    {
+      "request": "Repair of borehole pump, Sanieshof",
+      "closes": "18 December 2026",
+      "document": "RFQ (PDF)",
+      "example": true
+    },
+    {
+      "request": "Printing of IDP summary booklets",
+      "closes": "15 January 2027",
+      "document": "RFQ (PDF)",
+      "example": true
+    }
+  ],
+  "quotation_results": [
+    {
+      "request": "Catering for ward committee training",
+      "awarded_to": "Example Catering",
+      "amount": "R 38 450.00",
+      "example": true
+    },
+    {
+      "request": "Supply of protective clothing",
+      "awarded_to": "Sample Supplies",
+      "amount": "R 96 120.00",
+      "example": true
+    }
+  ]
+}

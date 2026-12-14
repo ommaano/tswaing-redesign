@@ -26,6 +26,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Rebuild the pages from content/, so edits made through the CMS go live.
+      - name: Build the pages
+        run: python3 src/build.py
+
       - name: Collect the site files
         run: |
           set -euo pipefail
