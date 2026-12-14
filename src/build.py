@@ -11,6 +11,23 @@ ROOT = Path(__file__).resolve().parent.parent
 def _content(name): return json.loads((ROOT/"content"/f"{name}.json").read_text(encoding="utf-8"))
 DOCS = _content("documents")
 TENDERS = _content("tenders")
+NEWS = _content("news")
+HOME = _content("home")
+COUNCIL = _content("council")
+SERVICES = _content("services")
+# services.js is read in the browser by the Services and Search pages, so the build writes it from content/services.json.
+_SVC_HEAD = ('// Services: what each one is, what you need, the steps, and where to go.\n'
+  '// Written by src/build.py from content/services.json. Edit that file, not this one: the next build overwrites it.\n'
+  '// a = the main action link; q = a documents search for related files; k = the everyday words people use.\n')
+def _svc_js(e):
+    o = {"id": e["id"], "g": e["group"], "t": e["title"], "s": e["summary"], "k": e["words"], "need": e["need"] or [],
+         "steps": e["steps"] or [], "where": e["where"]}
+    if e.get("note"): o["note"] = e["note"]
+    if e.get("documents_search"): o["q"] = e["documents_search"]
+    o["a"] = [e["action"]["label"], e["action"]["link"]]
+    return "  " + json.dumps(o, ensure_ascii=False) + ",\n"
+(ROOT/"services.js").write_text(_SVC_HEAD + "const SERVICE_GROUPS = " + json.dumps([[g["id"], g["name"]] for g in SERVICES["groups"]], ensure_ascii=False)
+    + ";\nconst SERVICES = [\n" + "".join(_svc_js(e) for e in SERVICES["services"]) + "];\n", encoding="utf-8")
 # The Documents and Search pages read docs.js in the browser, so the build writes it from content/documents.json.
 # Edit the JSON file, not docs.js: docs.js is rewritten every time the build runs.
 _DOCS_HEAD = ('// Document library: every file currently linked from the old homepage "Latest Notices" list,\n'
@@ -121,10 +138,7 @@ def ic(n): return svg(n)
 # first load only when they are about to show (saves mobile data).
 # object-position: the hero (and the photo band on tablets and phones) is wider than the photos, so the y value
 # does the framing.
-SLIDES = [  # file stem, caption, object-position
-  ("sunset","Wildebeest at sunset","50% 62%"),
-  ("sunflowers","Sunflower fields: farming feeds the local economy","50% 50%"),
-  ("crater-bush","Tswaing Crater, Gauteng, which shares our name","50% 55%")]
+SLIDES = [(s["photo"], s["caption"], s["position"]) for s in HOME["slides"]]  # file stem, caption, object-position
 
 # Photos from a public meeting, supplied by the designer (assets/news). The alt text says what each photo shows
 # and names nobody.
@@ -162,8 +176,9 @@ PHOTO_DEAL_JS = ('<script>{const P=%s;window.tsShuffle=a=>{for(let i=a.length-1;
                  'tsShuffle(P);const take=f=>{const i=P.findIndex(f);return i<0?null:P.splice(i,1)[0]};'
                  'window.tsPhotos=n=>{const r=[take(p=>p[6]),take(p=>!p[6])];while(r.length<n)r.push(take(()=>1));return r.slice(0,n)};}</script>'
                  ) % json.dumps(_POOL, ensure_ascii=False)
-MEETING_TITLE = "Residents have their say at a public meeting with the North West Provincial Legislature"
-MEETING_TEXT = "Residents filled the hall for a public meeting with the North West Provincial Legislature. People spoke from the floor, and speeches were interpreted into sign language."
+_LEAD = next(s for s in NEWS if s.get("lead"))  # the lead story: first on the News page, with a meeting photo
+MEETING_TITLE = _LEAD["headline"]
+MEETING_TEXT = _LEAD["text"]
 def _slide(k, s_):
     f, cap, pos = s_
     a = f'srcset="assets/slides/{f}-800.webp 800w, assets/slides/{f}-1600.webp 1600w" src="assets/slides/{f}-1600.webp"'
@@ -358,18 +373,7 @@ DOC = "https://tswaing.gov.za/images/documents/"
 
 
 # "What's happening" expanding photo cards (idea from nyc.gov)
-FX = [("meeting-2","2026/27 budget and new tariffs",
-       "Council adopted the final budget. New tariffs for electricity, refuse and rates apply from 1 July.",
-       "Everyone with a municipal account","See the tariffs",DOC+"2026/2026-27_Budget.pdf","Posted 2026"),
-      ("school","Supple&shy;mentary valuation roll: object in time",  # soft hyphen: the word is wider than a closed card
-       "The supplementary valuation roll is open for inspection. If you think your property's value is wrong, you can lodge an objection.",
-       "Property owners","How to object","services.html#svc-objection","Posted 2026"),
-      ("chamber","Your new Council, 2026–2031",
-       "The newly elected Council has held its first meeting. Ward councillors will be listed as results are confirmed.",
-       "All residents of the 15 wards","Meet the Council","council.html","Posted 2026"),
-      ("meeting-7","Help with your municipal bill",
-       "Households with low or no income can register as indigent for free basic electricity, water and a lower bill.",
-       "Households that struggle to pay","Check if you qualify","services.html#svc-indigent","Open all year")]
+FX = [(x["photo"], x["title"], x["what"], x["who"], x["button"], x["link"], x["posted"]) for x in _content("happening")]
 # Shuffle a row's items every time the page loads (the designer's choice for What's happening and Latest news).
 # It runs straight after the row's markup, before the first paint, so the row never jumps. The first item is never
 # the one that came first on the previous load (remembered in localStorage where the browser allows it). The row is
@@ -446,15 +450,8 @@ EVENTS_JS = '''<script>{''' + EV_HIDE_PAST + CAROUSEL_JS + '''carousel("ev","No 
 # in docs.js: (icon, heading, what to do, main button, second link). A link of "PDF" opens the notice itself.
 # Take it out of NOTICE_ACT when its closing date has passed. With nothing in NOTICE_ACT the section is just the list.
 from urllib.parse import quote as _q
-NOTICE_ACT = {
- "Public notice: Supplementary Valuation Roll open for inspection": ("home",
-   "Supplementary Valuation Roll open for inspection",
-   "Check your property's new value. If you disagree with it, lodge an objection before the closing date in the notice.",
-   ("How to object","services.html#svc-objection"), ("Read the notice","PDF")),
- "Power interruption notice": ("bolt",
-   "Power interruption planned",
-   "Electricity will be off in some areas for planned work. The notice lists the areas, the date and the times.",
-   ("See the affected areas","PDF"), ("Not listed? Report it","report.html"))}
+NOTICE_ACT = {n["document"]: (n["icon"], n["heading"], n["what"], (n["button"]["label"], n["button"]["link"]), (n["second"]["label"], n["second"]["link"]))
+              for n in HOME["notice_steps"]}
 NOTICES = [dict(t=d["title"], c=d["topic"], y=str(d["year"]), f=d["file"]) for d in DOCS if d.get("featured")]
 def _pdf(n): return "https://tswaing.gov.za" + _q(n["f"])
 def _new_tab(n): return f'<span class="sr"> ({n["f"].rsplit(".",1)[-1].upper()}, opens in a new tab)</span>'
@@ -538,15 +535,7 @@ render();
 # Latest news: one story at a time, photo beside the headline (like nyc.gov's Latest News). The photos listed here
 # show without JavaScript; otherwise each load deals new ones (PHOTO_DEAL_JS), and the meeting story always gets a
 # meeting photo. The meeting story has no date until the municipality confirms it.
-NEWS_SLIDES = [  # photo, category, pill colour, year, headline, link, button, one-line summary (as on the News page)
-  ("meeting-3","Community","g","",MEETING_TITLE,"news.html#public-meeting","Read more",
-   "People spoke from the floor, and speeches were interpreted into sign language."),
-  ("council","Council","o","2026","Newly elected Council holds its inaugural meeting",DOC+"Notice of Inaugural Council Meeting copy.pdf","Read the notice",
-   "The first meeting of the newly elected Council has been called."),
-  ("offices","Budget","g","2026","2026/27 Budget and tariffs published",DOC+"2026/2026-27_Budget.pdf","Read the budget",
-   "The final annual budget and the tariffs for the new financial year are available."),
-  ("meeting-5","Property","","2026","Supplementary Valuation Roll open for inspection",DOC+"2026/Public Notice - Supplementary Valuation Roll.pdf","Read the notice",
-   "Property owners can inspect the supplementary roll and lodge objections.")]
+NEWS_SLIDES = [(s["photo"], s["category"], s["colour"], s["year"], s["headline"], s["link"], s["button"], s["summary"]) for s in NEWS]
 NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class="wrap">
   <div class="hd"><h2 id="nw-h">Latest news</h2><a href="news.html">See all news →</a></div>
   <div class="nw-track" id="nw-track" tabindex="0" aria-label="Latest news, one story at a time">''' + "".join(
@@ -564,11 +553,7 @@ NEWS_HOME = '''<section class="block news-row" aria-labelledby="nw-h"><div class
   <div class="ev-nav"><button type="button" class="ev-btn" id="nw-prev" aria-label="Previous story">←</button><span id="nw-count" class="sr" aria-live="polite"></span><button type="button" class="ev-btn" id="nw-next" aria-label="Next story">→</button></div>
 </div></section>'''
 # Emergency numbers: national lines plus the municipality's own electricity fault line.
-EMERGENCY = [  # class, icon, name, what it is for, the short version phones show, tag, number shown, number dialled
-  ("k-fire","flame","Fire, rescue or any emergency","Fires, accidents, rescues and anything life-threatening. Call it from any cellphone.","","","112","112"),
-  ("k-police","shield","Police (SAPS)","Crimes in progress, break-ins, violence and suspicious activity.","Crime, break-ins and violence","24 hours","10111","10111"),
-  ("k-amb","ambulance","Ambulance","Medical emergencies, injuries and anyone who needs urgent care.","Injuries and medical emergencies","24 hours","10177","10177"),
-  ("k-elec","bolt","Electricity faults","Power outages, fallen lines and sparking cables, in the areas the municipality supplies.","Outages, fallen or sparking lines","Municipal line","053 948 1630","0539481630")]
+EMERGENCY = [(e["style"], e["icon"], e["name"], e["what"], e["short"], e["tag"], e["shown"], e["dialled"]) for e in _content("emergency")]
 EM_FACTS = ["Free","No airtime needed","24 hours"]  # true of 112 from any South African cellphone
 EM_STEPS = [("pin","Where you are","Town, street or farm, and a landmark nearby."),
             ("chat","What happened","And whether anyone is still in danger."),
@@ -645,14 +630,7 @@ load(saved);
 }</script>"""
 # Popular services: the eight things people come to the site for most, as big tap targets. Each has an icon and a
 # short line saying what it is for (from the services list); phones show the title only, to stay compact.
-POPULAR = [("report.html","bolt","Report an outage or fault","Power, streetlights, potholes and leaks"),
-           ("services.html#svc-collection","bin","Refuse collection days","Which day refuse is collected in your area"),
-           ("services.html#svc-account","card","Pay or query my account","A bill that looks wrong or a missing payment"),
-           ("services.html#svc-indigent","heart","Apply for indigent support","Free basic services for low-income households"),
-           ("services.html#svc-objection","home","Object to a property valuation","While the valuation roll is open for inspection"),
-           ("services.html#svc-clearance","check","Rates clearance certificate","Needed to transfer a property"),
-           ("services.html#svc-plans","doc","Building plan approval","Needed before you build or extend"),
-           ("services.html#svc-ward","pin","Find my ward councillor","Tswaing has 15 wards, each with a councillor")]
+POPULAR = [(p["link"], p["icon"], p["title"], p["text"]) for p in HOME["popular"]]
 POPULAR_HOME = '''<section class="block tight popular-row textured" aria-labelledby="pop-h"><div class="wrap">
   <div class="hd"><h2 id="pop-h">Popular services</h2><a href="services.html">View all services →</a></div>
   <ul class="pop">''' + "".join(f'<li><a href="{h}">{svg(i,"pop-i")}<span class="pop-t"><b>{t}</b><small>{d}</small></span>{svg("chev","chev")}</a></li>'
@@ -744,11 +722,7 @@ DOC_TIPS = {"Tenders": 'Bids that are open now, and how to bid, are on the <a hr
             "Vacancies": 'For open posts and how to apply, see the <a href="vacancies.html">Vacancies page</a>.'}
 _doc_by_title = {d["t"]: d for d in DOC_LIST}
 # (title in docs.js, shorter card title, icon, what it is for)
-DOC_KEY = [("Tariffs for the 2026/27 financial year", "Tariffs 2026/27", "tag", "What you pay for electricity, water, refuse and rates from 1 July 2026."),
-           ("Final Annual Budget 2026/27", None, "coins", "How the municipality plans to raise and spend its money this year."),
-           ("General Valuation Roll 2025–2030", None, "home", "Look up the municipal value of your property."),
-           ("Valuation objection form: residential", "Objection form: residential property", "form", "Disagree with your property value? Fill in this form."),
-           ("Indigent support application form 2024/25", "Indigent support application form", "heart", "Apply for free basic services if your household income is low.")]
+DOC_KEY = [(k["document"], k["short_title"] or None, k["icon"], k["what"]) for k in HOME["most_asked"]]
 def _dmeta(d, cat=True):
     parts = ([d["c"]] if cat else []) + ([str(d["y"])] if cat else []) + ([DOC_TYPE[d["ext"]]] if d["ext"] != "pdf" else []) + ([] if cat else [str(d["y"])])
     return "".join(f"<span>{_h(p)}</span>" for p in parts) + ('<span class="dc-open">Open for bids</span>' if d["tender"] else "")
@@ -839,11 +813,7 @@ docs = head("Documents &amp; notices", "Documents &amp; notices", "The documents
 page("documents.html","Documents &amp; notices | Tswaing Local Municipality","documents.html",docs,"")
 
 # ---------- COUNCIL ----------
-people = [("NM","Cllr Norah Mahlangu","Mayor","Leads the executive and tables the IDP and budget."),
-          ("SL","Cllr Sam Letlakane","Speaker","Chairs Council meetings and oversees ward committees."),
-          ("ZM","Cllr Zein Molehabangwe","Chief Whip","Keeps Council business running between parties."),
-          ("PM","Cllr Papi Molatudi","Chairperson, MPAC","Leads oversight of how public money was spent."),
-          ("BP","Mr Borman Phutiyagae","Acting Municipal Manager","Heads the administration and is the accounting officer.")]
+people = [(p["initials"], p["name"], p["role"], p["description"]) for p in COUNCIL["leadership"]]
 depts = [
  ("Office of the Municipal Manager","Planning, performance and economic development",
   [("Integrated Development Planning","Mr Edward Maano, Manager"),("Local Economic Development","Mr Staff Mopalami, Manager"),("Performance management","Ms Agreenet Monnapula, M&amp;E Officer"),("Internal audit and risk","")]),
@@ -858,16 +828,10 @@ depts = [
    ("Electricity &amp; mechanical","053 948 1630. Electricity supply, street and community lighting, new connections, fleet and workshop."),
    ("Water &amp; sanitation","Works with Ngaka Modiri Molema District, which provides water and sanitation: connections, emergency water tankers, VIP toilets and treatment works."),
    ("Project Management Unit","Mr Kutlwano Dikgwatlhe, Manager. Plans and manages grant-funded capital projects.")])]
-YEAR = [("Jul","New financial year starts","The budget and the Service Delivery and Budget Implementation Plan (SDBIP) take effect.",None),
-        ("Aug","Process plan tabled","The Mayor tables the timetable for preparing next year's IDP and budget.",None),
-        ("Jan","Mid-year check","The mid-year budget and performance assessment, and the annual report, are tabled.",("Mid-year assessment 2025/26",DOC+"2026/MIDTERM_PERFOMANCE_ASSESSMENT_REPORT_2025_2026_SIGNED.pdf")),
-        ("Mar","Drafts tabled and oversight","The draft IDP and budget are tabled. MPAC reports on the annual report.",("MPAC Oversight Report 2024/25",DOC+"2026/MPAC_Oversight_Report_2024-2025.pdf")),
-        ("Apr","Your say","Public participation meetings on the draft IDP and budget are held across the wards.",("IDP Executive Summary",DOC+"2026/Tswaing_IDP_Executive_Summary.pdf")),
-        ("May","Final budget adopted","Council adopts the final IDP, budget and tariffs for the new year.",("Final Budget 2026/27",DOC+"2026/2026-27_Budget.pdf")),
-        ("Jun","Plan for delivery","The Mayor approves the SDBIP, which sets quarterly delivery targets.",None)]
+YEAR = [(y["month"], y["title"], y["text"], (y["link_label"], y["link"]) if y["link_label"] else None) for y in COUNCIL["year"]]
 leader = '<div class="council small lift">' + "".join(f'<div class="person">{portrait(n)}<b>{n}</b><span>{r}</span><p>{d}</p></div>' for i,n,r,d in people) + '</div><p class="fine">Names are from the current website. They need confirming after the 2026 local government election.</p>'
 deps = '<div class="deps">' + "".join(f'<details class="dep"{" open" if k==4 else ""}><summary><b>{n}</b><span>{s}</span></summary><ul>' + "".join(f'<li><b>{u}</b>{f"<span>{w}</span>" if w else ""}</li>' for u,w in units) + '</ul></details>' for k,(n,s,units) in enumerate(depts)) + '</div>'
-wards = '<p class="fine" style="margin-top:0">Each ward elects a councillor, who chairs a ward committee of up to ten residents. Councillor details will be added once the 2026 election results are confirmed.</p><div class="wards">' + "".join(f'<div class="ward"><b>Ward {n}</b><span>Councillor to be confirmed</span></div>' for n in range(1,16)) + '</div>'
+wards = '<p class="fine" style="margin-top:0">Each ward elects a councillor, who chairs a ward committee of up to ten residents. Councillor details will be added once the 2026 election results are confirmed.</p><div class="wards">' + "".join(f'<div class="ward"><b>Ward {w["number"]}</b><span>{w["councillor"] or "Councillor to be confirmed"}</span></div>' for w in COUNCIL["wards"]) + '</div>'
 year = '<p class="fine" style="margin-top:0">Every municipality follows the same yearly cycle. The financial year runs from July to June.</p><ol class="year">' + "".join(f'<li><span class="mo">{m}</span><b>{t}</b><p>{d}</p>{f"<a href=\"{l[1]}\">{l[0]} ↗</a>" if l else ""}</li>' for m,t,d,l in YEAR) + '</ol>'
 council = head("Council","Council &amp; administration","Who leads Tswaing, the 15 wards, and when you can have your say. For the administration, see <a href=\"directorates.html\">Directorates</a>.") + f'''
 <section class="block tight textured"><div class="wrap">
@@ -879,42 +843,8 @@ page("council.html","Council | Tswaing Local Municipality","council.html",counci
 # Everyone gets their own box. One directorate is shown at a time, picked from the menu.
 T = None   # name to be confirmed
 TEL = lambda n: f'<a href="tel:{n.replace(" ","")}">{n}</a>'
-DIRECTORATES = [
- ("mm","Office of the Municipal Manager","Leads the administration. Planning, performance and economic development.",
-  [("Mr Borman Phutiyagae","Acting Municipal Manager","Head of the administration and accounting officer",None),
-   ("Mr Edward Maano","Manager","Integrated Development Planning",None),
-   ("Mr Staff Mopalami","Manager","Local Economic Development",None),
-   ("Ms Agreenet Monnapula","M&amp;E Officer","Performance management",None),
-   (T,"Manager","Internal audit and risk",None)]),
- ("corporate","Corporate Services","Administration, people and support to Council.",
-  [(T,"Director","Corporate Services",None),
-   ("Ms Ouma Tlhale","Manager","Corporate administration",None),
-   ("Mr Lebogang Letlakane","Manager","Human resources",None),
-   (T,"Manager","Council secretariat and records",None)]),
- ("community","Community Services","Refuse, parks, cemeteries, libraries and traffic.",
-  [(T,"Director","Community Services",None),
-   (T,"Manager","Waste removal and landfill sites",None),
-   (T,"Manager","Parks, cemeteries and halls",None),
-   (T,"Manager","Libraries",None),
-   (T,"Chief Traffic Officer","Traffic services",None)]),
- ("finance","Finance","Money in, money out, and accountability.",
-  [(T,"Chief Financial Officer","Finance",None),
-   (T,"Manager","Billing, accounts and the indigent register",None),
-   (T,"Manager","Property rates and valuation",None),
-   (T,"Manager","Budget and reporting",None),
-   (T,"Manager","Supply chain management",None)]),
- ("technical","Technical Services","Roads, electricity, building control and infrastructure projects.",
-  [("Mr Kutlwano Dikgwatlhe","Acting Director","Technical Services",None),
-   ("Mr Thabang Mathabatha","Manager","Roads &amp; stormwater","053 948 0074"),
-   (T,"Manager","Electricity &amp; mechanical","053 948 1630"),
-   ("Mr Kutlwano Dikgwatlhe","Manager","Project Management Unit",None),
-   (T,"Coordinator","Water &amp; sanitation, with Ngaka Modiri Molema District",None)]),
- ("council-offices","Offices of Council","Staff who support the Mayor, the Speaker and oversight. For the councillors themselves, see <a href=\"council.html\">Council</a>.",
-  [("Mr Thabang Lehana","Manager","Office of the Mayor",None),
-   ("Ms Lerato Mosella","Secretary","Office of the Mayor",None),
-   ("Mr Tumelo Skosana","Acting Manager","Office of the Speaker",None),
-   ("Ms Dikeledi Molete","Secretary","Office of the Speaker",None),
-   ("Mr Mokao Letsoalo","Manager","MPAC",None)])]
+DIRECTORATES = [(d["key"], d["name"], d["description"], [(p["name"] or None, p["role"], p["unit"], p["phone"] or None) for p in d["people"]])
+                for d in _content("directorates")]
 def pcard(who, role, unit, tel, lead=False):
     return (f'<div class="pcard{" lead" if lead else ""}">{portrait(who)}'
             f'{"<span class=\"lead-tag\">Head</span>" if lead else ""}<b>{who or "To be confirmed"}</b><span class="role">{role}</span><span class="unit">{unit}</span>'
@@ -1002,18 +932,13 @@ LEAD_STORY = f'''<div class="wrap"><article class="pstory" id="public-meeting" a
     <p>{MEETING_TEXT}</p></div>
 </article></div>'''
 _card_sizes = "(max-width:760px) calc(100vw - 40px), (max-width:1020px) calc(50vw - 30px), 380px"
+NEWS_CARDS = "".join(f'''  <article class="story">{photo_img(s["page_photo"],_card_sizes)}<div class="body"><span class="pill{" "+s["colour"] if s["colour"] else ""}">{s["category"]}</span> <time class="when">{s["year"]}</time>
+    <h3><a href="{s["link"]}">{s["headline"]}</a></h3>
+    <p>{s["page_summary"]}</p></div></article>
+''' for s in NEWS if not s.get("lead"))
 news = head("News","News from Tswaing","Council decisions, projects and community updates.") + f'''
 <section class="block tight textured">{LEAD_STORY}<div class="wrap news row3 lift">
-  <article class="story">{photo_img("chamber",_card_sizes)}<div class="body"><span class="pill o">Council</span> <time class="when">2026</time>
-    <h3><a href="{DOC}Notice of Inaugural Council Meeting copy.pdf">Newly elected Council holds its inaugural meeting</a></h3>
-    <p>The first meeting of the newly elected Council has been called. Read the official notice.</p></div></article>
-  <article class="story">{photo_img("offices",_card_sizes)}<div class="body"><span class="pill g">Budget</span> <time class="when">2026</time>
-    <h3><a href="{DOC}2026/2026-27_Budget.pdf">2026/27 Budget and tariffs published</a></h3>
-    <p>The final annual budget and the tariffs for the new financial year are available.</p></div></article>
-  <article class="story">{photo_img("school",_card_sizes)}<div class="body"><span class="pill">Property</span> <time class="when">2026</time>
-    <h3><a href="{DOC}2026/Public Notice - Supplementary Valuation Roll.pdf">Supplementary Valuation Roll open for inspection</a></h3>
-    <p>Property owners can inspect the supplementary roll and lodge objections.</p></div></article>
-</div>
+{NEWS_CARDS}</div>
 <div class="wrap"><nav class="pager" aria-label="News pages"><button disabled><span aria-hidden="true">‹</span> Previous</button><button>Next <span aria-hidden="true">›</span></button></nav></div>
 </section>'''
 page("news.html","News | Tswaing Local Municipality","news.html",news)
@@ -1040,9 +965,8 @@ page("about.html","About | Tswaing Local Municipality","about.html",about)
 # page, so it still shows every service if its script does not run.
 from html import escape as _h
 SVC_TOPICS = [(u.split("#")[1], name, desc, icon) for u, name, desc, _a, _s, icon in DROPDOWNS["services.html"][1] if "#" in u]
-_SVC_SRC = (ROOT/"services.js").read_text(encoding="utf-8")
-SVC_LIST = re.findall(r'\{id:"([^"]+)",\s*g:"([^"]+)",\s*t:"([^"]+)",\s*s:"([^"]+)"', _SVC_SRC)
-assert len(SVC_LIST) == _SVC_SRC.count('{id:"') and {x[1] for x in SVC_LIST} == {x[0] for x in SVC_TOPICS}, "services.js and the Services menu disagree"
+SVC_LIST = [(e["id"], e["group"], e["title"], e["summary"]) for e in SERVICES["services"]]
+assert {x[1] for x in SVC_LIST} == {x[0] for x in SVC_TOPICS}, "services.js and the Services menu disagree"
 def svc_row(i, t, s):
     return f'<li><a class="sv-row" href="#svc-{i}"><span class="sv-rt"><b>{_h(t)}</b><small>{_h(s)}</small></span>{svg("chev", "sv-go")}</a></li>'
 def svc_topic(n, g, name, desc, icon):
@@ -1151,16 +1075,7 @@ search();route(true);
 page("services.html","Services | Tswaing Local Municipality","services.html",services,svc_js)
 
 # ---------- FAQ (used by Contact and Search) ----------
-FAQ = [
- ("Who do I call about water or sewer problems?","Water and sanitation are provided by Ngaka Modiri Molema District Municipality. Report the problem to us and we pass it on to the district, or contact the district directly.","services.html#svc-water"),
- ("My electricity is off. Is it planned?","Check Today in Tswaing on the home page and the power interruption notices. If nothing is planned, report it on 053 948 1630 or online. If Eskom supplies your area directly, call Eskom on 08600 37566.","services.html#svc-electricity"),
- ("How do I apply for indigent support?","Complete the indigent application form, attach your ID, proof of income (or an affidavit) and your municipal account, and hand it in at any municipal office. Apply again every financial year.","services.html#svc-indigent"),
- ("How do I object to my property's value?","While the valuation roll is open for inspection, complete the objection form for your property type and hand it in before the closing date in the public notice.","services.html#svc-objection"),
- ("How do I become a municipal supplier?","Register on the national Central Supplier Database (csd.gov.za), then quote your CSD number on every bid or quotation.","services.html#svc-supplier"),
- ("When are the municipal offices open?","Monday to Friday, 07:30 to 16:30. The head office is on the corner of General Delarey and Government Street, Delareyville.","contact.html#visit"),
- ("How do I find my ward councillor?","See the Wards tab on the Council page. Councillor details are being updated after the 2026 election.","council.html#wards"),
- ("When can I comment on the budget?","The draft IDP and budget are tabled in March, and public participation meetings follow in April. See The year in Council.","council.html#year"),
-]
+FAQ = [(f["question"], f["answer"], f["link"]) for f in _content("faq")]
 faq_html = '<div class="faq">' + "".join(f'<details><summary>{q}</summary><p>{a}</p><a href="{l}">More →</a></details>' for q,a,l in FAQ) + '</div>'
 
 # ---------- CONTACT ----------

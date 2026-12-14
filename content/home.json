@@ -1,0 +1,131 @@
+{
+  "slides": [
+    {
+      "photo": "sunset",
+      "caption": "Wildebeest at sunset",
+      "position": "50% 62%"
+    },
+    {
+      "photo": "sunflowers",
+      "caption": "Sunflower fields: farming feeds the local economy",
+      "position": "50% 50%"
+    },
+    {
+      "photo": "crater-bush",
+      "caption": "Tswaing Crater, Gauteng, which shares our name",
+      "position": "50% 55%"
+    }
+  ],
+  "popular": [
+    {
+      "link": "report.html",
+      "icon": "bolt",
+      "title": "Report an outage or fault",
+      "text": "Power, streetlights, potholes and leaks"
+    },
+    {
+      "link": "services.html#svc-collection",
+      "icon": "bin",
+      "title": "Refuse collection days",
+      "text": "Which day refuse is collected in your area"
+    },
+    {
+      "link": "services.html#svc-account",
+      "icon": "card",
+      "title": "Pay or query my account",
+      "text": "A bill that looks wrong or a missing payment"
+    },
+    {
+      "link": "services.html#svc-indigent",
+      "icon": "heart",
+      "title": "Apply for indigent support",
+      "text": "Free basic services for low-income households"
+    },
+    {
+      "link": "services.html#svc-objection",
+      "icon": "home",
+      "title": "Object to a property valuation",
+      "text": "While the valuation roll is open for inspection"
+    },
+    {
+      "link": "services.html#svc-clearance",
+      "icon": "check",
+      "title": "Rates clearance certificate",
+      "text": "Needed to transfer a property"
+    },
+    {
+      "link": "services.html#svc-plans",
+      "icon": "doc",
+      "title": "Building plan approval",
+      "text": "Needed before you build or extend"
+    },
+    {
+      "link": "services.html#svc-ward",
+      "icon": "pin",
+      "title": "Find my ward councillor",
+      "text": "Tswaing has 15 wards, each with a councillor"
+    }
+  ],
+  "most_asked": [
+    {
+      "document": "Tariffs for the 2026/27 financial year",
+      "short_title": "Tariffs 2026/27",
+      "icon": "tag",
+      "what": "What you pay for electricity, water, refuse and rates from 1 July 2026."
+    },
+    {
+      "document": "Final Annual Budget 2026/27",
+      "short_title": "",
+      "icon": "coins",
+      "what": "How the municipality plans to raise and spend its money this year."
+    },
+    {
+      "document": "General Valuation Roll 2025–2030",
+      "short_title": "",
+      "icon": "home",
+      "what": "Look up the municipal value of your property."
+    },
+    {
+      "document": "Valuation objection form: residential",
+      "short_title": "Objection form: residential property",
+      "icon": "form",
+      "what": "Disagree with your property value? Fill in this form."
+    },
+    {
+      "document": "Indigent support application form 2024/25",
+      "short_title": "Indigent support application form",
+      "icon": "heart",
+      "what": "Apply for free basic services if your household income is low."
+    }
+  ],
+  "notice_steps": [
+    {
+      "document": "Public notice: Supplementary Valuation Roll open for inspection",
+      "icon": "home",
+      "heading": "Supplementary Valuation Roll open for inspection",
+      "what": "Check your property's new value. If you disagree with it, lodge an objection before the closing date in the notice.",
+      "button": {
+        "label": "How to object",
+        "link": "services.html#svc-objection"
+      },
+      "second": {
+        "label": "Read the notice",
+        "link": "PDF"
+      }
+    },
+    {
+      "document": "Power interruption notice",
+      "icon": "bolt",
+      "heading": "Power interruption planned",
+      "what": "Electricity will be off in some areas for planned work. The notice lists the areas, the date and the times.",
+      "button": {
+        "label": "See the affected areas",
+        "link": "PDF"
+      },
+      "second": {
+        "label": "Not listed? Report it",
+        "link": "report.html"
+      }
+    }
+  ]
+}
