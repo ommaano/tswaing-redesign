@@ -1,0 +1,251 @@
+# Pages CMS setup: which content staff can edit, and the form for each.
+# Pages CMS saves every change as a commit to this repository; the publish workflow then rebuilds the site.
+# Only content/ is editable here. Page layout, styles and services stay in src/build.py and services.js.
+
+settings:
+  content:
+    merge: true          # keep any field this file doesn't list, instead of deleting it on save
+  commit:
+    identity: user       # record which editor made each change
+
+content:
+  - name: site-content
+    label: Site content
+    type: group
+    items:
+
+      - name: documents
+        label: Documents and notices
+        type: file
+        path: content/documents.json
+        list: true
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+            description: The name residents will see, in plain words. Don't use double quotes.
+            pattern:
+              regex: '^[^"\\]+$'
+              message: Don't use double quotes or backslashes.
+          - name: topic
+            label: Topic
+            type: select
+            required: true
+            options:
+              values: [Council & notices, Budget & finance, IDP & performance, Property rates & valuation, Indigent support, Tenders, Vacancies]
+          - name: year
+            label: Year
+            type: number
+            required: true
+          - name: file
+            label: File on tswaing.gov.za
+            type: string
+            required: true
+            description: The file's path on tswaing.gov.za, starting with /images/, for example /images/documents/2026/Budget.pdf
+            pattern:
+              regex: '^/[^"\\]+\.(pdf|xlsx|docx)$'
+              message: Start with / and end with .pdf, .xlsx or .docx. No double quotes.
+          - name: featured
+            label: Show under Latest notices on the home page
+            type: boolean
+            default: false
+          - name: tender
+            label: Open tender
+            type: boolean
+            default: false
+
+      - name: events
+        label: Events
+        type: file
+        path: content/events.json
+        list: true
+        fields:
+          - name: id
+            label: Short name for the link
+            type: string
+            required: true
+            description: Lower-case letters, numbers and dashes, unique, for example council-jan
+            pattern:
+              regex: '^[a-z0-9-]+$'
+              message: Use lower-case letters, numbers and dashes only.
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: description
+            label: What happens
+            type: text
+            required: true
+          - name: date
+            label: Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: start
+            label: Starts
+            type: string
+            required: true
+            description: 24-hour time, for example 09:00
+            pattern:
+              regex: '^\d{2}:\d{2}$'
+              message: Use the form 09:00
+          - name: end
+            label: Ends
+            type: string
+            required: true
+            description: 24-hour time, for example 13:00
+            pattern:
+              regex: '^\d{2}:\d{2}$'
+              message: Use the form 13:00
+          - name: place
+            label: Place
+            type: string
+            required: true
+          - name: tag
+            label: Tag
+            type: string
+            required: true
+            description: A short note on the card, for example Free or Bring your ID
+
+      - name: vacancies
+        label: Vacancies
+        type: file
+        path: content/vacancies.json
+        list: true
+        fields:
+          - name: title
+            label: Post
+            type: string
+            required: true
+          - name: directorate
+            label: Directorate and section
+            type: string
+            required: true
+          - name: town
+            label: Town
+            type: string
+            required: true
+          - name: type
+            label: Type of post
+            type: string
+            required: true
+            description: For example Permanent, 12-month contract or 24-month internship
+          - name: closes
+            label: Closing date
+            type: string
+            required: true
+            description: Written out, for example 23 January 2027
+          - name: reference
+            label: Reference number
+            type: string
+            required: true
+          - name: requirements
+            label: Requirements
+            type: string
+            list: true
+          - name: example
+            label: Example only (shows an Example tag)
+            type: boolean
+            default: false
+
+      - name: supply-chain
+        label: Supply chain
+        type: file
+        path: content/tenders.json
+        fields:
+          - name: open
+            label: Open tenders
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields:
+              - name: title
+                label: What is being bought
+                type: string
+                required: true
+              - name: file
+                label: Bid document on tswaing.gov.za
+                type: string
+                required: true
+                description: The path after /images/documents/, for example Notices/INVITATION_TO_BID_2.pdf
+          - name: results
+            label: Tender results
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{bid}'
+            fields:
+              - name: bid
+                label: Bid number and name
+                type: string
+                required: true
+              - name: awarded_to
+                label: Awarded to
+                type: string
+                required: true
+              - name: amount
+                label: Amount
+                type: string
+                required: true
+                description: For example R 412 300.00
+              - name: bbbee
+                label: B-BBEE level
+                type: string
+              - name: example
+                label: Example only
+                type: boolean
+                default: false
+          - name: quotations
+            label: Open quotations
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{request}'
+            fields:
+              - name: request
+                label: Request
+                type: string
+                required: true
+              - name: closes
+                label: Closes
+                type: string
+                required: true
+                description: Written out, for example 18 December 2026
+              - name: document
+                label: Document
+                type: string
+                required: true
+              - name: example
+                label: Example only
+                type: boolean
+                default: false
+          - name: quotation_results
+            label: Quotation results
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{request}'
+            fields:
+              - name: request
+                label: Request
+                type: string
+                required: true
+              - name: awarded_to
+                label: Awarded to
+                type: string
+                required: true
+              - name: amount
+                label: Amount
+                type: string
+                required: true
+              - name: example
+                label: Example only
+                type: boolean
+                default: false
