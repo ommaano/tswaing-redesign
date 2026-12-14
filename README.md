@@ -27,8 +27,9 @@ Plain HTML, CSS and a little JavaScript, with no framework or build tools, so it
 - `src/build.py` holds the shared header and footer and every page's content. Edit it, then run `python3 src/build.py` to regenerate the `.html` files.
 - Pages link `styles.css`, `docs.js` and `services.js` with a fingerprint of the file (`styles.css?v=…`), so visitors get a changed file at once instead of a copy their browser saved. After editing any of those three files, run `python3 src/build.py` again so the links change too.
 - `styles.css` holds all styling; the colours come from the municipal crest.
-- `docs.js` lists the documents. Each links to the file on the live site. The build reads it to write the Documents page list, so run `python3 src/build.py` after changing it; the search page reads it directly. The six "most asked for" cards and the everyday words for each topic are `DOC_KEY` and `DOC_TOPICS` in `src/build.py`.
-- The home page's latest notices are the documents marked `featured:true` in `docs.js`. To show one at the top with its next step, add it to `NOTICE_ACT` in `src/build.py`, and take it out again when its closing date has passed.
+- `content/` holds what staff will update, as JSON files a content management system can edit: `documents.json` (every document, with its topic, year and file), `events.json`, `vacancies.json` and `tenders.json` (open tenders, tender results, quotations and quotation results). Edit a file there, then run `python3 src/build.py`. Items marked `"example": true` show an Example tag.
+- `docs.js` is written by the build from `content/documents.json`, because the Documents and Search pages read it in the browser. Don't edit it by hand: the next build overwrites it. Each document links to the file on the live site. The six "most asked for" cards and the everyday words for each topic are `DOC_KEY` and `DOC_TOPICS` in `src/build.py`.
+- The home page's latest notices are the documents marked `"featured": true` in `content/documents.json`. To show one at the top with its next step, add it to `NOTICE_ACT` in `src/build.py`, and take it out again when its closing date has passed.
 - `services.js` holds every service's summary, requirements, steps and contact point. Its `k` field lists the everyday words residents use for each service; the Services search and the site search match them.
 - `assets/` holds the crest and photos, taken from the current site.
 
@@ -44,7 +45,7 @@ python3 -m http.server 8000
 
 ## Publishing on GitHub Pages
 
-`.github/workflows/pages.yml` publishes the site to https://ommaano.github.io/tswaing-redesign/ after every push to `main`. It copies only the 13 pages, `styles.css`, `docs.js`, `services.js` and `assets/`; `src/` and the preview screenshots are not published. Every page carries `noindex`, so search engines leave the concept out of their results.
+`.github/workflows/pages.yml` publishes the site to https://ommaano.github.io/tswaing-redesign/ after every push to `main`. It runs `python3 src/build.py` first, so a change to `content/` goes live without anyone running the build by hand. It copies only the 13 pages, `styles.css`, `docs.js`, `services.js` and `assets/`; `src/` and the preview screenshots are not published. Every page carries `noindex`, so search engines leave the concept out of their results.
 
 To switch it on once: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. On GitHub's free plan the repository must be public for Pages to work; with GitHub Pro it can stay private.
 
