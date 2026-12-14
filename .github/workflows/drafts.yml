@@ -1,0 +1,77 @@
+# Review step for content edits.
+# Staff save their edits in Pages CMS on the drafts branch. Nothing on drafts is published.
+# When drafts changes, this workflow opens one pull request from drafts to main (or leaves the open one),
+# so the edits wait for approval. Merging that pull request publishes them, because pages.yml publishes main.
+# When main changes, this workflow merges main into drafts, so editors always start from the live content.
+name: Drafts review
+
+on:
+  push:
+    branches: [main, drafts]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: drafts-review
+  cancel-in-progress: false
+
+jobs:
+  update-drafts:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Bring drafts up to date with main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git ls-remote --exit-code --heads origin drafts >/dev/null; then
+            git push origin HEAD:refs/heads/drafts
+            echo "Created the drafts branch from main."
+            exit 0
+          fi
+          git fetch origin drafts
+          git checkout -B drafts origin/drafts
+          if ! git merge --no-edit origin/main; then
+            echo "::error::drafts and main changed the same lines. Resolve the conflict in the open drafts pull request."
+            exit 1
+          fi
+          git push origin drafts
+
+  open-review:
+    if: github.ref == 'refs/heads/drafts'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Open the review pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...drafts" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "drafts has nothing that main doesn't have."
+            exit 0
+          fi
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head drafts --base main --state open --json number --jq '.[].number')
+          if [ -n "$open" ]; then
+            echo "Review pull request #$open is already open; it now includes this edit."
+            exit 0
+          fi
+          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head drafts \
+              --title "Content changes waiting for approval" \
+              --body "Edits saved in Pages CMS on the drafts branch. Check the changed files, then merge this pull request (Create a merge commit) to publish them."; then
+            echo "::error::GitHub refused to open the pull request. In the repository's Settings, Actions, General, turn on 'Allow GitHub Actions to create and approve pull requests', then re-run this job."
+            exit 1
+          fi
+
+      - name: Check the pages still build
+        run: python3 src/build.py
