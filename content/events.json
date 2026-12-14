@@ -1,0 +1,62 @@
+[
+  {
+    "id": "clean-up",
+    "title": "Day of Reconciliation clean&#8209;up",
+    "description": "Join your neighbours to clean up the taxi rank and main street. Gloves and bags are provided.",
+    "date": "2026-12-16",
+    "start": "08:00",
+    "end": "12:00",
+    "place": "Ottosdal taxi rank",
+    "tag": "Free"
+  },
+  {
+    "id": "reading-club",
+    "title": "Holiday reading club",
+    "description": "Stories, crafts and a reading challenge for children aged 6 to 12 during the school holidays.",
+    "date": "2026-12-17",
+    "start": "10:00",
+    "end": "12:00",
+    "place": "Delareyville Public Library",
+    "tag": "Free"
+  },
+  {
+    "id": "road-safety",
+    "title": "Festive season road safety stop",
+    "description": "Traffic officers check tyres, lights and licences before the holiday trips home. Free eye tests for drivers.",
+    "date": "2026-12-19",
+    "start": "09:00",
+    "end": "13:00",
+    "place": "N14 entrance, Delareyville",
+    "tag": "Free"
+  },
+  {
+    "id": "indigent",
+    "title": "Indigent register drive",
+    "description": "Apply for free basic services on the spot. Bring your ID, proof of income and your municipal account.",
+    "date": "2027-01-14",
+    "start": "09:00",
+    "end": "15:00",
+    "place": "Sanieshof Community Hall",
+    "tag": "Bring your ID"
+  },
+  {
+    "id": "smme",
+    "title": "Supplier day: register on the CSD",
+    "description": "Supply Chain and LED help small businesses register on the Central Supplier Database and read a bid.",
+    "date": "2027-01-20",
+    "start": "10:00",
+    "end": "14:00",
+    "place": "Ottosdal Community Hall",
+    "tag": "Free"
+  },
+  {
+    "id": "council",
+    "title": "Ordinary Council meeting",
+    "description": "Council considers the mid-year budget and performance assessment. Members of the public may watch from the gallery.",
+    "date": "2027-01-28",
+    "start": "10:00",
+    "end": "13:00",
+    "place": "Council Chamber, Delareyville",
+    "tag": "Open to the public"
+  }
+]

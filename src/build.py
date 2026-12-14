@@ -4,6 +4,26 @@ from pathlib import Path
 from urllib.parse import quote as _q, unquote as _unq
 from html import escape as _h
 ROOT = Path(__file__).resolve().parent.parent
+
+# ---------- CONTENT ----------
+# What staff update (documents, events, vacancies, supply chain) lives in content/*.json, so a CMS can edit it
+# without touching this script. The build reads those files; nothing here needs changing to add or remove an item.
+def _content(name): return json.loads((ROOT/"content"/f"{name}.json").read_text(encoding="utf-8"))
+DOCS = _content("documents")
+TENDERS = _content("tenders")
+# The Documents and Search pages read docs.js in the browser, so the build writes it from content/documents.json.
+# Edit the JSON file, not docs.js: docs.js is rewritten every time the build runs.
+_DOCS_HEAD = ('// Document library: every file currently linked from the old homepage "Latest Notices" list,\n'
+  '// given a clean title, a category, a year and a file type. Links point at the live files on tswaing.gov.za.\n'
+  '// In the real build this list would come from the CMS, and every item would get an exact publish date.\n'
+  'const BASE = "https://tswaing.gov.za";\nconst DOCS = [\n')
+_DOCS_TAIL = '];\nDOCS.forEach(d => { d.ext = d.f.split(".").pop().toLowerCase(); d.url = BASE + encodeURI(decodeURI(d.f)); });\n'
+def _doc_js(d):
+    for k in ("title", "topic", "file"):
+        assert '"' not in d[k] and "\\" not in d[k], f"content/documents.json: {k} may not contain a quote or backslash: {d[k]}"
+    return (f'  {{t:"{d["title"]}", c:"{d["topic"]}", y:{int(d["year"])}, f:"{d["file"]}"'
+            + (", featured:true" if d.get("featured") else "") + (", tender:true" if d.get("tender") else "") + "},\n")
+(ROOT/"docs.js").write_text(_DOCS_HEAD + "".join(_doc_js(d) for d in DOCS) + _DOCS_TAIL, encoding="utf-8")
 # Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
 # changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
 ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js")}
@@ -14,10 +34,9 @@ def versioned(html):
 
 NAV = [("index.html","Home"),("services.html","Services"),("report.html","Report"),("documents.html","Documents"),("supply-chain.html","Supply Chain"),("council.html","Council"),("directorates.html","Directorates"),("vacancies.html","Vacancies"),
        ("news.html","News"),("contact.html","Contact")]
-# The Documents menu item drops down to every document category (read from docs.js so it never goes stale).
-_DOCS_JS = (Path(__file__).resolve().parent.parent / "docs.js").read_text()
+# The Documents menu item drops down to every document category (read from the documents so it never goes stale).
 _counts = {}
-for _c in re.findall(r'c:"([^"]+)"', _DOCS_JS): _counts[_c] = _counts.get(_c, 0) + 1
+for _d in DOCS: _counts[_d["topic"]] = _counts.get(_d["topic"], 0) + 1
 DOC_CATS = sorted(_counts)
 _enc = lambda c: c.replace("&","%26").replace(" ","%20")
 DROPDOWNS = {
@@ -394,13 +413,8 @@ wide.addEventListener("change",sync); sync();
 
 # Upcoming events: a row of cards you page through (home), and the full list (events.html).
 # Example events for the concept; past ones hide themselves.
-EVENTS = [
- ("clean-up","Day of Reconciliation clean&#8209;up","Join your neighbours to clean up the taxi rank and main street. Gloves and bags are provided.","2026-12-16","08:00","12:00","Ottosdal taxi rank","Free"),
- ("reading-club","Holiday reading club","Stories, crafts and a reading challenge for children aged 6 to 12 during the school holidays.","2026-12-17","10:00","12:00","Delareyville Public Library","Free"),
- ("road-safety","Festive season road safety stop","Traffic officers check tyres, lights and licences before the holiday trips home. Free eye tests for drivers.","2026-12-19","09:00","13:00","N14 entrance, Delareyville","Free"),
- ("indigent","Indigent register drive","Apply for free basic services on the spot. Bring your ID, proof of income and your municipal account.","2027-01-14","09:00","15:00","Sanieshof Community Hall","Bring your ID"),
- ("smme","Supplier day: register on the CSD","Supply Chain and LED help small businesses register on the Central Supplier Database and read a bid.","2027-01-20","10:00","14:00","Ottosdal Community Hall","Free"),
- ("council","Ordinary Council meeting","Council considers the mid-year budget and performance assessment. Members of the public may watch from the gallery.","2027-01-28","10:00","13:00","Council Chamber, Delareyville","Open to the public")]
+EVENTS = [(e["id"], e["title"], e["description"], e["date"], e["start"], e["end"], e["place"], e["tag"])
+          for e in _content("events")]
 import datetime as _dt
 def _when(d,a,b):
     x=_dt.date.fromisoformat(d); return f'{x.strftime("%A")} {x.day} {x.strftime("%B")}, {a} to {b}'
@@ -441,7 +455,7 @@ NOTICE_ACT = {
    "Power interruption planned",
    "Electricity will be off in some areas for planned work. The notice lists the areas, the date and the times.",
    ("See the affected areas","PDF"), ("Not listed? Report it","report.html"))}
-NOTICES = [dict(t=m.group(1), c=m.group(2), y=m.group(3), f=m.group(4)) for m in re.finditer(r'\{t:"([^"]+)", c:"([^"]+)", y:(\d+), f:"([^"]+)", featured:true', _DOCS_JS)]
+NOTICES = [dict(t=d["title"], c=d["topic"], y=str(d["year"]), f=d["file"]) for d in DOCS if d.get("featured")]
 def _pdf(n): return "https://tswaing.gov.za" + _q(n["f"])
 def _new_tab(n): return f'<span class="sr"> ({n["f"].rsplit(".",1)[-1].upper()}, opens in a new tab)</span>'
 def _link(n, label, href, cls):
@@ -712,10 +726,8 @@ page("events.html","Events | Tswaing Local Municipality","events.html",events_pg
 # Most asked for first: six cards for the documents residents come for, then every document in one list that the
 # search and the topic buttons filter. The list is written into the page, so it works without JavaScript;
 # the script shows it a batch at a time ("Show more documents").
-_DOC_RX = re.compile(r'\{t:"([^"]*)",\s*c:"([^"]*)",\s*y:(\d+),\s*f:"([^"]*)"([^}]*)\}')
-DOC_LIST = [dict(t=t, c=c, y=int(y), f=f, tender="tender:true" in rest, ext=f.rsplit(".", 1)[-1].lower())
-            for t, c, y, f, rest in _DOC_RX.findall(_DOCS_JS)]
-assert len(DOC_LIST) == _DOCS_JS.count("{t:"), "docs.js entry the Documents page could not read"
+DOC_LIST = [dict(t=d["title"], c=d["topic"], y=int(d["year"]), f=d["file"], tender=bool(d.get("tender")), ext=d["file"].rsplit(".", 1)[-1].lower())
+            for d in DOCS]
 for _d in DOC_LIST: _d["url"] = "https://tswaing.gov.za" + _q(_unq(_d["f"]), safe=";,/?:@&=+$-_.!~*'()#")
 DOC_LIST.sort(key=lambda d: -d["y"])          # newest first; docs.js order is kept within a year
 DOC_TYPE = {"pdf": "PDF", "xlsx": "Excel spreadsheet", "docx": "Word document"}
@@ -918,24 +930,23 @@ direct = head('Directorates',"Directorates","Who runs each part of the administr
 page("directorates.html","Directorates | Tswaing Local Municipality","directorates.html",direct,SECTIONS_JS)
 
 # ---------- SUPPLY CHAIN ----------
-SCM_OPEN = [("Supply and delivery of meter seals and uPVC pipes",DOC+"INVITATION_TO_BID_1.pdf"),
-            ("Supply and delivery of water saddles",DOC+"Notices/INVITATION_TO_BID_2.pdf"),
-            ("Supply and delivery of water",DOC+"Notices/INVITATION_TO_BID_3.pdf")]
+SCM_OPEN = [(t["title"], DOC+t["file"]) for t in TENDERS["open"]]
 def bidlist(items):
     return '<ul class="bids">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener"><span class="ft pdf">PDF</span><span class="t"><b>{t}</b><small>{m}</small></span><span class="go">Open ↗</span></a></li>' for t,u,m in items) + '</ul>'
 def extable(head_, rows):
     return ('<div class="tbl-wrap"><table class="tbl"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head_) + '</tr></thead><tbody>'
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + '</tbody></table></div>')
 EX = '<span class="tag-ex">Example</span> '
+def _ex(r): return EX if r.get("example") else ""
 scm_open = ('<p class="lead-s">Bids above R300 000. Read the bid document for the closing date, any compulsory briefing session and the documents you must include.</p>'
             + bidlist([(t,u,"Invitation to bid · 2026") for t,u in SCM_OPEN])
             + '<p class="fine">Older adverts are in <a href="documents.html?cat=Tenders">Documents → Tenders</a>.</p>')
 scm_results = ('<p class="lead-s">Who won each tender, for how much, and their B-BBEE level, published after the award.</p>'
-            + extable(["Bid","Awarded to","Amount","B-BBEE"],[[EX+"TLM/SCM/04/2026: Road marking paint","Example Trading (Pty) Ltd","R 412 300.00","Level 1"],[EX+"TLM/SCM/02/2026: Security services","Sample Security CC","R 1 284 000.00","Level 2"]]))
+            + extable(["Bid","Awarded to","Amount","B-BBEE"],[[_ex(r)+r["bid"],r["awarded_to"],r["amount"],r["bbbee"]] for r in TENDERS["results"]]))
 scm_quotes = ('<p class="lead-s">Purchases from R30 000 to R300 000. Quotations are usually open for seven days.</p>'
-            + extable(["Request","Closes","Document"],[[EX+"Repair of borehole pump, Sanieshof","18 December 2026","RFQ (PDF)"],[EX+"Printing of IDP summary booklets","15 January 2027","RFQ (PDF)"]]))
+            + extable(["Request","Closes","Document"],[[_ex(r)+r["request"],r["closes"],r["document"]] for r in TENDERS["quotations"]]))
 scm_qresults = ('<p class="lead-s">Quotations awarded each month.</p>'
-            + extable(["Request","Awarded to","Amount"],[[EX+"Catering for ward committee training","Example Catering","R 38 450.00"],[EX+"Supply of protective clothing","Sample Supplies","R 96 120.00"]]))
+            + extable(["Request","Awarded to","Amount"],[[_ex(r)+r["request"],r["awarded_to"],r["amount"]] for r in TENDERS["quotation_results"]]))
 scm_register = '''<p class="lead-s">You must be on the national Central Supplier Database (CSD) to sell to any municipality. Registration is free.</p>
   <ol class="steps-n"><li><b>Register on the CSD</b> at <a href="https://secure.csd.gov.za" target="_blank" rel="noopener">csd.gov.za ↗</a>, with your company documents, tax number and bank details.</li>
   <li><b>Keep your tax status compliant.</b> The CSD checks it with SARS.</li>
@@ -957,15 +968,11 @@ scm = head("Supply Chain","Supply Chain","Tenders, quotations and how to become 
 page("supply-chain.html","Supply Chain | Tswaing Local Municipality","supply-chain.html",scm,SECTIONS_JS)
 
 # ---------- VACANCIES ----------
-JOBS = [("Electrician","Technical Services · Electricity","Delareyville","Permanent","23 January 2027","TLM/TS/01/2027",
-         ["N3 and a trade test certificate as an electrician","Code EB driving licence","Two years' experience on low and medium voltage networks"]),
-        ("Finance interns (2 posts)","Finance","Delareyville","24-month internship","30 January 2027","TLM/FIN/INT/2027",
-         ["Degree or diploma in accounting or finance","Unemployed South African, aged 18 to 35","No previous finance internship"]),
-        ("General workers: parks (3 posts)","Community Services","Ottosdal","12-month contract","16 January 2027","TLM/CS/03/2027",
-         ["Able to read and write","Live in Ottosdal or nearby","Physically fit for outdoor work"])]
-jobcards = "".join(f'''<article class="job"><div class="job-top"><span class="tag-ex">Example</span><span class="closes">Closes <b>{c}</b></span></div>
+JOBS = [(v["title"], v["directorate"], v["town"], v["type"], v["closes"], v["reference"], v["requirements"], v.get("example", False))
+        for v in _content("vacancies")]
+jobcards = "".join(f'''<article class="job"><div class="job-top">{'<span class="tag-ex">Example</span>' if ex else ''}<span class="closes">Closes <b>{c}</b></span></div>
   <h3>{t}</h3><p class="job-meta">{dpt}</p><p class="chips-s"><span>{typ}</span><span>{town}</span><span>Ref {ref}</span></p>
-  <details><summary>Requirements</summary><ul>''' + "".join(f"<li>{r}</li>" for r in req) + '''</ul></details></article>''' for t,dpt,town,typ,c,ref,req in JOBS)
+  <details><summary>Requirements</summary><ul>''' + "".join(f"<li>{r}</li>" for r in req) + '''</ul></details></article>''' for t,dpt,town,typ,c,ref,req,ex in JOBS)
 vac = head("Vacancies","Work for Tswaing","Jobs, internships and learnerships at the municipality. It is free to apply: we never ask for money.") + f'''
 <section class="block tight textured"><div class="wrap vac">
   <div>
