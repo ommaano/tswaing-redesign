@@ -317,7 +317,9 @@ def page(fname, title, current, body, scripts=""):
 <title>{title}</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Design concept for a new Tswaing Local Municipality website, North West Province: services, notices, tenders, vacancies, budgets and council information.">
-<link rel="icon" href="assets/crest.png">
+<link rel="icon" href="assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/favicon.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("mo")</script>
 <link rel="stylesheet" href="styles.css">
 </head>
