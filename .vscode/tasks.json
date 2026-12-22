@@ -1,0 +1,16 @@
+{
+  // Ctrl+Shift+B (Cmd+Shift+B on a Mac) rebuilds the 13 pages from src/build.py.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build the pages",
+      "type": "shell",
+      "command": "python3",
+      "windows": { "command": "python" },
+      "args": ["src/build.py"],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "silent", "revealProblems": "onProblem", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -27,7 +27,7 @@ def _svc_js(e):
     o["a"] = [e["action"]["label"], e["action"]["link"]]
     return "  " + json.dumps(o, ensure_ascii=False) + ",\n"
 (ROOT/"services.js").write_text(_SVC_HEAD + "const SERVICE_GROUPS = " + json.dumps([[g["id"], g["name"]] for g in SERVICES["groups"]], ensure_ascii=False)
-    + ";\nconst SERVICES = [\n" + "".join(_svc_js(e) for e in SERVICES["services"]) + "];\n", encoding="utf-8")
+    + ";\nconst SERVICES = [\n" + "".join(_svc_js(e) for e in SERVICES["services"]) + "];\n", encoding="utf-8", newline="\n")
 # The Documents and Search pages read docs.js in the browser, so the build writes it from content/documents.json.
 # Edit the JSON file, not docs.js: docs.js is rewritten every time the build runs.
 _DOCS_HEAD = ('// Document library: every file currently linked from the old homepage "Latest Notices" list,\n'
@@ -40,7 +40,7 @@ def _doc_js(d):
         assert '"' not in d[k] and "\\" not in d[k], f"content/documents.json: {k} may not contain a quote or backslash: {d[k]}"
     return (f'  {{t:"{d["title"]}", c:"{d["topic"]}", y:{int(d["year"])}, f:"{d["file"]}"'
             + (", featured:true" if d.get("featured") else "") + (", tender:true" if d.get("tender") else "") + "},\n")
-(ROOT/"docs.js").write_text(_DOCS_HEAD + "".join(_doc_js(d) for d in DOCS) + _DOCS_TAIL, encoding="utf-8")
+(ROOT/"docs.js").write_text(_DOCS_HEAD + "".join(_doc_js(d) for d in DOCS) + _DOCS_TAIL, encoding="utf-8", newline="\n")
 # Pages link the stylesheet and scripts with a short fingerprint of each file (styles.css?v=...). When a file
 # changes, so does its link, and browsers fetch the new copy at once instead of a copy they saved earlier.
 ASSET_V = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()[:10] for n in ("styles.css","docs.js","services.js","reports.js")}
@@ -363,7 +363,8 @@ def page(fname, title, current, body, scripts=""):
 </body>
 </html>
 '''
-    (ROOT/fname).write_text(versioned(html))
+    # Always UTF-8 with Unix line endings, so the pages come out the same on Windows, Mac and Linux.
+    (ROOT/fname).write_text(versioned(html), encoding="utf-8", newline="\n")
 
 def head(crumb, h1, lead):
     return f'''<section class="pagehead slim"><div class="wrap">

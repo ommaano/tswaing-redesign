@@ -1,0 +1,4 @@
+{
+  // Live Server previews the site and reloads the browser whenever a page changes.
+  "recommendations": ["ritwickdey.LiveServer"]
+}

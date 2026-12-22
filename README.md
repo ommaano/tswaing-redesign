@@ -74,6 +74,17 @@ The key in `reports.js` is a publishable key: it is meant to be in a web page, a
 
 **Still to do in the dashboard:** turn on leaked password protection in the Authentication settings ([how](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)), so staff can't pick a password known from a data breach.
 
+## Working in VS Code
+
+You need [VS Code](https://code.visualstudio.com), [Git](https://git-scm.com) and [Python 3](https://www.python.org/downloads/) (on Windows, tick **Add Python to PATH** when installing).
+
+1. **Get the project once.** In VS Code press **Ctrl+Shift+P** (Cmd+Shift+P on a Mac), choose **Git: Clone**, paste `https://github.com/ommaano/tswaing-redesign`, pick a folder and open it. Install **Live Server** when VS Code suggests it.
+2. **Before you start each time,** click **Sync Changes** in the Source Control panel: staff edits made in Pages CMS land on GitHub too.
+3. **Make the change** in `content/` (what staff update), `src/build.py`, `styles.css` or `reports.js`. Don't edit the `.html` files, `docs.js` or `services.js`: the build rewrites them.
+4. **Rebuild the pages** with **Ctrl+Shift+B** (Cmd+Shift+B on a Mac). The terminal only opens if something goes wrong.
+5. **Look at it:** right-click `index.html` and choose **Open with Live Server**. The browser reloads after each rebuild.
+6. **Publish:** in Source Control, type a short message, click **Commit**, then **Sync Changes**. GitHub Pages rebuilds and publishes about a minute later.
+
 ## Fonts
 
 - **Open Sans** (headings and text), the typeface lacity.gov uses, is included in `assets/fonts/` under the SIL Open Font License (`assets/fonts/OpenSans-OFL.txt`). It is one variable file per character set, covering every weight from 300 to 800: the latin file (48 KB) covers English, Setswana and Afrikaans, and the latin-ext file loads only for rarer letters.
